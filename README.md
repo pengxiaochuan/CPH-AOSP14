@@ -121,7 +121,7 @@ SERVER_ADDR       专属构建服务器
 使用公共的系统签名有安全风险，可通过以下步骤制作私有系统签名，加密后上传，构建系统可保证私有的系统签名不会泄露。
 ###### 6.1 制作私有系统签名
 
-请参考 https://android.googlesource.com/platform/build/+/refs/tags/android-11.0.0_r48/target/product/security/README
+请参考 https://android.googlesource.com/platform/build/+/refs/tags/android-14.0.0_r75/target/product/security/README
 
 ###### 6.2 获取定位SDK的Key
 
