@@ -81,7 +81,7 @@ cphdeveloper@huawei.com
 
 如需本地验证是否存在编译错误，可拉取原生AOSP代码后，复制本地代码到原生目录，执行以下命令进行验证
 ```
-lunch aosp_arm64-eng
+lunch aosp_arm64-trunk_staging-eng
 make framework -j
 ```
 
