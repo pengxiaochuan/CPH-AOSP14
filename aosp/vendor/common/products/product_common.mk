@@ -35,7 +35,7 @@ PRODUCT_PACKAGES += \
 	rild \
 	libreference-ril.kbox \
 	libril \
-    audio.primary.kbox \
+	audio.primary.kbox \
 
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.hardware=kbox \
@@ -49,7 +49,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	net.netmask= \
 	ro.hardware.width=720 \
 	ro.hardware.height=1280 \
-    ro.hardware.fps=30 \
+	ro.hardware.fps=30 \
 	ro.hardware.vulkan=radeon \
 	ro.product.platform=radeon \
 	ro.hardware.egl=mesa \
@@ -81,7 +81,6 @@ PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.usb.accessory.xml:system/etc/permissions/android.hardware.usb.accessory.xml \
 	vendor/common/android/etc/init.kbox.rc:root/init.kbox.rc \
 	vendor/common/android/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \
-	vendor/common/android/scripts/hook_cpuinfo.sh:root/hook_cpuinfo.sh \
 	device/generic/goldfish/camera/media/profiles.xml:system/etc/media_profiles.xml \
 	device/generic/goldfish/camera/media/codecs.xml:system/etc/media_codecs.xml \
 
