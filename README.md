@@ -118,7 +118,7 @@ SERVER_ADDR       专属构建服务器
 构建成功后，返回镜像ID
 
 ##### 6. 自定义系统签名
-使用公共的系统签名有安全风险，可通过以下步骤制作私有系统签名，加密后上传，构建系统可保证私有的系统签名不会泄露。
+构建前务必制作自定义签名，否则构建会出错。通过以下步骤制作私有系统签名，加密后上传，构建系统可保证私有的系统签名不会泄露。
 ###### 6.1 制作私有系统签名
 
 请参考 https://android.googlesource.com/platform/build/+/refs/tags/android-14.0.0_r75/target/product/security/README
