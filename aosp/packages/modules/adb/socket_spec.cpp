@@ -418,22 +418,6 @@ int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_
         }
 
         int result = helpers_network_server(AF_INET, port, error);
-// #if ADB_HOST
-//         if (hostname.empty() && gListenAll) {
-// #else
-//         if (hostname.empty()) {
-// #endif
-//             result = network_inaddr_any_server(port, SOCK_STREAM, error);
-//         } else if (tcp_host_is_local(hostname)) {
-//             result = network_loopback_server(port, SOCK_STREAM, error, true);
-//         } else if (hostname == "::1") {
-//             result = network_loopback_server(port, SOCK_STREAM, error, false);
-//         } else {
-//             // TODO: Implement me.
-//             *error = "listening on specified hostname currently unsupported";
-//             return -1;
-//         }
-
         if (result >= 0 && resolved_port) {
             *resolved_port = adb_socket_get_local_port(result);
         }
