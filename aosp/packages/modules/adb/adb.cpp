@@ -173,7 +173,7 @@ void handle_online(atransport *t)
 void handle_offline(atransport *t)
 {
     if (t->GetConnectionState() == kCsOffline) {
-        LOG(INFO) << t->serial_name() << ": already offline";
+        LOG(DEBUG) << t->serial_name() << ": already offline";
         return;
     }
 
