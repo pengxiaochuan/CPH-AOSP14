@@ -1027,6 +1027,9 @@ on post-fs-data
 
     exec_start derive_sdk
 
+    # for logcat
+    mkdir /data/log 0700 root root
+
     init_user0
 
     # Set SELinux security contexts on upgrade or policy update.
@@ -1200,6 +1203,8 @@ on boot
     # Define default initial receive window size in segments.
     setprop net.tcp_def_init_rwnd 60
 
+    start logger
+
     # Start standard binderized HAL daemons
     class_start hal
 
@@ -1308,6 +1313,11 @@ on property:ro.debuggable=1
 
 # on init && property:ro.debuggable=1
 #     start console
+
+service logger  /system/bin/logcat *:I -b all -n 5 -r 5104 -f /data/log/logcat.log   
+    user root
+    group root
+    seclabel u:r:shell:s0
 
 on userspace-reboot-requested
   # TODO(b/135984674): reset all necessary properties here.
