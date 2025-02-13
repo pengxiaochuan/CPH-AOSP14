@@ -23,7 +23,7 @@ package {
 
 cc_library_shared {
     // Real drivers would set this to vulkan.$(TARGET_BOARD_PLATFORM)
-    name: "vulkan.default",
+    name: "vulkan.default.1",
     proprietary: true,
     relative_install_path: "hw",
 

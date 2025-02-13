@@ -1780,7 +1780,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
         mWakeUpMask = mask;
 
         mNetd = netd;
-        mBpfNetMaps = mDeps.getBpfNetMaps(mContext, netd);
+        // mBpfNetMaps = mDeps.getBpfNetMaps(mContext, netd);
+        mBpfNetMaps = null;
         mHandlerThread = mDeps.makeHandlerThread("ConnectivityServiceThread");
         mPermissionMonitor =
                 new PermissionMonitor(mContext, mNetd, mBpfNetMaps, mHandlerThread);
@@ -3817,7 +3818,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
 
         // On T+ devices, register callback for statsd to pull NETWORK_BPF_MAP_INFO atom
         if (mDeps.isAtLeastT()) {
-            mBpfNetMaps.setPullAtomCallback(mContext);
+            // mBpfNetMaps.setPullAtomCallback(mContext);
         }
         ConnectivitySampleMetricsHelper.start(mContext, mHandler,
                 CONNECTIVITY_STATE_SAMPLE, this::sampleConnectivityStateToStatsEvent);
@@ -4240,13 +4241,13 @@ public class ConnectivityService extends IConnectivityManager.Stub
 
     private void dumpTrafficController(IndentingPrintWriter pw, final FileDescriptor fd,
             boolean verbose) {
-        try {
-            mBpfNetMaps.dump(pw, fd, verbose);
-        } catch (ServiceSpecificException e) {
-            pw.println(e.getMessage());
-        } catch (IOException e) {
-            loge("Dump BPF maps failed, " + e);
-        }
+        // try {
+        //     mBpfNetMaps.dump(pw, fd, verbose);
+        // } catch (ServiceSpecificException e) {
+        //     pw.println(e.getMessage());
+        // } catch (IOException e) {
+        //     loge("Dump BPF maps failed, " + e);
+        // }
     }
 
     private void dumpAllRequestInfoLogsToLogcat() {
@@ -7204,7 +7205,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
                             mPolicyManager.getRestrictBackgroundStatus(Process.SYSTEM_UID);
                     final boolean isDataSaverEnabled = (dataSaverForSystemUid
                             != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED);
-                    mBpfNetMaps.setDataSaverEnabled(isDataSaverEnabled);
+                    // mBpfNetMaps.setDataSaverEnabled(isDataSaverEnabled);
                     break;
                 default:
                     Log.wtf(TAG, "received unexpected intent: " + intent.getAction());
@@ -13368,41 +13369,41 @@ public class ConnectivityService extends IConnectivityManager.Stub
             throw new IllegalStateException(e);
         }
 
-        try {
-            mBpfNetMaps.setDataSaverEnabled(enable);
-        } catch (ServiceSpecificException | UnsupportedOperationException e) {
-            Log.e(TAG, "Failed to set data saver " + enable + " : " + e);
-        }
+        // try {
+        //     mBpfNetMaps.setDataSaverEnabled(enable);
+        // } catch (ServiceSpecificException | UnsupportedOperationException e) {
+        //     Log.e(TAG, "Failed to set data saver " + enable + " : " + e);
+        // }
     }
 
     @Override
     public void updateMeteredNetworkAllowList(final int uid, final boolean add) {
         enforceNetworkStackOrSettingsPermission();
 
-        try {
-            if (add) {
-                mBpfNetMaps.addNiceApp(uid);
-            } else {
-                mBpfNetMaps.removeNiceApp(uid);
-            }
-        } catch (ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // try {
+        //     if (add) {
+        //         mBpfNetMaps.addNiceApp(uid);
+        //     } else {
+        //         mBpfNetMaps.removeNiceApp(uid);
+        //     }
+        // } catch (ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     @Override
     public void updateMeteredNetworkDenyList(final int uid, final boolean add) {
         enforceNetworkStackOrSettingsPermission();
 
-        try {
-            if (add) {
-                mBpfNetMaps.addNaughtyApp(uid);
-            } else {
-                mBpfNetMaps.removeNaughtyApp(uid);
-            }
-        } catch (ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // try {
+        //     if (add) {
+        //         mBpfNetMaps.addNaughtyApp(uid);
+        //     } else {
+        //         mBpfNetMaps.removeNaughtyApp(uid);
+        //     }
+        // } catch (ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     private int setPackageFirewallRule(final int chain, final String packageName, final int rule)
@@ -13431,11 +13432,11 @@ public class ConnectivityService extends IConnectivityManager.Stub
             throw new IllegalArgumentException("setUidFirewallRule with invalid rule: " + rule);
         }
 
-        try {
-            mBpfNetMaps.setUidRule(chain, uid, firewallRule);
-        } catch (ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // try {
+        //     mBpfNetMaps.setUidRule(chain, uid, firewallRule);
+        // } catch (ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     private int getPackageFirewallRule(final int chain, final String packageName)
@@ -13448,7 +13449,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
     @Override
     public int getUidFirewallRule(final int chain, final int uid) {
         enforceNetworkStackOrSettingsPermission();
-        return mBpfNetMaps.getUidRule(chain, uid);
+        // return mBpfNetMaps.getUidRule(chain, uid);
+        return 0;
     }
 
     private int getFirewallRuleType(int chain, int rule) {
@@ -13477,52 +13479,53 @@ public class ConnectivityService extends IConnectivityManager.Stub
 
     private void closeSocketsForFirewallChainLocked(final int chain)
             throws ErrnoException, SocketException, InterruptedIOException {
-        if (BpfNetMapsUtils.isFirewallAllowList(chain)) {
-            // Allowlist means the firewall denies all by default, uids must be explicitly allowed
-            // So, close all non-system socket owned by uids that are not explicitly allowed
-            Set<Range<Integer>> ranges = new ArraySet<>();
-            ranges.add(new Range<>(Process.FIRST_APPLICATION_UID, Integer.MAX_VALUE));
-            final Set<Integer> exemptUids = mBpfNetMaps.getUidsWithAllowRuleOnAllowListChain(chain);
-            mDeps.destroyLiveTcpSockets(ranges, exemptUids);
-        } else {
-            // Denylist means the firewall allows all by default, uids must be explicitly denied
-            // So, close socket owned by uids that are explicitly denied
-            final Set<Integer> ownerUids = mBpfNetMaps.getUidsWithDenyRuleOnDenyListChain(chain);
-            mDeps.destroyLiveTcpSocketsByOwnerUids(ownerUids);
-        }
+        // if (BpfNetMapsUtils.isFirewallAllowList(chain)) {
+        //     // Allowlist means the firewall denies all by default, uids must be explicitly allowed
+        //     // So, close all non-system socket owned by uids that are not explicitly allowed
+        //     Set<Range<Integer>> ranges = new ArraySet<>();
+        //     ranges.add(new Range<>(Process.FIRST_APPLICATION_UID, Integer.MAX_VALUE));
+        //     final Set<Integer> exemptUids = mBpfNetMaps.getUidsWithAllowRuleOnAllowListChain(chain);
+        //     mDeps.destroyLiveTcpSockets(ranges, exemptUids);
+        // } else {
+        //     // Denylist means the firewall allows all by default, uids must be explicitly denied
+        //     // So, close socket owned by uids that are explicitly denied
+        //     final Set<Integer> ownerUids = mBpfNetMaps.getUidsWithDenyRuleOnDenyListChain(chain);
+        //     mDeps.destroyLiveTcpSocketsByOwnerUids(ownerUids);
+        // }
     }
 
     @Override
     public void setFirewallChainEnabled(final int chain, final boolean enable) {
         enforceNetworkStackOrSettingsPermission();
 
-        try {
-            mBpfNetMaps.setChildChain(chain, enable);
-        } catch (ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // try {
+        //     mBpfNetMaps.setChildChain(chain, enable);
+        // } catch (ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
 
-        if (mDeps.isAtLeastU() && enable) {
-            try {
-                closeSocketsForFirewallChainLocked(chain);
-            } catch (ErrnoException | SocketException | InterruptedIOException e) {
-                Log.e(TAG, "Failed to close sockets after enabling chain (" + chain + "): " + e);
-            }
-        }
+        // if (mDeps.isAtLeastU() && enable) {
+        //     try {
+        //         closeSocketsForFirewallChainLocked(chain);
+        //     } catch (ErrnoException | SocketException | InterruptedIOException e) {
+        //         Log.e(TAG, "Failed to close sockets after enabling chain (" + chain + "): " + e);
+        //     }
+        // }
     }
 
     @Override
     public boolean getFirewallChainEnabled(final int chain) {
         enforceNetworkStackOrSettingsPermission();
 
-        return mBpfNetMaps.isChainEnabled(chain);
+        // return mBpfNetMaps.isChainEnabled(chain);
+        return false;
     }
 
     @Override
     public void replaceFirewallChain(final int chain, final int[] uids) {
         enforceNetworkStackOrSettingsPermission();
 
-        mBpfNetMaps.replaceUidChain(chain, uids);
+        // mBpfNetMaps.replaceUidChain(chain, uids);
     }
 
     @Override

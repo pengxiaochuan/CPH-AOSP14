@@ -207,30 +207,30 @@ static bool verifyGroup(JNIEnv* env, int grp)
 
 void android_os_Process_setThreadGroup(JNIEnv* env, jobject clazz, int tid, jint grp)
 {
-    ALOGV("%s tid=%d grp=%" PRId32, __func__, tid, grp);
-    if (!verifyGroup(env, grp)) {
-        return;
-    }
+    // ALOGV("%s tid=%d grp=%" PRId32, __func__, tid, grp);
+    // if (!verifyGroup(env, grp)) {
+    //     return;
+    // }
 
-    int res = SetTaskProfiles(tid, {get_sched_policy_profile_name((SchedPolicy)grp)}, true) ? 0 : -1;
+    // int res = SetTaskProfiles(tid, {get_sched_policy_profile_name((SchedPolicy)grp)}, true) ? 0 : -1;
 
-    if (res != NO_ERROR) {
-        signalExceptionForGroupError(env, -res, tid);
-    }
+    // if (res != NO_ERROR) {
+    //     signalExceptionForGroupError(env, -res, tid);
+    // }
 }
 
 void android_os_Process_setThreadGroupAndCpuset(JNIEnv* env, jobject clazz, int tid, jint grp)
 {
-    ALOGV("%s tid=%d grp=%" PRId32, __func__, tid, grp);
-    if (!verifyGroup(env, grp)) {
-        return;
-    }
+    // ALOGV("%s tid=%d grp=%" PRId32, __func__, tid, grp);
+    // if (!verifyGroup(env, grp)) {
+    //     return;
+    // }
 
-    int res = SetTaskProfiles(tid, {get_cpuset_policy_profile_name((SchedPolicy)grp)}, true) ? 0 : -1;
+    // int res = SetTaskProfiles(tid, {get_cpuset_policy_profile_name((SchedPolicy)grp)}, true) ? 0 : -1;
 
-    if (res != NO_ERROR) {
-        signalExceptionForGroupError(env, -res, tid);
-    }
+    // if (res != NO_ERROR) {
+    //     signalExceptionForGroupError(env, -res, tid);
+    // }
 }
 
 // Look up the user ID of a process in /proc/${pid}/status. The Uid: line is present in

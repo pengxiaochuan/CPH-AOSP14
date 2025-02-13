@@ -110,6 +110,42 @@ public class PackagePartitions {
         return out;
     }
 
+    public static final <T> ArrayList<T> getApexPartitions(
+        @NonNull Function<SystemPartition, T> producer) {
+        final ArrayList<T> apexPartitions = new ArrayList<>();
+        final ArrayList<String> apexPackageNames = 
+        new ArrayList<>(Arrays.asList(
+            "com.android.adservices",
+            "com.android.apex.cts.shim",
+            "com.android.btservices",
+            "com.android.configinfrastructure",
+            "com.android.devicelock",
+            "com.android.extservices",
+            "com.android.healthfitness",
+            "com.android.mediaprovider",
+            "com.android.nfcservices",
+            "com.android.ondevicepersonalization",
+            "com.android.permission",
+            "com.android.rkpd",
+            "com.android.tethering",
+            "com.android.uwb",
+            "com.android.virt",
+            "com.android.wifi"
+        ));
+        for (int i = 0, n = apexPackageNames.size(); i < n; i++) {
+            File file = new File("/apex/" + apexPackageNames.get(i));
+            SystemPartition partition = new SystemPartition(file,
+                                                            PackagePartitions.PARTITION_SYSTEM,
+                                                            Partition.PARTITION_NAME_SYSTEM,
+                                                            true /* containsPrivApp */, false /* containsOverlay */);
+            final T v = producer.apply(partition);
+            if (v != null) {
+                apexPartitions.add(v);
+            }
+        }
+        return apexPartitions;
+    }
+
     private static File canonicalize(File path) {
         try {
             return path.getCanonicalFile();
