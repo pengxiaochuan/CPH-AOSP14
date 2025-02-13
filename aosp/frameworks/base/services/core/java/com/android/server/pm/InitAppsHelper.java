@@ -42,6 +42,7 @@ import android.system.Os;
 import android.util.ArrayMap;
 import android.util.EventLog;
 import android.util.Slog;
+import android.content.pm.PackagePartitions;
 
 import com.android.internal.annotations.GuardedBy;
 import com.android.internal.annotations.VisibleForTesting;
@@ -59,6 +60,8 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.Collections;
+import java.util.Arrays;
 
 /**
  * Part of PackageManagerService that handles init and system packages. This class still needs
@@ -126,15 +129,7 @@ final class InitAppsHelper {
     }
 
     private List<ScanPartition> getApexScanPartitions() {
-        final List<ScanPartition> scanPartitions = new ArrayList<>();
-        final List<ApexManager.ActiveApexInfo> activeApexInfos = mApexManager.getActiveApexInfos();
-        for (int i = 0; i < activeApexInfos.size(); i++) {
-            final ScanPartition scanPartition = resolveApexToScanPartition(activeApexInfos.get(i));
-            if (scanPartition != null) {
-                scanPartitions.add(scanPartition);
-            }
-        }
-        return scanPartitions;
+        return Collections.unmodifiableList(PackagePartitions.getApexPartitions(ScanPartition::new));
     }
 
     private static @Nullable ScanPartition resolveApexToScanPartition(

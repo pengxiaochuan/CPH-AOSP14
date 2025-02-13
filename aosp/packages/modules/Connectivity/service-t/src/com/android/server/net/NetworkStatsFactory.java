@@ -155,7 +155,8 @@ public class NetworkStatsFactory {
 
     @VisibleForTesting
     public NetworkStatsFactory(@NonNull Context ctx, Dependencies deps) {
-        mBpfNetMaps = deps.createBpfNetMaps(ctx);
+        // mBpfNetMaps = deps.createBpfNetMaps(ctx);
+        mBpfNetMaps = null;
         synchronized (mPersistentDataLock) {
             mPersistSnapshot = new NetworkStats(SystemClock.elapsedRealtime(), -1);
             mTunAnd464xlatAdjustedStats = new NetworkStats(SystemClock.elapsedRealtime(), -1);
@@ -179,13 +180,13 @@ public class NetworkStatsFactory {
 
     @GuardedBy("mPersistentDataLock")
     private void requestSwapActiveStatsMapLocked() throws IOException {
-        try {
-            // Do a active map stats swap. Once the swap completes, this code
-            // can read and clean the inactive map without races.
-            mBpfNetMaps.swapActiveStatsMap();
-        } catch (ServiceSpecificException e) {
-            throw new IOException(e);
-        }
+        // try {
+        //     // Do a active map stats swap. Once the swap completes, this code
+        //     // can read and clean the inactive map without races.
+        //     mBpfNetMaps.swapActiveStatsMap();
+        // } catch (ServiceSpecificException e) {
+        //     throw new IOException(e);
+        // }
     }
 
     /**

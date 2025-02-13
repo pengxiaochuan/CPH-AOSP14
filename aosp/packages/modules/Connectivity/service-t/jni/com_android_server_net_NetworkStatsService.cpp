@@ -76,11 +76,11 @@ static jobject statsValueToEntry(JNIEnv* env, StatsValue* stats) {
 static jobject nativeGetTotalStat(JNIEnv* env, jclass clazz) {
     StatsValue stats = {};
 
-    if (bpfGetIfaceStats(nullptr, &stats) == 0) {
+    // if (bpfGetIfaceStats(nullptr, &stats) == 0) {
         return statsValueToEntry(env, &stats);
-    } else {
-        return nullptr;
-    }
+    // } else {
+        // return nullptr;
+    // }
 }
 
 static jobject nativeGetIfaceStat(JNIEnv* env, jclass clazz, jstring iface) {
@@ -91,21 +91,21 @@ static jobject nativeGetIfaceStat(JNIEnv* env, jclass clazz, jstring iface) {
 
     StatsValue stats = {};
 
-    if (bpfGetIfaceStats(iface8.c_str(), &stats) == 0) {
+    // if (bpfGetIfaceStats(iface8.c_str(), &stats) == 0) {
         return statsValueToEntry(env, &stats);
-    } else {
-        return nullptr;
-    }
+    // } else {
+        // return nullptr;
+    // }
 }
 
 static jobject nativeGetUidStat(JNIEnv* env, jclass clazz, jint uid) {
     StatsValue stats = {};
 
-    if (bpfGetUidStats(uid, &stats) == 0) {
+    // if (bpfGetUidStats(uid, &stats) == 0) {
         return statsValueToEntry(env, &stats);
-    } else {
-        return nullptr;
-    }
+    // } else {
+        // return nullptr;
+    // }
 }
 
 static void nativeInitNetworkTracing(JNIEnv* env, jclass clazz) {
