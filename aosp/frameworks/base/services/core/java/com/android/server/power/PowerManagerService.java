@@ -6560,7 +6560,13 @@ public final class PowerManagerService extends SystemService
                 mContext.enforceCallingOrSelfPermission(android.Manifest.permission.RECOVERY, null);
             }
 
-            ShutdownCheckPoints.recordCheckPoint(Binder.getCallingPid(), reason);
+            int callingPid = Binder.getCallingPid();
+            int callingUid = Binder.getCallingUid();
+            Slog.i(TAG, "reboot invoked by uid: " + callingUid +
+                    " pid: " + callingPid + " confirm: " + confirm +
+                    " reason: " + reason + " wait: " + wait);
+
+            ShutdownCheckPoints.recordCheckPoint(callingPid(), reason);
             final long ident = Binder.clearCallingIdentity();
             try {
                 shutdownOrRebootInternal(HALT_MODE_REBOOT, confirm, reason, wait);
@@ -6598,8 +6604,13 @@ public final class PowerManagerService extends SystemService
         @Override // Binder call
         public void shutdown(boolean confirm, String reason, boolean wait) {
             mContext.enforceCallingOrSelfPermission(android.Manifest.permission.REBOOT, null);
+            int callingPid = Binder.getCallingPid();
+            int callingUid = Binder.getCallingUid();
+            Slog.i(TAG, "shutdown invoked by uid: " + callingUid +
+                    " pid: " + callingPid + " confirm: " + confirm +
+                    " reason: " + reason + " wait: " + wait);
 
-            ShutdownCheckPoints.recordCheckPoint(Binder.getCallingPid(), reason);
+            ShutdownCheckPoints.recordCheckPoint(callingPid(), reason);
             final long ident = Binder.clearCallingIdentity();
             try {
                 shutdownOrRebootInternal(HALT_MODE_SHUTDOWN, confirm, reason, wait);

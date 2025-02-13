@@ -3197,7 +3197,7 @@ public final class SystemServer implements Dumpable {
                 hsumBootUserInitializer.systemRunning(t);
                 t.traceEnd();
             }
-
+/* todo fix
             t.traceBegin("StartNetworkStack");
             try {
                 // Note : the network stack is creating on-demand objects that need to send
@@ -3210,7 +3210,7 @@ public final class SystemServer implements Dumpable {
                 reportWtf("starting Network Stack", e);
             }
             t.traceEnd();
-
+*/
             t.traceBegin("StartTethering");
             try {
                 // TODO: hide implementation details, b/146312721.
