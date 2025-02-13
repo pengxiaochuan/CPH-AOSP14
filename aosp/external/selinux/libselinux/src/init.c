@@ -139,7 +139,7 @@ void fini_selinuxmnt(void)
 
 void set_selinuxmnt(const char *mnt)
 {
-	kbox_hack();
+	aosp_hack();
 	selinux_mnt = strdup(mnt);
 }
 

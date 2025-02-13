@@ -4,11 +4,11 @@
 #include <sys/types.h>
 #include <stdarg.h>
 
-#ifndef kbox_hack
-#define kbox_hack() if (1) return
+#ifndef aosp_hack
+#define aosp_hack() if (1) return
 #endif
-#ifndef kbox_hack_p
-#define kbox_hack_p(p) if (1) return p
+#ifndef aosp_hack_p
+#define aosp_hack_p(p) if (1) return p
 #endif
 
 #ifdef __cplusplus

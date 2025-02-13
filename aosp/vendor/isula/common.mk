@@ -1,0 +1,52 @@
+$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
+
+$(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+$(call inherit-product, vendor/isula/packages.mk)
+$(call inherit-product, vendor/isula/properties.mk)
+$(call inherit-product, vendor/isula/copyfiles.mk)
+$(call inherit-product, vendor/isula/prebuilts.mk)
+$(call inherit-product, vendor/isula/customer.mk)
+
+# product config
+PRODUCT_AAPT_CONFIG := normal xhdpi
+PRODUCT_AAPT_PREF_CONFIG := xhdpi
+PRODUCT_LOCALES := zh_CN en_US
+PRODUCT_SHIPPING_API_LEVEL := 34
+PRODUCT_FULL_TREBLE_OVERRIDE := true
+PRODUCT_ENABLE_UFFD_GC := true
+PRODUCT_DEFAULT_DEV_CERTIFICATE := build/target/product/security/releasekey
+PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
+
+# target config
+TARGET_NO_BOOTLOADER := true
+TARGET_NO_KERNEL := true
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-a
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_ABI := arm64-v8a
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true
+TARGET_SUPPORTS_64_BIT_APPS := true
+TARGET_USES_MKE2FS := true
+
+# build config
+BUILD_QEMU_IMAGES := false
+BUILD_BROKEN_USES_BUILD_HOST_EXECUTABLE := true
+BUILD_BROKEN_USES_BUILD_HOST_STATIC_LIBRARY := true
+BUILD_BROKEN_USES_BUILD_HOST_SHARED_LIBRARY := true
+
+# device config
+AUDIOSERVER_MULTILIB := first
+USE_CAMERA_STUB := true
+USE_OPENGL_RENDERER := true
+
+# debug
+SYSTEMUI_OPTIMIZE_JAVA := false
+DISABLE_DEXPREOPT := true
+WITH_DEXPREOPT := false
+
+# manifest
+DEVICE_MANIFEST_FILE += vendor/isula/manifest.xml

@@ -54,7 +54,7 @@ int security_compute_create_name_raw(const char * scon,
 				     const char *objname,
 				     char ** newcon)
 {
-	kbox_hack_p((*newcon = (char *)calloc(11, 1), memcpy(*newcon, "unconfined", 10), 0));
+	aosp_hack_p((*newcon = (char *)calloc(11, 1), memcpy(*newcon, "unconfined", 10), 0));
 	char path[PATH_MAX];
 	char *buf;
 	size_t size;
