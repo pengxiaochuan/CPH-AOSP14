@@ -36,6 +36,8 @@ PRODUCT_PACKAGES += \
 	libreference-ril.kbox \
 	libril \
 	audio.primary.kbox \
+	curl \
+	gunzip \
 
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.hardware=kbox \
