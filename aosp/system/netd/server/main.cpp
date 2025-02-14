@@ -54,6 +54,8 @@
 #include "NetdUpdatablePublic.h"
 #include "netd_resolv/resolv.h"
 
+#include "DefaultSettings.h"
+
 using android::IPCThreadState;
 using android::sp;
 using android::status_t;
@@ -137,17 +139,17 @@ int main() {
         gLog.info("setCloseOnExec(%s)", sock);
     }
 
-    std::string cg2_path;
-    if (!CgroupGetControllerPath(CGROUPV2_HIERARCHY_NAME, &cg2_path)) {
-        ALOGE("Failed to find cgroup v2 root %s", strerror(errno));
-        exit(1);
-    }
+    // std::string cg2_path;
+    // if (!CgroupGetControllerPath(CGROUPV2_HIERARCHY_NAME, &cg2_path)) {
+    //     ALOGE("Failed to find cgroup v2 root %s", strerror(errno));
+    //     exit(1);
+    // }
 
-    if (libnetd_updatable_init(cg2_path.c_str())) {
-        ALOGE("libnetd_updatable_init failed");
-        exit(1);
-    }
-    gLog.info("libnetd_updatable_init success");
+    // if (libnetd_updatable_init(cg2_path.c_str())) {
+    //     ALOGE("libnetd_updatable_init failed");
+    //     exit(1);
+    // }
+    // gLog.info("libnetd_updatable_init success");
 
     NetlinkManager *nm = NetlinkManager::Instance();
     if (nm == nullptr) {
@@ -211,6 +213,8 @@ int main() {
     gLog.info("Registering MDnsService: %" PRId64 "us", subTime.getTimeAndResetUs());
 
     android::net::process::ScopedPidFile pidFile(PID_FILE_PATH);
+
+    configDefaultSettings();
 
     // Now that netd is ready to process commands, advertise service availability for HAL clients.
     // Usage of this HAL is anticipated to be thin; one thread per HAL service should suffice,

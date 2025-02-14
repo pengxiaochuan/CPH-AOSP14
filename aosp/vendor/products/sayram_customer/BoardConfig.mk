@@ -1,6 +1,6 @@
 #
 # Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
-# Description: makefile for customer lunch
+# Description: board config
 #
 
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := false

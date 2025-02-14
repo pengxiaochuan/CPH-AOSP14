@@ -42,7 +42,7 @@ public class Environment {
      * The path where the Wifi apex is mounted.
      * Current value = "/apex/com.android.wifi"
      */
-    private static final String WIFI_APEX_PATH =
+    private static final String WIFI_APEX_PATH = 
             new File("/apex", WIFI_APEX_NAME).getAbsolutePath();
 
     /**

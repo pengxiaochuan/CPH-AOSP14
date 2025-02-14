@@ -716,19 +716,22 @@ static void HandleSigtermSignal(const signalfd_siginfo& siginfo) {
         LOG(DEBUG) << "Ignoring SIGTERM from pid " << siginfo.ssi_pid;
         return;
     }
-#ifdef
+
+#ifdef RECOVERY
     HandlePowerctlMessage("shutdown,container");
 #else
     sp<IServiceManager> sm = defaultServiceManager();
     if (!sm) {
-        PLOG(ERROR) << "Failed to get service manager"
+        // init process redirects stdout and stderr to /dev/kmsg
+        PLOG(ERROR) << "Failed to get service manager";
         return;
     }
     sp<IBinder> binder = sm->getService(android::String16("power"));
     sp<os::IPowerManager> pm = interface_cast<os::IPowerManager>(binder);
-    status_t res = (pm->shutdown(false, "SHUTDOWN_REASON", false)).transactionError();
-    PLOG(ERROR) << "pm->shutdown(false, " << SHUTDOWN_REASON <<", false), returned: " << res;
+    status_t res = (pm->shutdown(false, SHUTDOWN_REASON, false)).transactionError();
+    PLOG(ERROR) << "pm->shutdown(false, " << SHUTDOWN_REASON << ", false), returned: " << res;
 #endif
+
 }
 
 static void HandleSignalFd(int signal) {
@@ -1040,6 +1043,12 @@ int SecondStageMain(int argc, char** argv) {
     // Make the time that init stages started available for bootstat to log.
     RecordStageBoottimes(start_time);
 
+    // Set libavb version for Framework-only OTA match in Treble build.
+    //if (const char* avb_version = getenv("INIT_AVB_VERSION"); avb_version != nullptr) {
+    //    SetProperty("ro.boot.avb_version", avb_version);
+    //}
+    //unsetenv("INIT_AVB_VERSION");
+
     fs_mgr_vendor_overlay_mount_all();
     export_oem_lock_status();
     MountHandler mount_handler(&epoll);
@@ -1077,12 +1086,15 @@ int SecondStageMain(int argc, char** argv) {
     }
 
     am.QueueBuiltinAction(SetupCgroupsAction, "SetupCgroups");
+    //am.QueueBuiltinAction(SetKptrRestrictAction, "SetKptrRestrict");
     am.QueueBuiltinAction(TestPerfEventSelinuxAction, "TestPerfEventSelinux");
     am.QueueEventTrigger("early-init");
     am.QueueBuiltinAction(ConnectEarlyStageSnapuserdAction, "ConnectEarlyStageSnapuserd");
 
     // Queue an action that waits for coldboot done so we know ueventd has set up all of /dev...
     am.QueueBuiltinAction(wait_for_coldboot_done_action, "wait_for_coldboot_done");
+    // ... so that we can start queuing up actions that require stuff from /dev.
+    //am.QueueBuiltinAction(SetMmapRndBitsAction, "SetMmapRndBits");
     Keychords keychords;
     am.QueueBuiltinAction(
             [&epoll, &keychords](const BuiltinArguments& args) -> Result<void> {
@@ -1121,6 +1133,7 @@ int SecondStageMain(int argc, char** argv) {
         if (shutdown_command) {
             LOG(INFO) << "Got shutdown_command '" << *shutdown_command
                       << "' Calling HandlePowerctlMessage()";
+            // HandlePowerctlMessage(*shutdown_command);
         }
 
         if (!(prop_waiter_state.MightBeWaiting() || Service::is_exec_service_running())) {

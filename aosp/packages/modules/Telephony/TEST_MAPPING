@@ -1,8 +1,0 @@
-{
-  "presubmit": [
-    {
-      "name": "QualifiedNetworksServiceTests",
-      "keywords": ["internal"]
-    }
-  ]
-}

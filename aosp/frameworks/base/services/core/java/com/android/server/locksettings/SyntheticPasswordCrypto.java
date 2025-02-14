@@ -218,14 +218,14 @@ class SyntheticPasswordCrypto {
             builder.setRollbackResistant(true);
             final KeyProtection protRollbackResistant = builder.build();
             final KeyStore.SecretKeyEntry entry = new KeyStore.SecretKeyEntry(protectorKey);
-            // try {
-            //     keyStore.setEntry(protectorKeyAlias, entry, protRollbackResistant);
-            //     Slog.i(TAG, "Using rollback-resistant key");
-            // } catch (KeyStoreException e) {
-            //     Slog.w(TAG, "Rollback-resistant keys unavailable.  Falling back to "
-            //             + "non-rollback-resistant key");
-            //     keyStore.setEntry(protectorKeyAlias, entry, protNonRollbackResistant);
-            // }
+//            try {
+//                keyStore.setEntry(protectorKeyAlias, entry, protRollbackResistant);
+//                Slog.i(TAG, "Using rollback-resistant key");
+//            } catch (KeyStoreException e) {
+//                Slog.w(TAG, "Rollback-resistant keys unavailable.  Falling back to "
+//                        + "non-rollback-resistant key");
+//                keyStore.setEntry(protectorKeyAlias, entry, protNonRollbackResistant);
+//            }
 
             byte[] intermediate = encrypt(protectorSecret, PROTECTOR_SECRET_PERSONALIZATION, data);
             return encrypt(protectorKey, intermediate);

@@ -1,3 +1,8 @@
+#
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+# Description: copy files config
+#
+
 PRODUCT_COPY_FILES += \
     system/core/rootdir/init.zygote64.rc:system/etc/init/hw/init.zygote64.rc \
     vendor/common/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \

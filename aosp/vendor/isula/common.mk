@@ -1,3 +1,8 @@
+#
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+# Description: common config
+#
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
@@ -50,3 +55,4 @@ WITH_DEXPREOPT := false
 
 # manifest
 DEVICE_MANIFEST_FILE += vendor/isula/manifest.xml
+

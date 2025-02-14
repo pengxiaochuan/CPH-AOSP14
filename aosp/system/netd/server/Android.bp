@@ -75,6 +75,7 @@ cc_library_static {
         "libssl",
         "libsysutils",
         "netd_event_listener_interface-V1-cpp",
+        "liblogwrap",
     ],
     static_libs: [
         "libip_checksum",
@@ -118,6 +119,8 @@ cc_defaults {
         "mdns_aidl_interface-V1-cpp",
         "netd_event_listener_interface-V1-cpp",
         "oemnetd_aidl_interface-cpp",
+        "dnsresolver_aidl_interface-V7-cpp",
+        "liblogwrap",
     ],
     static_libs: [
         "libip_checksum",
@@ -144,6 +147,7 @@ cc_defaults {
         "UnreachableNetwork.cpp",
         "VirtualNetwork.cpp",
         "oem_iptables_hook.cpp",
+        "DefaultSettings.cpp",
     ],
 }
 

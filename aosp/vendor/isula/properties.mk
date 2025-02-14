@@ -1,3 +1,8 @@
+#
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+# Description: properties config
+#
+
 PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.dex2oat64.enabled=true \
     debug.sf.latch_unsignaled=1 \
@@ -74,3 +79,4 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware.power=ranchu \
     ro.soc.model=ranchu \
+

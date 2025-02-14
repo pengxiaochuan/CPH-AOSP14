@@ -374,9 +374,9 @@ public class EthernetNetworkFactory {
                 // passed in the registerNetworkOffer() call.
                 mRequestIds.add(request.requestId);
                 // if the network is already started, this is a no-op.
-                // if (request.requestId == 1) {
-                //     mIpClient = null;
-                // }
+                if (request.requestId == 1) {
+                    mIpClient = null;
+                }
                 start();
             }
 

@@ -1,3 +1,8 @@
+#
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+# Description: packages config
+#
+
 # hals
 PRODUCT_PACKAGES += \
     android.hardware.atrace@1.0-service \

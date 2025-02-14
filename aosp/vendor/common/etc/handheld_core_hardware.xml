@@ -3,4 +3,3 @@
     <feature name="android.hardware.ethernet" />
     <feature name="android.hardware.wifi" />
 </permissions>
-

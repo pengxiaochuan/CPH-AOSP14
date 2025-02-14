@@ -1,6 +1,7 @@
 
 on early-init
     mount debugfs debugfs /sys/kernel/debug
+    exec -- /vendor/bin/gpu_config.sh
 
 on init
     setprop vmi.sys.orientation 0
