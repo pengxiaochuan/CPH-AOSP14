@@ -4,7 +4,7 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/sayram_customer.mk
+    $(LOCAL_DIR)/sayram.mk
 
 COMMON_LUNCH_CHOICES := \
     sayram_customer-trunk-user

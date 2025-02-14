@@ -1971,7 +1971,7 @@ public class ActivityManagerService extends IActivityManager.Stub
                 sendMessageDelayed(nmsg, mConstants.POWER_CHECK_INTERVAL);
             } break;
             case REPORT_MEM_USAGE_MSG: {
-                // todo fix
+                // FIXME
                 // final ArrayList<ProcessMemInfo> memInfos = (ArrayList<ProcessMemInfo>) msg.obj;
                 // Thread thread = new Thread() {
                 //     @Override public void run() {

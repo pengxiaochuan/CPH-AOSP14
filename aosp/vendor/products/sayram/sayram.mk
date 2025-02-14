@@ -5,7 +5,7 @@
 
 $(call inherit-product, vendor/isula/common.mk)
 
-PRODUCT_NAME := sayram_customer
+PRODUCT_NAME := sayram
 PRODUCT_DEVICE := sayram
 PRODUCT_BRAND := Android
 PRODUCT_MODEL := AOSP
