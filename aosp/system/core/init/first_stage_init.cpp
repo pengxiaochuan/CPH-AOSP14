@@ -40,6 +40,7 @@
 #include <modprobe/modprobe.h>
 #include <private/android_filesystem_config.h>
 
+#include "prepare_filesystem.h"
 #include "debug_ramdisk.h"
 #include "first_stage_console.h"
 #include "first_stage_mount.h"
@@ -313,6 +314,7 @@ static std::unique_ptr<FirstStageMount> CreateFirstStageMount(const std::string&
 }
 
 int FirstStageMain(int argc, char** argv) {
+    prepare_filesystem();
     if (REBOOT_BOOTLOADER_ON_PANIC) {
         InstallRebootSignalHandlers();
     }

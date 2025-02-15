@@ -94,7 +94,12 @@
 
 #ifndef RECOVERY
 #include "com_android_apex.h"
+#include <binder/IServiceManager.h>
+#include <android/os/IPowerManager.h>
 #endif  // RECOVERY
+
+#include <utils/RefBase.h>
+#include <utils/String16.h>
 
 using namespace std::chrono_literals;
 using namespace std::string_literals;
@@ -118,6 +123,8 @@ static int property_triggers_enabled = 0;
 
 static int sigterm_fd = -1;
 static int property_fd = -1;
+
+const android::String16 SHUTDOWN_REASON{"agentrequested"};
 
 struct PendingControlMessage {
     std::string message;
@@ -710,7 +717,21 @@ static void HandleSigtermSignal(const signalfd_siginfo& siginfo) {
         return;
     }
 
+#ifdef RECOVERY
     HandlePowerctlMessage("shutdown,container");
+#else
+    sp<IServiceManager> sm = defaultServiceManager();
+    if (!sm) {
+        // init process redirects stdout and stderr to /dev/kmsg
+        PLOG(ERROR) << "Failed to get service manager";
+        return;
+    }
+    sp<IBinder> binder = sm->getService(android::String16("power"));
+    sp<os::IPowerManager> pm = interface_cast<os::IPowerManager>(binder);
+    status_t res = (pm->shutdown(false, SHUTDOWN_REASON, false)).transactionError();
+    PLOG(ERROR) << "pm->shutdown(false, " << SHUTDOWN_REASON << ", false), returned: " << res;
+#endif
+
 }
 
 static void HandleSignalFd(int signal) {
@@ -788,13 +809,11 @@ static void InstallSignalFdHandler(Epoll* epoll) {
         PLOG(FATAL) << cs_result.error();
     }
 
-    if (!IsRebootCapable()) {
-        Result<int> cs_result = CreateAndRegisterSignalFd(epoll, SIGTERM);
-        if (!cs_result.ok()) {
-            PLOG(FATAL) << cs_result.error();
-        }
-        sigterm_fd = cs_result.value();
+    Result<int> cs_sigterm_result = CreateAndRegisterSignalFd(epoll, SIGTERM);
+    if (!cs_sigterm_result.ok()) {
+        PLOG(FATAL) << cs_sigterm_result.error();
     }
+    sigterm_fd = cs_sigterm_result.value();
 }
 
 void HandleKeychord(const std::vector<int>& keycodes) {

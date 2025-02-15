@@ -1,1 +1,0 @@
-rule com.android.internal.util.** com.android.adservices.internal.util.@1

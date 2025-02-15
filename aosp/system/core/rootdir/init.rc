@@ -555,6 +555,7 @@ on late-init
     trigger load_bpf_programs
 
     # Now we can start zygote.
+    loglevel 7
     trigger zygote-start
 
     # Remove a file to wake up anything waiting for firmware.
@@ -572,7 +573,7 @@ on post-fs
 
     # Once everything is setup, no need to modify /.
     # The bind+remount combination allows this to work in containers.
-    mount rootfs rootfs / remount bind ro nodev
+    mount rootfs rootfs / remount bind rw nodev
 
     # Mount default storage into root namespace
     mount none /mnt/user/0 /storage bind rec
@@ -757,13 +758,13 @@ on post-fs-data
     # To handle userspace reboots, make sure that apexd is started cleanly here
     # (set apexd.status="") and that it is restarted if it's already running.
     #
-    # /data/apex uses encryption=None because direct I/O support is needed on
+    # /data/apex uses encryption=Require because direct I/O support is needed on
     # APEX files, but some devices don't support direct I/O on encrypted files.
     # Also, APEXes are public information, similar to the system image.
     # /data/apex/decompressed and /data/apex/ota_reserved override this setting;
     # they are encrypted so that files in them can be hard-linked into
     # /data/rollback which is encrypted.
-    mkdir /data/apex 0755 root system encryption=None
+    mkdir /data/apex 0755 root system encryption=Require
     mkdir /data/apex/active 0755 root system
     mkdir /data/apex/backup 0700 root system
     mkdir /data/apex/decompressed 0755 root system encryption=Require
@@ -860,9 +861,9 @@ on post-fs-data
     exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice
     mkdir /data/misc/virtualizationservice 0771 system system
 
-    # /data/preloads uses encryption=None because it only contains preloaded
+    # /data/preloads uses encryption=Require because it only contains preloaded
     # files that are public information, similar to the system image.
-    mkdir /data/preloads 0775 system system encryption=None
+    mkdir /data/preloads 0775 system system encryption=Require
 
     # For security reasons, /data/local/tmp should always be empty.
     # Do not place files or directories in /data/local/tmp
@@ -908,7 +909,7 @@ on post-fs-data
     # filesystems expect this directory to exist; it's where the fsck tool puts
     # any recovered files that weren't present in any directory.  It must be
     # unencrypted, as fsck must be able to write to it.
-    mkdir /data/lost+found 0770 root root encryption=None
+    mkdir /data/lost+found 0770 root root encryption=Require
 
     # create directory for DRM plug-ins - give drm the read/write access to
     # the following directory.
@@ -940,7 +941,7 @@ on post-fs-data
     restorecon_recursive /data/system/shutdown-checkpoints
 
     # Create the parent directories of the user CE and DE storage directories.
-    # These parent directories must use encryption=None, since each of their
+    # These parent directories must use encryption=Require, since each of their
     # subdirectories uses a different encryption policy (a per-user one), and
     # encryption policies apply recursively.  These directories should never
     # contain any subdirectories other than the per-user ones.  /data/media/obb
@@ -952,15 +953,15 @@ on post-fs-data
     # as root with CAP_DAC_OVERRIDE.  This is also fully enforced via the
     # SELinux policy.  But we also set the DAC file modes accordingly, to try to
     # minimize differences in behavior if SELinux is set to permissive mode.
-    mkdir /data/media 0550 media_rw media_rw encryption=None
-    mkdir /data/misc_ce 0551 system misc encryption=None
-    mkdir /data/misc_de 0551 system misc encryption=None
-    mkdir /data/system_ce 0550 system system encryption=None
-    mkdir /data/system_de 0550 system system encryption=None
-    mkdir /data/user 0511 system system encryption=None
-    mkdir /data/user_de 0511 system system encryption=None
-    mkdir /data/vendor_ce 0551 root root encryption=None
-    mkdir /data/vendor_de 0551 root root encryption=None
+    mkdir /data/media 0550 media_rw media_rw encryption=Require
+    mkdir /data/misc_ce 0551 system misc encryption=Require
+    mkdir /data/misc_de 0551 system misc encryption=Require
+    mkdir /data/system_ce 0550 system system encryption=Require
+    mkdir /data/system_de 0550 system system encryption=Require
+    mkdir /data/user 0511 system system encryption=Require
+    mkdir /data/user_de 0511 system system encryption=Require
+    mkdir /data/vendor_ce 0551 root root encryption=Require
+    mkdir /data/vendor_de 0551 root root encryption=Require
 
     # Set the casefold flag on /data/media.  For upgrades, a restorecon can be
     # needed first to relabel the directory from media_rw_data_file.
@@ -1088,7 +1089,6 @@ on zygote-start
     start statsd
     start netd
     start zygote
-    start zygote_secondary
 
 on boot && property:ro.config.low_ram=true
     # Tweak background writeout

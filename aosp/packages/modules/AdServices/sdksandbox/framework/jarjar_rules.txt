@@ -1,2 +1,0 @@
-rule com.android.modules.utils.build.** android.app.sdksandbox.@1
-rule com.android.sdksandbox.flags.** android.app.sdksandbox.flags.@1

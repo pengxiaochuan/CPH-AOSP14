@@ -27,7 +27,7 @@
 #include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <cutils/sockets.h>
-+#include <ifaddrs.h>
+#include <ifaddrs.h>
 
 #include "adb.h"
 #include "adb_auth.h"

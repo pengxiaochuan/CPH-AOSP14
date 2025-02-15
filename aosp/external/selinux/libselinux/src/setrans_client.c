@@ -295,7 +295,7 @@ static void init_context_translations(void)
 int selinux_trans_to_raw_context(const char * trans,
 				 char ** rawp)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	if (!trans) {
 		*rawp = NULL;
 		return 0;
@@ -419,7 +419,7 @@ int selinux_raw_context_to_color(const char * raw, char **transp)
 int selinux_trans_to_raw_context(const char * trans,
 				 char ** rawp)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	if (!trans) {
 		*rawp = NULL;
 		return 0;

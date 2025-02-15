@@ -702,70 +702,70 @@ public class NetworkManagementService extends INetworkManagementService.Stub {
 
     @Override
     public void setInterfaceDown(String iface) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        final InterfaceConfiguration ifcg = getInterfaceConfig(iface);
-        ifcg.setInterfaceDown();
-        setInterfaceConfig(iface, ifcg);
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // final InterfaceConfiguration ifcg = getInterfaceConfig(iface);
+        // ifcg.setInterfaceDown();
+        // setInterfaceConfig(iface, ifcg);
     }
 
     @Override
     public void setInterfaceUp(String iface) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        final InterfaceConfiguration ifcg = getInterfaceConfig(iface);
-        ifcg.setInterfaceUp();
-        setInterfaceConfig(iface, ifcg);
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // final InterfaceConfiguration ifcg = getInterfaceConfig(iface);
+        // ifcg.setInterfaceUp();
+        // setInterfaceConfig(iface, ifcg);
     }
 
     @Override
     public void setInterfaceIpv6PrivacyExtensions(String iface, boolean enable) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            mNetdService.interfaceSetIPv6PrivacyExtensions(iface, enable);
-        } catch (RemoteException | ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // try {
+        //     mNetdService.interfaceSetIPv6PrivacyExtensions(iface, enable);
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     /* TODO: This is right now a IPv4 only function. Works for wifi which loses its
        IPv6 addresses on interface down, but we need to do full clean up here */
     @Override
     public void clearInterfaceAddresses(String iface) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            mNetdService.interfaceClearAddrs(iface);
-        } catch (RemoteException | ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // try {
+        //     mNetdService.interfaceClearAddrs(iface);
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     @Override
     public void enableIpv6(String iface) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            mNetdService.interfaceSetEnableIPv6(iface, true);
-        } catch (RemoteException | ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // try {
+        //     mNetdService.interfaceSetEnableIPv6(iface, true);
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     @Override
     public void setIPv6AddrGenMode(String iface, int mode) throws ServiceSpecificException {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            mNetdService.setIPv6AddrGenMode(iface, mode);
-        } catch (RemoteException e) {
-            throw e.rethrowAsRuntimeException();
-        }
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // try {
+        //     mNetdService.setIPv6AddrGenMode(iface, mode);
+        // } catch (RemoteException e) {
+        //     throw e.rethrowAsRuntimeException();
+        // }
     }
 
     @Override
     public void disableIpv6(String iface) {
-        PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            mNetdService.interfaceSetEnableIPv6(iface, false);
-        } catch (RemoteException | ServiceSpecificException e) {
-            throw new IllegalStateException(e);
-        }
+        // PermissionUtils.enforceNetworkStackPermission(mContext);
+        // try {
+        //     mNetdService.interfaceSetEnableIPv6(iface, false);
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     throw new IllegalStateException(e);
+        // }
     }
 
     @android.annotation.EnforcePermission(android.Manifest.permission.SHUTDOWN)

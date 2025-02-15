@@ -54,7 +54,7 @@ int getpeercon_raw(int fd, char ** context)
 
 int getpeercon(int fd, char ** context)
 {
-	kbox_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
+	aosp_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
 	int ret;
 	char * rcontext;
 
