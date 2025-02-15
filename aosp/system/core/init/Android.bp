@@ -84,6 +84,7 @@ init_device_sources = [
     "uevent_listener.cpp",
     "ueventd.cpp",
     "ueventd_parser.cpp",
+    "prepare_filesystem.cpp",
 ]
 init_host_sources = [
     "check_builtins.cpp",
@@ -196,6 +197,8 @@ libinit_cc_defaults {
         "libunwindstack",
         "libutils",
         "libvendorsupport",
+        "libbinder",
+        "libpowermanager",
     ],
     header_libs: ["bionic_libc_platform_headers"],
     bootstrap: true,
@@ -230,7 +233,7 @@ cc_defaults {
         export_proto_headers: true,
     },
 
-	cflags: [
+    cflags: [
         "-Wno-unused-argument",
         "-Wno-unused-function",
     ],
@@ -247,6 +250,7 @@ cc_defaults {
             exclude_shared_libs: [
                 "libbinder",
                 "libutils",
+                "libpowermanager",
             ],
         },
     },
@@ -297,6 +301,7 @@ cc_defaults {
             exclude_shared_libs: [
                 "libbinder",
                 "libutils",
+                "libpowermanager",
             ],
             required: [
                 "init_recovery.rc",
@@ -359,6 +364,7 @@ init_first_stage_cc_defaults {
         "switch_root.cpp",
         "uevent_listener.cpp",
         "util.cpp",
+        "prepare_filesystem.cpp",
     ],
 
     static_libs: [

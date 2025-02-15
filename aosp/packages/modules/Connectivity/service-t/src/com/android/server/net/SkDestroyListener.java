@@ -69,7 +69,9 @@ public class SkDestroyListener extends NetlinkMonitor {
         }
         final StructInetDiagSockId sockId = ((InetDiagMessage) nlMsg).inetDiagMsg.id;
         try {
-            mCookieTagMap.deleteEntry(new CookieTagMapKey(sockId.cookie));
+            if (mCookieTagMap != null) {
+                mCookieTagMap.deleteEntry(new CookieTagMapKey(sockId.cookie));
+            }
         } catch (ErrnoException e) {
             mLog.e("Failed to delete CookieTagMap entry for " + sockId.cookie  + ": " + e);
         }

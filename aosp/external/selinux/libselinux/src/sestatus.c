@@ -277,7 +277,7 @@ static int fallback_cb_policyload(int policyload)
  */
 int selinux_status_open(int fallback)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	int		fd;
 	char		path[PATH_MAX];
 	long		pagesize;

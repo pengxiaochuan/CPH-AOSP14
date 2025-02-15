@@ -382,23 +382,23 @@ public class NetworkStackService extends Service {
 
         @Override
         public void makeIpClient(String ifName, IIpClientCallbacks cb) throws RemoteException {
-            mPermChecker.enforceNetworkStackCallingPermission();
-            updateNetworkStackAidlVersion(cb.getInterfaceVersion(), cb.getInterfaceHash());
-            final IpClient ipClient = mDeps.makeIpClient(
-                    mContext, ifName, cb, mObserverRegistry, this);
+            // mPermChecker.enforceNetworkStackCallingPermission();
+            // updateNetworkStackAidlVersion(cb.getInterfaceVersion(), cb.getInterfaceHash());
+            // final IpClient ipClient = mDeps.makeIpClient(
+            //         mContext, ifName, cb, mObserverRegistry, this);
 
-            synchronized (mIpClients) {
-                final Iterator<WeakReference<IpClient>> it = mIpClients.iterator();
-                while (it.hasNext()) {
-                    final IpClient ipc = it.next().get();
-                    if (ipc == null) {
-                        it.remove();
-                    }
-                }
-                mIpClients.add(new WeakReference<>(ipClient));
-            }
+            // synchronized (mIpClients) {
+            //     final Iterator<WeakReference<IpClient>> it = mIpClients.iterator();
+            //     while (it.hasNext()) {
+            //         final IpClient ipc = it.next().get();
+            //         if (ipc == null) {
+            //             it.remove();
+            //         }
+            //     }
+            //     mIpClients.add(new WeakReference<>(ipClient));
+            // }
 
-            cb.onIpClientCreated(ipClient.makeConnector());
+            // cb.onIpClientCreated(ipClient.makeConnector());
         }
 
         @Override

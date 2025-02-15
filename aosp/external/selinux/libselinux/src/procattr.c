@@ -175,7 +175,7 @@ static int getprocattrcon_raw(char **context, pid_t pid, const char *attr,
 static int getprocattrcon(char **context, pid_t pid, const char *attr,
 			  const char *prev_context)
 {
-	kbox_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
+	aosp_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
 	int ret;
 	char * rcontext;
 
@@ -192,7 +192,7 @@ static int getprocattrcon(char **context, pid_t pid, const char *attr,
 static int setprocattrcon_raw(const char *context, const char *attr,
 			      char **prev_context)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	int fd;
 	ssize_t ret;
 	int errno_hold;
@@ -241,7 +241,7 @@ out:
 static int setprocattrcon(const char *context, const char *attr,
 			  char **prev_context)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	int ret;
 	char * rcontext;
 
