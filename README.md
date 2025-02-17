@@ -58,7 +58,7 @@
 ```
 建议：
 1. 在aosp/vendor/isula目录下放置新增的代码文件或者预编译产物
-2. 在aosp/vendor/isula/packages.mk 中声明构建规则
+2. 在aosp/vendor/isula/下对应mk文件中声明构建规则
 3. 如无特殊需求，不要修改aosp/vendor目录下的其他文件，否则可能会对镜像的基本功能造成影响
 ```
 
