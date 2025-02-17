@@ -1107,23 +1107,23 @@ public class PermissionMonitor {
         if (uids.size() == 0) {
             return;
         }
-        try {
-            if (add) {
-                mBpfNetMaps.addUidInterfaceRules(iface, toIntArray(uids));
-            } else {
-                mBpfNetMaps.removeUidInterfaceRules(toIntArray(uids));
-            }
-        } catch (RemoteException | ServiceSpecificException e) {
-            loge("Exception when updating permissions: ", e);
-        }
+        // try {
+        //     if (add) {
+        //         mBpfNetMaps.addUidInterfaceRules(iface, toIntArray(uids));
+        //     } else {
+        //         mBpfNetMaps.removeUidInterfaceRules(toIntArray(uids));
+        //     }
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     loge("Exception when updating permissions: ", e);
+        // }
     }
 
     private void updateLockdownUidRule(int uid, boolean add) {
-        try {
-            mBpfNetMaps.updateUidLockdownRule(uid, add);
-        } catch (ServiceSpecificException e) {
-            loge("Failed to " + (add ? "add" : "remove") + " Lockdown rule: " + e);
-        }
+        // try {
+        //     mBpfNetMaps.updateUidLockdownRule(uid, add);
+        // } catch (ServiceSpecificException e) {
+        //     loge("Failed to " + (add ? "add" : "remove") + " Lockdown rule: " + e);
+        // }
     }
 
     /**
@@ -1184,32 +1184,32 @@ public class PermissionMonitor {
                             + netdPermissionsAppIds.keyAt(i));
             }
         }
-        try {
-            // TODO: add a lock inside netd to protect IPC trafficSetNetPermForUids()
-            if (allPermissionAppIds.size() != 0) {
-                mBpfNetMaps.setNetPermForUids(
-                        PERMISSION_INTERNET | PERMISSION_UPDATE_DEVICE_STATS,
-                        toIntArray(allPermissionAppIds));
-            }
-            if (internetPermissionAppIds.size() != 0) {
-                mBpfNetMaps.setNetPermForUids(PERMISSION_INTERNET,
-                        toIntArray(internetPermissionAppIds));
-            }
-            if (updateStatsPermissionAppIds.size() != 0) {
-                mBpfNetMaps.setNetPermForUids(PERMISSION_UPDATE_DEVICE_STATS,
-                        toIntArray(updateStatsPermissionAppIds));
-            }
-            if (noPermissionAppIds.size() != 0) {
-                mBpfNetMaps.setNetPermForUids(PERMISSION_NONE,
-                        toIntArray(noPermissionAppIds));
-            }
-            if (uninstalledAppIds.size() != 0) {
-                mBpfNetMaps.setNetPermForUids(PERMISSION_UNINSTALLED,
-                        toIntArray(uninstalledAppIds));
-            }
-        } catch (RemoteException | ServiceSpecificException e) {
-            Log.e(TAG, "Pass appId list of special permission failed." + e);
-        }
+        // try {
+        //     // TODO: add a lock inside netd to protect IPC trafficSetNetPermForUids()
+        //     if (allPermissionAppIds.size() != 0) {
+        //         mBpfNetMaps.setNetPermForUids(
+        //                 PERMISSION_INTERNET | PERMISSION_UPDATE_DEVICE_STATS,
+        //                 toIntArray(allPermissionAppIds));
+        //     }
+        //     if (internetPermissionAppIds.size() != 0) {
+        //         mBpfNetMaps.setNetPermForUids(PERMISSION_INTERNET,
+        //                 toIntArray(internetPermissionAppIds));
+        //     }
+        //     if (updateStatsPermissionAppIds.size() != 0) {
+        //         mBpfNetMaps.setNetPermForUids(PERMISSION_UPDATE_DEVICE_STATS,
+        //                 toIntArray(updateStatsPermissionAppIds));
+        //     }
+        //     if (noPermissionAppIds.size() != 0) {
+        //         mBpfNetMaps.setNetPermForUids(PERMISSION_NONE,
+        //                 toIntArray(noPermissionAppIds));
+        //     }
+        //     if (uninstalledAppIds.size() != 0) {
+        //         mBpfNetMaps.setNetPermForUids(PERMISSION_UNINSTALLED,
+        //                 toIntArray(uninstalledAppIds));
+        //     }
+        // } catch (RemoteException | ServiceSpecificException e) {
+        //     Log.e(TAG, "Pass appId list of special permission failed." + e);
+        // }
     }
 
     private synchronized void onSettingChanged() {

@@ -1,8 +1,0 @@
-/include/ "test_tree_no_memory_node.dts"
-
-/ {
-	memory {
-		device_type = "memory";
-		reg = <0x0 0x100>;
-	};
-};

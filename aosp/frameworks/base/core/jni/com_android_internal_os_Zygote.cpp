@@ -754,9 +754,9 @@ static void SetSchedulerPolicy(fail_fn_t fail_fn, bool is_top_app) {
   }
 
   errno = -set_sched_policy(0, policy);
-  if (errno != 0) {
-    fail_fn(CREATE_ERROR("set_sched_policy(0, %d) failed: %s", policy, strerror(errno)));
-  }
+  // if (errno != 0) {
+  //   fail_fn(CREATE_ERROR("set_sched_policy(0, %d) failed: %s", policy, strerror(errno)));
+  // }
 
   // We are going to lose the permission to set scheduler policy during the specialization, so make
   // sure that we don't cache the fd of cgroup path that may cause sepolicy violation by writing

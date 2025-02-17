@@ -11,7 +11,7 @@
 
 int security_getenforce(void)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	int fd, ret, enforce = 0;
 	char path[PATH_MAX];
 	char buf[20];

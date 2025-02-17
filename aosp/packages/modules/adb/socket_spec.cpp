@@ -27,6 +27,7 @@
 #include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <cutils/sockets.h>
+#include <ifaddrs.h>
 
 #include "adb.h"
 #include "adb_auth.h"
@@ -336,6 +337,78 @@ bool socket_spec_connect(unique_fd* fd, std::string_view address, int* port, std
     return false;
 }
 
+int helpers_network_server(uint16_t family, int port, std::string *error)
+{
+    struct ifaddrs *ifa;
+    struct ifaddrs *ifa_list;
+    struct sockaddr_in v4{0};
+    struct sockaddr_in6 v6{0};
+    struct sockaddr *addr;
+    uint32_t addr_len;
+
+    if (error == nullptr) {
+        return -1;
+    }
+
+    if (getifaddrs(&ifa_list) < 0) {
+        *error = strerror(errno);
+        return -1;
+    }
+    // workaround for getifaddrs() set errno=22 even result is 0
+    errno = 0;
+
+    for (ifa = ifa_list; ifa != nullptr; ifa = ifa->ifa_next) {
+        if (ifa->ifa_addr == nullptr ||
+            ifa->ifa_name == nullptr ||
+            std::string(ifa->ifa_name) != "eth0") {
+            continue;
+        }
+        if (ifa->ifa_addr->sa_family == AF_INET) {
+            memcpy(&v4, ifa->ifa_addr, sizeof(struct sockaddr_in));
+        }
+        if (ifa->ifa_addr->sa_family == AF_INET6) {
+            memcpy(&v6, ifa->ifa_addr, sizeof(struct sockaddr_in6));
+        }
+    }
+    freeifaddrs(ifa_list);
+
+    if (family == AF_INET) {
+        v4.sin_port = htons(port);
+        addr = (struct sockaddr *)&v4;
+        addr_len = sizeof(v4);
+    } else if (family == AF_INET6) {
+        v6.sin6_port = htons(port);
+        addr = (struct sockaddr *)&v6;
+        addr_len = sizeof(v6);
+    } else {
+        return -1;
+    }
+
+    int sock(socket(family, SOCK_STREAM, 0));
+    if (sock < 0) {
+        *error = strerror(errno);
+        return -1;
+    }
+
+    int len = 1;
+    adb_setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&len, sizeof(len));
+
+    if (adb_bind(sock, addr, addr_len) < 0) {
+        *error = strerror(errno);
+        adb_close(sock);
+        return -1;
+    }
+
+    const int backlog = 4;
+    if (listen(sock, backlog) < 0) {
+        *error = strerror(errno);
+        adb_close(sock);
+        return -1;
+    }
+
+    return sock;
+}
+
 int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_port) {
     if (spec.starts_with("tcp:")) {
         std::string hostname;
@@ -344,23 +417,7 @@ int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_
             return -1;
         }
 
-        int result;
-#if ADB_HOST
-        if (hostname.empty() && gListenAll) {
-#else
-        if (hostname.empty()) {
-#endif
-            result = network_inaddr_any_server(port, SOCK_STREAM, error);
-        } else if (tcp_host_is_local(hostname)) {
-            result = network_loopback_server(port, SOCK_STREAM, error, true);
-        } else if (hostname == "::1") {
-            result = network_loopback_server(port, SOCK_STREAM, error, false);
-        } else {
-            // TODO: Implement me.
-            *error = "listening on specified hostname currently unsupported";
-            return -1;
-        }
-
+        int result = helpers_network_server(AF_INET, port, error);
         if (result >= 0 && resolved_port) {
             *resolved_port = adb_socket_get_local_port(result);
         }

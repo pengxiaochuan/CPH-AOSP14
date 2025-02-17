@@ -768,7 +768,6 @@ phony {
         "libadbd_auth",
         "libadbd_fs",
         "abb",
-        "reboot",
     ],
     product_variables: {
         debuggable: {

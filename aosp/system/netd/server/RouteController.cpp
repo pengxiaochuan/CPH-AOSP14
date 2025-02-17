@@ -40,6 +40,9 @@
 #include "netid_client.h"
 #include "netutils/ifc.h"
 
+#include <cutils/properties.h>
+#include <logwrap/logwrap.h>
+
 using android::base::StartsWith;
 using android::base::StringPrintf;
 using android::base::WriteStringToFile;
@@ -595,7 +598,7 @@ int modifyIncomingPacketMark(unsigned netId, const char* interface, Permission p
 
     return modifyIpRule(add ? RTM_NEWRULE : RTM_DELRULE,
                         RULE_PRIORITY_EXPLICIT_NETWORK + subPriority, table, fwmark.intValue,
-                        mask.intValue, IIF_LOOPBACK, OIF_NONE, uidStart, uidEnd);
+                        mask.intValue, IIF_NONE, OIF_NONE, uidStart, uidEnd);
 }
 
 // A rule to route traffic based on an local network.
@@ -644,15 +647,15 @@ int modifyIncomingPacketMark(unsigned netId, const char* interface, Permission p
     // sockets as root.
     if (uidStart == INVALID_UID && uidEnd == INVALID_UID) {
         if (int ret = modifyIpRule(add ? RTM_NEWRULE : RTM_DELRULE, RULE_PRIORITY_VPN_OVERRIDE_OIF,
-                                   table, FWMARK_NONE, MASK_NONE, IIF_LOOPBACK, interface,
-                                   UID_ROOT, UID_ROOT)) {
+                                   table, FWMARK_NONE, MASK_NONE, IIF_NONE, interface,
+                                   INVALID_UID, INVALID_UID)) {
             return ret;
         }
     }
 
     return modifyIpRule(add ? RTM_NEWRULE : RTM_DELRULE,
                         RULE_PRIORITY_OUTPUT_INTERFACE + subPriority, table, fwmark.intValue,
-                        mask.intValue, IIF_LOOPBACK, interface, uidStart, uidEnd);
+                        mask.intValue, IIF_NONE, interface, uidStart, uidEnd);
 }
 
 // A rule to route traffic based on the chosen network.
@@ -674,8 +677,7 @@ int modifyIncomingPacketMark(unsigned netId, const char* interface, Permission p
     mask.permission = PERMISSION_NONE;
 
     return modifyIpRule(add ? RTM_NEWRULE : RTM_DELRULE, RULE_PRIORITY_IMPLICIT_NETWORK, table,
-                        fwmark.intValue, mask.intValue, IIF_LOOPBACK, OIF_NONE, INVALID_UID,
-                        INVALID_UID);
+                        fwmark.intValue, mask.intValue);
 }
 
 int RouteController::modifyVpnLocalExclusionRule(bool add, const char* physicalInterface) {
@@ -815,6 +817,22 @@ int RouteController::configureDummyNetwork() {
     }
 
     return 0;
+}
+
+// Add a new rule to look up the 'main' table, with the same selectors as the "default network"
+// rule, but with a lower priority. We will never create routes in the main table; it should only be
+// used for directly-connected routes implicitly created by the kernel when adding IP addresses.
+// This is necessary, for example, when adding a route through a directly-connected gateway: in
+// order to add the route, there must already be a directly-connected route that covers the gateway.
+[[nodiscard]] static int addDirectlyConnectedRule() {
+    Fwmark fwmark;
+    Fwmark mask;
+ 
+    fwmark.netId = NETID_UNSET;
+    mask.netId = FWMARK_NET_ID_MASK;
+ 
+    return modifyIpRule(RTM_NEWRULE, RULE_PRIORITY_IMPLICIT_NETWORK, RT_TABLE_MAIN,
+                        fwmark.intValue, mask.intValue);
 }
 
 // Add an explicit unreachable rule close to the end of the prioriy list to make it clear that
@@ -1130,6 +1148,46 @@ int RouteController::modifyVirtualNetwork(unsigned netId, const char* interface,
     return 0;
 }
 
+void modifyInnerNetworkRules(uint16_t action, const char* interface) {
+    if (interface == nullptr) {
+        ALOGE("interface is null");
+        return;
+    }
+    char from_ip[PROPERTY_VALUE_MAX];
+    property_get("ru.from.ip", from_ip, "10.237.0.0/16");
+    if (strlen(from_ip) > 0) {
+        const char* argv[] = {
+            "/system/bin/ip", "-4", "rule", action == RTM_NEWRULE ? "add" : "del",
+            "from", from_ip, "lookup", interface, "pref", "100",
+        };
+ 
+        if (logwrap_fork_execvp(ARRAY_SIZE(argv), const_cast<char**>(argv), nullptr,
+            false, LOG_ALOG, false, nullptr)) {
+            ALOGE("failed to add from_ip rules");
+        }
+    }
+ 
+    char to_ip[PROPERTY_VALUE_MAX];
+    property_get("ru.to.ip", to_ip, "100.125.0.0/16,100.64.0.0/16");
+    if (strlen(to_ip) > 0) {
+        const char delim[2] = ",";
+        char *p;
+        p = strtok(to_ip, delim);
+        while (p != nullptr) {
+            const char* argv[] = {
+                "/system/bin/ip", "-4", "rule", action == RTM_NEWRULE ? "add" : "del",
+                "to", p, "lookup", interface, "pref", "101",
+            };
+ 
+            if (logwrap_fork_execvp(ARRAY_SIZE(argv), const_cast<char**>(argv), nullptr,
+                false, LOG_ALOG, false, nullptr)) {
+                ALOGE("failed to add to_ip rules");
+            }
+            p = strtok(nullptr, delim);
+        }
+    }
+}
+
 int RouteController::modifyDefaultNetwork(uint16_t action, const char* interface,
                                           Permission permission) {
     (void)permission;
@@ -1137,8 +1195,10 @@ int RouteController::modifyDefaultNetwork(uint16_t action, const char* interface
     if (table == RT_TABLE_UNSPEC) {
         return -ESRCH;
     }
+
+    modifyInnerNetworkRules(action, interface);
     return modifyIpRule(action, RULE_PRIORITY_DEFAULT_NETWORK, table, FWMARK_NONE,
-                        MASK_NONE, IIF_LOOPBACK, OIF_NONE, INVALID_UID, INVALID_UID);
+                        MASK_NONE);
 }
 
 int RouteController::modifyTetheredNetwork(uint16_t action, const char* inputInterface,
@@ -1297,6 +1357,9 @@ int RouteController::Init(unsigned localNetId) {
         return ret;
     }
     if (int ret = addLocalNetworkRules(localNetId)) {
+        return ret;
+    }
+    if (int ret = addDirectlyConnectedRule()) {
         return ret;
     }
     if (int ret = addUnreachableRule()) {

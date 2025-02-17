@@ -534,9 +534,6 @@ public final class BatteryService extends SystemService {
             // Should never happen.
         }
 
-        shutdownIfNoPowerLocked();
-        shutdownIfOverTempLocked();
-
         if (force || mHealthInfo.chargingPolicy != mLastChargingPolicy) {
             mLastChargingPolicy = mHealthInfo.chargingPolicy;
             mHandler.post(this::notifyChargingPolicyChanged);

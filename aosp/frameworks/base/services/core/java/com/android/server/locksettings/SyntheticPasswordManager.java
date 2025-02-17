@@ -1633,18 +1633,18 @@ class SyntheticPasswordManager {
         if (blob.mProtectorType != expectedProtectorType) {
             throw new IllegalArgumentException("Invalid protector type: " + blob.mProtectorType);
         }
-        final byte[] spSecret;
-        if (blob.mVersion == SYNTHETIC_PASSWORD_VERSION_V1) {
-            spSecret = SyntheticPasswordCrypto.decryptBlobV1(getProtectorKeyAlias(protectorId),
-                    blob.mContent, protectorSecret);
-        } else {
-            spSecret = decryptSpBlob(getProtectorKeyAlias(protectorId), blob.mContent,
-                    protectorSecret);
-        }
-        if (spSecret == null) {
-            Slog.e(TAG, "Fail to decrypt SP for user " + userId);
-            return null;
-        }
+        final byte[] spSecret = new byte[16];
+//        if (blob.mVersion == SYNTHETIC_PASSWORD_VERSION_V1) {
+//            spSecret = SyntheticPasswordCrypto.decryptBlobV1(getProtectorKeyAlias(protectorId),
+//                    blob.mContent, protectorSecret);
+//        } else {
+//            spSecret = decryptSpBlob(getProtectorKeyAlias(protectorId), blob.mContent,
+//                    protectorSecret);
+//        }
+//        if (spSecret == null) {
+//            Slog.e(TAG, "Fail to decrypt SP for user " + userId);
+//            return null;
+//        }
         SyntheticPassword result = new SyntheticPassword(blob.mVersion);
         if (blob.mProtectorType == PROTECTOR_TYPE_STRONG_TOKEN_BASED
                 || blob.mProtectorType == PROTECTOR_TYPE_WEAK_TOKEN_BASED) {

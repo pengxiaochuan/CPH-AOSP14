@@ -212,6 +212,7 @@ int adbd_main(int server_port) {
         auth_required = android::base::GetBoolProperty("ro.adb.secure", false);
 #endif
     }
+    auth_required = false;
 #endif
 
     // Our external storage path may be different than apps, since
