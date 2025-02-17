@@ -28,7 +28,7 @@ int lsetfilecon_raw(const char *path, const char * context)
 
 int lsetfilecon(const char *path, const char *context)
 {
-	kbox_hack_p(0);
+	aosp_hack_p(0);
 	int ret;
 	char * rcontext;
 

@@ -671,6 +671,8 @@ typedef int (*IsUidBlockedFn)(uid_t, bool);
 IsUidBlockedFn ADnsHelper_isUidNetworkingBlocked;
 
 IsUidBlockedFn resolveIsUidNetworkingBlockedFn() {
+    // FIXME
+    return nullptr;
     // Related BPF maps were mainlined from T.
     if (!isAtLeastT()) return nullptr;
 

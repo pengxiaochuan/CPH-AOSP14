@@ -52,7 +52,7 @@ int getfilecon_raw(const char *path, char ** context)
 
 int getfilecon(const char *path, char ** context)
 {
-	kbox_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
+	aosp_hack_p((*context = (char *)calloc(11, 1), memcpy(*context, "unconfined", 10), 0));
 	int ret;
 	char * rcontext = NULL;
 

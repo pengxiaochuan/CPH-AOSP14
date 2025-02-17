@@ -1574,6 +1574,10 @@ status_t MountUserFuse(userid_t user_id, const std::string& absolute_lower_path,
         return -1;
     }
 
+    if (UnmountUserFuse(user_id, absolute_lower_path, relative_upper_path) != OK) {
+        PLOG(INFO) << "UnmountUserFuse failed on emulated fuse volume";
+    }
+ 
     result = PrepareDir(fuse_path, 0700, AID_ROOT, AID_ROOT);
     if (result != android::OK) {
         PLOG(ERROR) << "Failed to prepare directory " << fuse_path;

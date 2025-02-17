@@ -438,7 +438,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
     private final IBpfMap<StatsMapKey, StatsMapValue> mStatsMapA;
     private final IBpfMap<StatsMapKey, StatsMapValue> mStatsMapB;
     private final IBpfMap<UidStatsMapKey, StatsMapValue> mAppUidStatsMap;
-    private final IBpfMap<S32, StatsMapValue> mIfaceStatsMap;
+    // private final IBpfMap<S32, StatsMapValue> mIfaceStatsMap;
 
     /** Data layer operation counters for splicing into other structures. */
     private NetworkStats mUidOperations = new NetworkStats(0L, 10);
@@ -634,7 +634,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
         mStatsMapA = mDeps.getStatsMapA();
         mStatsMapB = mDeps.getStatsMapB();
         mAppUidStatsMap = mDeps.getAppUidStatsMap();
-        mIfaceStatsMap = mDeps.getIfaceStatsMap();
+        // mIfaceStatsMap = mDeps.getIfaceStatsMap();
         // To prevent any possible races, the flag is not allowed to change until rebooting.
         mSupportEventLogger = mDeps.supportEventLogger(mContext);
         if (mSupportEventLogger) {
@@ -647,7 +647,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
         // Following code is for the experiment to verify the SkDestroyListener refactoring. Based
         // on the experiment flag, BpfNetMaps starts C SkDestroyListener (existing code) or
         // NetworkStatsService starts Java SkDestroyListener (new code).
-        final BpfNetMaps bpfNetMaps = mDeps.makeBpfNetMaps(mContext);
+        // final BpfNetMaps bpfNetMaps = mDeps.makeBpfNetMaps(mContext);
         mSkDestroyListener = mDeps.makeSkDestroyListener(mCookieTagMap, mHandler);
         mHandler.post(mSkDestroyListener::start);
     }
@@ -869,10 +869,10 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
             return Build.isDebuggable();
         }
 
-        /** Create a new BpfNetMaps. */
-        public BpfNetMaps makeBpfNetMaps(Context ctx) {
-            return new BpfNetMaps(ctx);
-        }
+        // /** Create a new BpfNetMaps. */
+        // public BpfNetMaps makeBpfNetMaps(Context ctx) {
+        //     return new BpfNetMaps(ctx);
+        // }
 
         /** Create a new SkDestroyListener. */
         public SkDestroyListener makeSkDestroyListener(
@@ -1795,18 +1795,18 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
     @Override
     public NetworkStats getUidStatsForTransport(int transport) {
         PermissionUtils.enforceNetworkStackPermission(mContext);
-        try {
-            final String[] ifaceArray = getAllIfacesSinceBoot(transport);
-            final NetworkStats stats = getNetworkStatsUidDetail(ifaceArray);
-            // Clear the interfaces of the stats before returning, so callers won't get this
-            // information. This is because no caller needs this information for now, and it
-            // makes it easier to change the implementation later by using the histories in the
-            // recorder.
-            return stats.withoutInterfaces();
-        } catch (RemoteException e) {
-            Log.wtf(TAG, "Error compiling UID stats", e);
+        // try {
+        //     final String[] ifaceArray = getAllIfacesSinceBoot(transport);
+        //     final NetworkStats stats = getNetworkStatsUidDetail(ifaceArray);
+        //     // Clear the interfaces of the stats before returning, so callers won't get this
+        //     // information. This is because no caller needs this information for now, and it
+        //     // makes it easier to change the implementation later by using the histories in the
+        //     // recorder.
+        //     return stats.withoutInterfaces();
+        // } catch (RemoteException e) {
+        //     Log.wtf(TAG, "Error compiling UID stats", e);
             return new NetworkStats(0L, 0);
-        }
+        // }
     }
 
     @Override
@@ -2584,6 +2584,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
      * @param uid
      */
     private void deleteKernelTagData(int uid) {
+        /* FIXME
         try {
             mCookieTagMap.forEach((key, value) -> {
                 // If SkDestroyListener deletes the socket tag while this code is running,
@@ -2618,6 +2619,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
         } catch (ErrnoException e) {
             logErrorIfNotErrNoent(e, "Failed to delete tag data from app uid stats map");
         }
+        */
     }
 
     /**
@@ -3000,7 +3002,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
         BpfDump.dumpMapStatus(mStatsMapA, pw, "mStatsMapA", STATS_MAP_A_PATH);
         BpfDump.dumpMapStatus(mStatsMapB, pw, "mStatsMapB", STATS_MAP_B_PATH);
         // mIfaceStatsMap is always not null but dump status to be consistent with other maps.
-        BpfDump.dumpMapStatus(mIfaceStatsMap, pw, "mIfaceStatsMap", IFACE_STATS_MAP_PATH);
+        // BpfDump.dumpMapStatus(mIfaceStatsMap, pw, "mIfaceStatsMap", IFACE_STATS_MAP_PATH);
     }
 
     @GuardedBy("mStatsLock")
@@ -3062,17 +3064,17 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
 
     @GuardedBy("mStatsLock")
     private void dumpIfaceStatsMapLocked(final IndentingPrintWriter pw) {
-        BpfDump.dumpMap(mIfaceStatsMap, pw, "mIfaceStatsMap",
-                "ifaceIndex ifaceName rxBytes rxPackets txBytes txPackets",
-                (key, value) -> {
-                    final String ifName = mInterfaceMapHelper.getIfNameByIndex(key.val);
-                    return key.val + " "
-                            + (ifName != null ? ifName : "unknown") + " "
-                            + value.rxBytes + " "
-                            + value.rxPackets + " "
-                            + value.txBytes + " "
-                            + value.txPackets;
-                });
+        // BpfDump.dumpMap(mIfaceStatsMap, pw, "mIfaceStatsMap",
+        //         "ifaceIndex ifaceName rxBytes rxPackets txBytes txPackets",
+        //         (key, value) -> {
+        //             final String ifName = mInterfaceMapHelper.getIfNameByIndex(key.val);
+        //             return key.val + " "
+        //                     + (ifName != null ? ifName : "unknown") + " "
+        //                     + value.rxBytes + " "
+        //                     + value.rxPackets + " "
+        //                     + value.txBytes + " "
+        //                     + value.txPackets;
+        //         });
     }
 
     private NetworkStats readNetworkStatsSummaryXt() {
