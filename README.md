@@ -57,8 +57,8 @@
 ###### 3.1 fork本仓库，本地修改代码
 ```
 建议：
-1. 在aosp/vendor/common/android 目录下放置新增的代码文件或者预编译产物
-2. 在aosp/vendor/common/products/product_extra.mk 中声明构建规则
+1. 在aosp/vendor/isula目录下放置新增的代码文件或者预编译产物
+2. 在aosp/vendor/isula/packages.mk 中声明构建规则
 3. 如无特殊需求，不要修改aosp/vendor目录下的其他文件，否则可能会对镜像的基本功能造成影响
 ```
 
@@ -161,6 +161,8 @@ keytool -printcert -file platform.x509.pem
 |-- bluetooth.x509.pem
 |-- nfc.pk8
 |-- nfc.x509.pem
+|-- networkstack.pk8
+|-- networkstack.x509.pem
 ```
 依次执行以下命令完成打包：
 ```
