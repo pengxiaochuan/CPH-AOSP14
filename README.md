@@ -186,7 +186,7 @@ gpg --recipient C5C7A35662A6F8080E27AB464A8E757D9B31879E --output security.tar.g
 ###### 6.4 上传私有系统签名文件
 将加密后的私有系统签名文件包提交到代码仓的以下路径：
 ```
-/aosp/vendor/common/android/security/security.tar.gz.gpg
+/aosp/vendor/common/certificates/security.tar.gz.gpg
 ```
 
 ##### 7. 版本管理
