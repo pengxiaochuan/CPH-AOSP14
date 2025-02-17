@@ -6,12 +6,7 @@
 云手机AOSP14开源代码，用于构建运行在华为云手机服务器的Android14镜像
 
 #### 软件架构
-本软件基于AOSP 14.0.0_r75开发，支持修改以下路径中的源码
-```
-aosp/frameworks
-aosp/packages
-aosp/vendor
-```
+本软件基于AOSP 14.0.0_r75开发
 
 #### 内容摘要
 一 客户对接阶段
@@ -62,8 +57,8 @@ aosp/vendor
 ###### 3.1 fork本仓库，本地修改代码
 ```
 建议：
-1. 在aosp/vendor/common/android 目录下放置新增的代码文件或者预编译产物
-2. 在aosp/vendor/common/products/product_extra.mk 中声明构建规则
+1. 在aosp/vendor/isula目录下放置新增的代码文件或者预编译产物
+2. 在aosp/vendor/isula/packages.mk 中声明构建规则
 3. 如无特殊需求，不要修改aosp/vendor目录下的其他文件，否则可能会对镜像的基本功能造成影响
 ```
 
@@ -160,9 +155,14 @@ keytool -printcert -file platform.x509.pem
 |-- shared.x509.pem
 |-- testkey.pk8
 |-- testkey.x509.pem
-|-- verity_key
-|-- veritykey.pk8
-`-- veritykey.x509.pem
+|-- sdk_sandbox.pk8
+|-- sdk_sandbox.x509.pem
+|-- bluetooth.pk8
+|-- bluetooth.x509.pem
+|-- nfc.pk8
+|-- nfc.x509.pem
+|-- networkstack.pk8
+|-- networkstack.x509.pem
 ```
 依次执行以下命令完成打包：
 ```
@@ -188,7 +188,7 @@ gpg --recipient C5C7A35662A6F8080E27AB464A8E757D9B31879E --output security.tar.g
 ###### 6.4 上传私有系统签名文件
 将加密后的私有系统签名文件包提交到代码仓的以下路径：
 ```
-/aosp/vendor/common/android/security/security.tar.gz.gpg
+/aosp/vendor/common/certificates/security.tar.gz.gpg
 ```
 
 ##### 7. 版本管理
