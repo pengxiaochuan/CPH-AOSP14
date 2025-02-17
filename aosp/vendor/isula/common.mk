@@ -12,7 +12,6 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 $(call inherit-product, vendor/isula/packages.mk)
 $(call inherit-product, vendor/isula/properties.mk)
 $(call inherit-product, vendor/isula/copyfiles.mk)
-$(call inherit-product, vendor/isula/customer.mk)
 
 # product config
 PRODUCT_AAPT_CONFIG := normal xhdpi
@@ -21,7 +20,7 @@ PRODUCT_LOCALES := zh_CN en_US
 PRODUCT_SHIPPING_API_LEVEL := 34
 PRODUCT_FULL_TREBLE_OVERRIDE := true
 PRODUCT_ENABLE_UFFD_GC := true
-PRODUCT_DEFAULT_DEV_CERTIFICATE := build/target/product/security/releasekey
+PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/common/certificates/releasekey
 PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
 
 # target config
