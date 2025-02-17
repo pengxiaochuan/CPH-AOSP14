@@ -6,12 +6,7 @@
 云手机AOSP14开源代码，用于构建运行在华为云手机服务器的Android14镜像
 
 #### 软件架构
-本软件基于AOSP 14.0.0_r75开发，支持修改以下路径中的源码
-```
-aosp/frameworks
-aosp/packages
-aosp/vendor
-```
+本软件基于AOSP 14.0.0_r75开发
 
 #### 内容摘要
 一 客户对接阶段
@@ -160,9 +155,12 @@ keytool -printcert -file platform.x509.pem
 |-- shared.x509.pem
 |-- testkey.pk8
 |-- testkey.x509.pem
-|-- verity_key
-|-- veritykey.pk8
-`-- veritykey.x509.pem
+|-- sdk_sandbox.pk8
+|-- sdk_sandbox.x509.pem
+|-- bluetooth.pk8
+|-- bluetooth.x509.pem
+|-- nfc.pk8
+|-- nfc.x509.pem
 ```
 依次执行以下命令完成打包：
 ```
