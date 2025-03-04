@@ -49,11 +49,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     audio.r_submix.default \
     com.android.vndk.v34 \
-    dlkm_loader \
-    libOpenglCodecCommon \
-    libOpenglSystemCommon \
     libril \
-    libVideoDecoder \
     local_time.default \
     rild \
     sh_vendor \
