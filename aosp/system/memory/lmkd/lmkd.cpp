@@ -3015,7 +3015,7 @@ static void mp_event_common(int data, uint32_t events, struct polling_params *po
         kill_skip_count = 0;
     }
 
-    if (meminfo_parse(&mi) < 0 || zoneinfo_parse(&zi) < 0) {
+    if (meminfo_parse(&mi) < 0) {
         ALOGE("Failed to get free memory!");
         return;
     }
@@ -3233,7 +3233,6 @@ static MemcgVersion memcg_version() {
 }
 
 static bool init_psi_monitors() {
-    return false;
     /*
      * When PSI is used on low-ram devices or on high-end devices without memfree levels
      * use new kill strategy based on zone watermarks, free swap and thrashing stats.
@@ -3275,8 +3274,7 @@ static bool init_mp_common(enum vmpressure_level level) {
     // v1 cgroup hierarchy.
     if (memcg_version() != MemcgVersion::kV1) {
         ALOGE("%s: global monitoring is only available for the v1 cgroup hierarchy", __func__);
-        //return false;
-        return true;
+        return false;
     }
 
     int mpfd;
@@ -3504,8 +3502,7 @@ static int init(void) {
     }
     maxevents++;
 
-    //has_inkernel_module = !access(INKERNEL_MINFREE_PATH, W_OK);
-    has_inkernel_module = 0;
+    has_inkernel_module = !access(INKERNEL_MINFREE_PATH, W_OK);
     use_inkernel_interface = has_inkernel_module;
 
     if (use_inkernel_interface) {
@@ -3845,14 +3842,14 @@ int main(int argc, char **argv) {
             }
 
             /* CAP_NICE required */
-/*
+
             struct sched_param param = {
                     .sched_priority = 1,
             };
             if (sched_setscheduler(0, SCHED_FIFO, &param)) {
                 ALOGW("set SCHED_FIFO failed %s", strerror(errno));
             }
-*/
+
         }
 
         if (init_reaper()) {

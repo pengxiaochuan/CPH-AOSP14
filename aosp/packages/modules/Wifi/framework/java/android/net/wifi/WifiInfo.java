@@ -812,7 +812,7 @@ public class WifiInfo implements TransportInfo, Parcelable {
         String wifiGenCode = "";
         wifiGenCode = SystemProperties.get("sys.prop.writewifissid");
         if (wifiGenCode == null || wifiGenCode.length() == 0) {
-            wifiGenCode = "ANBOX-WIFI";
+            wifiGenCode = "wifi-access5G";
         }
         return wifiGenCode;
     }
