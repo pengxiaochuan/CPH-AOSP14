@@ -43,7 +43,7 @@
             settings:controller="com.android.settings.display.EvenDimmerPreferenceController"/>
     </PreferenceCategory>
 
-    <!-- <PreferenceCategory
+    <PreferenceCategory
         android:title="@string/category_name_lock_display">
 
         <Preference
@@ -66,7 +66,7 @@
             android:summary="@string/summary_placeholder"
             android:fragment="com.android.settings.display.ScreenTimeoutSettings"
             settings:controller="com.android.settings.display.ScreenTimeoutPreferenceController"/>
-    </PreferenceCategory> -->
+    </PreferenceCategory>
 
     <PreferenceCategory
         android:title="@string/category_name_appearance">
@@ -113,11 +113,11 @@
             Standard auto-rotation preference that will be shown when device state based
             auto-rotation settings are NOT available.
           -->
-        <!-- <SwitchPreferenceCompat
+        <SwitchPreferenceCompat
             android:key="auto_rotate"
             android:title="@string/accelerometer_title"
             settings:keywords="@string/keywords_auto_rotate"
-            settings:controller="com.android.settings.display.AutoRotatePreferenceController"/> -->
+            settings:controller="com.android.settings.display.AutoRotatePreferenceController"/>
 
         <!--
             Auto-rotation preference that will be shown when device state based auto-rotation
