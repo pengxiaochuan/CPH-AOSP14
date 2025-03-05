@@ -39,7 +39,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.use_color_management=false \
     ro.zygote.disable_gl_preload=1 \
     ro.zygote=zygote64 \
-    va.encoder.input_type=1 \
     wifi.direct.interface=p2p-dev-wlan0 \
     wifi.interface=wlan0 \
     ro.lmk.use_new_strategy=false \
@@ -61,8 +60,8 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # display
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware.fps=30 \
-    ro.hardware.height=1080 \
-    ro.hardware.width=1920 \
+    ro.hardware.height=1920 \
+    ro.hardware.width=1080 \
     ro.sf.lcd_density=440 \
 
 
@@ -76,9 +75,4 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.product.manufacturer=Google \
     ro.product.brand=google \
     ro.product.model=sayram \
-
-# goldfish(to be deleted)
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.hardware.power=ranchu \
-    ro.soc.model=ranchu \
 
