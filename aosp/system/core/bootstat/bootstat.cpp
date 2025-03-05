@@ -187,7 +187,7 @@ void PrintBootEvents() {
 
   BootEventRecordStore boot_event_store;
   auto events = boot_event_store.GetAllBootEvents();
-  for (auto i = events.cbegin(); i != events.cend(); i) {
+  for (auto i = events.cbegin(); i != events.cend(); ++i) {
     printf("%s\t%d\n", i->first.c_str(), i->second);
   }
 }
@@ -211,9 +211,9 @@ void ShowHelp(const char* cmd) {
 // arguments.
 std::string GetCommandLine(int argc, char** argv) {
   std::string cmd;
-  for (int i = 0; i < argc; i) {
-    cmd = argv[i];
-    cmd = " ";
+  for (int i = 0; i < argc; ++i) {
+    cmd += argv[i];
+    cmd += " ";
   }
 
   return cmd;
@@ -491,8 +491,8 @@ int32_t BootReasonStrToEnum(const std::string& boot_reason) {
     if (match.find_first_of("[\\*") == match.npos) continue;
     // enforce match from beginning to end
     auto exact = match;
-    if (exact[0] != '^') exact = "^"  exact;
-    if (exact[exact.size() - 1] != '$') exact = exact  "$";
+    if (exact[0] != '^') exact = "^" + exact;
+    if (exact[exact.size() - 1] != '$') exact = exact + "$";
     if (std::regex_search(boot_reason, std::regex(exact))) return id;
   }
 
@@ -562,7 +562,7 @@ bool isBluntRebootReason(const std::string& r) {
 
   size_t pos = 0;
   while ((pos = r.find(',', pos)) != std::string::npos) {
-    pos;
+    ++pos;
     std::string next(r.substr(pos));
     if (next.length() == 0) break;
     if (next[0] == ',') continue;
@@ -597,25 +597,25 @@ class pstoreConsole {
   // Since called in rfind which works backwards, expect cache locality will
   // help if we check in reverse here as well for performance.
   //
-  // Assumption: l (from console.c_str()  pos) is long enough to house
+  // Assumption: l (from console.c_str() + pos) is long enough to house
   //             _r.length(), checked in rfind caller below.
   //
   size_t numError(size_t pos, const std::string& _r) const {
-    const char* l = console.c_str()  pos;
+    const char* l = console.c_str() + pos;
     const char* r = _r.c_str();
     size_t n = _r.length();
-    const uint8_t* le = reinterpret_cast<const uint8_t*>(l)  n;
-    const uint8_t* re = reinterpret_cast<const uint8_t*>(r)  n;
+    const uint8_t* le = reinterpret_cast<const uint8_t*>(l) + n;
+    const uint8_t* re = reinterpret_cast<const uint8_t*>(r) + n;
     size_t count = 0;
     n = 0;
     do {
-      // individual character bit error rate > threshold  slop
+      // individual character bit error rate > threshold + slop
       size_t num = numError(*--le, *--re);
-      if (num > ((8  kBitErrorRate) / kBitErrorRate)) return std::string::npos;
-      // total bit error rate > threshold  slop
-      count = num;
-      n;
-      if (count > ((n * 8  kBitErrorRate - (n > 2)) / kBitErrorRate)) {
+      if (num > ((8 + kBitErrorRate) / kBitErrorRate)) return std::string::npos;
+      // total bit error rate > threshold + slop
+      count += num;
+      ++n;
+      if (count > ((n * 8 + kBitErrorRate - (n > 2)) / kBitErrorRate)) {
         return std::string::npos;
       }
     } while (le != reinterpret_cast<const uint8_t*>(l));
@@ -652,7 +652,7 @@ class pstoreConsole {
     if (needle.length() > console.length()) return std::string::npos;
     const size_t last_pos = console.length() - needle.length();
     // fuzzy match to maximum kBitErrorRate
-    for (size_t pos = start; pos <= last_pos; pos) {
+    for (size_t pos = start; pos <= last_pos; ++pos) {
       if (numError(pos, needle) != std::string::npos) return pos;
     }
     return std::string::npos;
@@ -668,7 +668,7 @@ bool correctForBitError(std::string& reason, const std::string& needle) {
   if (reason.length() < needle.length()) return corrected;
   const pstoreConsole console(reason);
   const size_t last_pos = reason.length() - needle.length();
-  for (size_t pos = 0; pos <= last_pos; pos = needle.length()) {
+  for (size_t pos = 0; pos <= last_pos; pos += needle.length()) {
     pos = console.find(needle, pos);
     if (pos == std::string::npos) break;
 
@@ -676,7 +676,7 @@ bool correctForBitError(std::string& reason, const std::string& needle) {
     if (needle == reason.substr(pos, needle.length())) continue;
 
     corrected = true;
-    reason = reason.substr(0, pos)  needle  reason.substr(pos  needle.length());
+    reason = reason.substr(0, pos) + needle + reason.substr(pos + needle.length());
   }
   return corrected;
 }
@@ -809,18 +809,18 @@ std::string getSubreason(const std::string& content, size_t pos, bool quoted) {
   std::string terminator(quoted ? "'" : "");
   for (const auto& m : kBootReasonMap) {
     if (m.first.length() <= strlen("cold")) continue;  // too short?
-    if (correctForBitErrorOrUnderline(subReason, m.first  terminator)) continue;
+    if (correctForBitErrorOrUnderline(subReason, m.first + terminator)) continue;
     if (m.first.length() <= strlen("reboot,cold")) continue;  // short?
     if (android::base::StartsWith(m.first, "reboot,")) {
-      correctForBitErrorOrUnderline(subReason, m.first.substr(strlen("reboot,"))  terminator);
+      correctForBitErrorOrUnderline(subReason, m.first.substr(strlen("reboot,")) + terminator);
     } else if (android::base::StartsWith(m.first, "kernel_panic,sysrq,")) {
       correctForBitErrorOrUnderline(subReason,
-                                    m.first.substr(strlen("kernel_panic,sysrq,"))  terminator);
+                                    m.first.substr(strlen("kernel_panic,sysrq,")) + terminator);
     } else if (android::base::StartsWith(m.first, "kernel_panic,")) {
-      correctForBitErrorOrUnderline(subReason, m.first.substr(strlen("kernel_panic,"))  terminator);
+      correctForBitErrorOrUnderline(subReason, m.first.substr(strlen("kernel_panic,")) + terminator);
     }
   }
-  for (pos = 0; pos < subReason.length(); pos) {
+  for (pos = 0; pos < subReason.length(); ++pos) {
     char c = subReason[pos];
     if (!(::isprint(c) || likely_space(c)) || likely_newline(c) ||
         (quoted && likely_single_quote(c))) {
@@ -835,14 +835,14 @@ std::string getSubreason(const std::string& content, size_t pos, bool quoted) {
 void addKernelPanicSubReason(const pstoreConsole& console, std::string& ret) {
   // Check for kernel panic types to refine information
   if ((console.rfind("SysRq : Trigger a crash") != std::string::npos) ||
-      (console.rfind("PC is at sysrq_handle_crash") != std::string::npos)) {
+      (console.rfind("PC is at sysrq_handle_crash+") != std::string::npos)) {
     ret = "kernel_panic,sysrq";
     // Invented for Android to allow daemons that specifically trigger sysrq
     // to communicate more accurate boot subreasons via last console messages.
     static constexpr char sysrqSubreason[] = "SysRq : Trigger a crash : '";
     auto pos = console.rfind(sysrqSubreason);
     if (pos != std::string::npos) {
-      ret = ","  getSubreason(console, pos  strlen(sysrqSubreason), /* quoted */ true);
+      ret = "," + getSubreason(console, pos + strlen(sysrqSubreason), /* quoted */ true);
     }
     return;
   }
@@ -886,14 +886,14 @@ void addKernelPanicSubReason(const pstoreConsole& console, std::string& ret) {
 
   ret = "kernel_panic";
   for (auto& s : panicReasons) {
-    if (console.find(panic  s.first, pos) != std::string::npos) {
-      ret = ","  s.second;
+    if (console.find(panic + s.first, pos) != std::string::npos) {
+      ret += "," + s.second;
       return;
     }
   }
-  auto reason = getSubreason(console, pos  panic.length(), /* newline */ false);
+  auto reason = getSubreason(console, pos + panic.length(), /* newline */ false);
   if (reason.length() > 3) {
-    ret = ","  reason;
+    ret += "," + reason;
   }
 }
 
@@ -922,12 +922,12 @@ void BootReasonAddToHistory(const std::string& system_boot_reason) {
   auto reason_history =
       android::base::Split(android::base::GetProperty(history_reboot_reason_property, ""), "\n");
   static auto mark = time(nullptr);
-  auto mark_str = std::string(",")  std::to_string(mark);
-  auto marked_system_boot_reason = system_boot_reason  mark_str;
+  auto mark_str = std::string(",") + std::to_string(mark);
+  auto marked_system_boot_reason = system_boot_reason + mark_str;
   if (!reason_history.empty()) {
     // delete any entries that we just wrote in a previous
     // call and leveraging duplicate line handling
-    auto last = old_system_boot_reason  mark_str;
+    auto last = old_system_boot_reason + mark_str;
     // trim the list to (history_reboot_reason_size - 1)
     ssize_t max = history_reboot_reason_size;
     for (auto it = reason_history.begin(); it != reason_history.end();) {
@@ -935,7 +935,7 @@ void BootReasonAddToHistory(const std::string& system_boot_reason) {
         it = reason_history.erase(it);
       } else {
         last = *it;
-        it;
+        ++it;
       }
     }
   }
@@ -1032,7 +1032,7 @@ std::string BootReasonStrToReason(const std::string& boot_reason) {
   // If watchdog is the reason, see if there is a security angle?
   if (ret == "watchdog") {
     if (reason.find("sec") != std::string::npos) {
-      ret = ",security";
+      ret += ",security";
     }
   }
 
@@ -1062,14 +1062,14 @@ std::string BootReasonStrToReason(const std::string& boot_reason) {
       static const char cmd[] = "reboot: Restarting system with command '";
       size_t pos = console.rfind(cmd);
       if (pos != std::string::npos) {
-        std::string subReason(getSubreason(content, pos  strlen(cmd), /* quoted */ true));
+        std::string subReason(getSubreason(content, pos + strlen(cmd), /* quoted */ true));
         if (subReason != "") {  // Will not land "reboot" as that is too blunt.
           if (isKernelRebootReason(subReason)) {
-            ret = "reboot,"  subReason;  // User space can't talk kernel reasons.
+            ret = "reboot," + subReason;  // User space can't talk kernel reasons.
           } else if (isKnownRebootReason(subReason)) {
             ret = subReason;
           } else {
-            ret = "reboot,"  subReason;  // legitimize unknown reasons
+            ret = "reboot," + subReason;  // legitimize unknown reasons
           }
         }
         // Some bootloaders shutdown results record in last kernel message.
@@ -1115,8 +1115,8 @@ std::string BootReasonStrToReason(const std::string& boot_reason) {
       }
     }
     if (reason != "") {
-      ret = ",";
-      ret = reason;
+      ret += ",";
+      ret += reason;
     }
   }
 
@@ -1143,11 +1143,11 @@ std::string CalculateBootCompletePrefix() {
   BootEventRecordStore boot_event_store;
   BootEventRecordStore::BootEventRecord record;
   if (!boot_event_store.GetBootEvent(kBuildDateKey, &record)) {
-    boot_complete_prefix = "factory_reset_"  boot_complete_prefix;
+    boot_complete_prefix = "factory_reset_" + boot_complete_prefix;
     boot_event_store.AddBootEventWithValue(kBuildDateKey, build_date);
     BootReasonAddToHistory("reboot,factory_reset");
   } else if (build_date != record.second) {
-    boot_complete_prefix = "ota_"  boot_complete_prefix;
+    boot_complete_prefix = "ota_" + boot_complete_prefix;
     boot_event_store.AddBootEventWithValue(kBuildDateKey, build_date);
     BootReasonAddToHistory("reboot,ota");
   }
@@ -1202,7 +1202,7 @@ const BootloaderTimingMap GetBootLoaderTimings() {
 int32_t GetBootloaderTime(const BootloaderTimingMap& bootloader_timings) {
   int32_t total_time = 0;
   for (const auto& timing : bootloader_timings) {
-    total_time = timing.second;
+    total_time += timing.second;
   }
 
   return total_time;
@@ -1214,8 +1214,8 @@ void RecordBootloaderTimings(BootEventRecordStore* boot_event_store,
                              const BootloaderTimingMap& bootloader_timings) {
   int32_t total_time = 0;
   for (const auto& timing : bootloader_timings) {
-    total_time = timing.second;
-    boot_event_store->AddBootEventWithValue("boottime.bootloader."  timing.first, timing.second);
+    total_time += timing.second;
+    boot_event_store->AddBootEventWithValue("boottime.bootloader." + timing.first, timing.second);
   }
 
   boot_event_store->AddBootEventWithValue("boottime.bootloader.total", total_time);
@@ -1229,12 +1229,12 @@ std::chrono::milliseconds GetAbsoluteBootTime(const BootloaderTimingMap& bootloa
 
   for (const auto& timing : bootloader_timings) {
     if (timing.first.compare("SW") != 0) {
-      bootloader_time_ms = timing.second;
+      bootloader_time_ms += timing.second;
     }
   }
 
   auto bootloader_duration = std::chrono::milliseconds(bootloader_time_ms);
-  return bootloader_duration  uptime;
+  return bootloader_duration + uptime;
 }
 
 // Records the closest estimation to the absolute device boot time in seconds.
@@ -1333,7 +1333,7 @@ void RecordBootComplete() {
   // over from a time when encryption meant "full-disk encryption".  But Android
   // now always uses file-based encryption instead of full-disk encryption.  At
   // some point, these misleading and redundant events should be removed.
-  boot_event_store.AddBootEventWithValue(boot_complete_prefix  "_no_encryption",
+  boot_event_store.AddBootEventWithValue(boot_complete_prefix + "_no_encryption",
                                          uptime_s.count());
 
   // Record the total time from device startup to boot complete.  Note: we are

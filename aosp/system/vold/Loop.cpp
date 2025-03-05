@@ -78,7 +78,7 @@ int Loop::create(const std::string& target, std::string& out_device) {
     }
 
     unique_fd target_fd;
-    for (size_t i = 0; i != kLoopDeviceRetryAttempts; i) {
+    for (size_t i = 0; i != kLoopDeviceRetryAttempts; ++i) {
         target_fd.reset(open(target.c_str(), O_RDWR | O_CLOEXEC));
         if (target_fd.get() != -1) {
             break;
@@ -160,7 +160,7 @@ int Loop::destroyAll() {
         auto test = std::string(de->d_name);
         if (!android::base::StartsWith(test, "loop")) continue;
 
-        auto path = root  de->d_name;
+        auto path = root + de->d_name;
         unique_fd fd(open(path.c_str(), O_RDWR | O_CLOEXEC));
         if (fd.get() == -1) {
             if (errno != ENOENT) {
