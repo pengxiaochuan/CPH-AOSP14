@@ -76,7 +76,7 @@ int main(int argc, char* argv[]) {
         }
     } while (1);
 
-    if(argc > optind  1) {
+    if(argc > optind + 1) {
         fprintf(stderr, "%s: too many arguments\n", argv[0]);
         exit(EXIT_FAILURE);
     }
