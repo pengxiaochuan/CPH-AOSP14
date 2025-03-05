@@ -65,12 +65,12 @@ PRODUCT_PACKAGES += \
     wpa_supplicant \
 
 
-# kbox(to be deleted)
+# Hals
 PRODUCT_PACKAGES += \
     vinput \
-    gps.kbox \
-    sensors.kbox \
-    audio.primary.kbox \
+    gps.default \
+    sensors.default \
+    audio.primary.default \
 
 
 # vagpu

@@ -582,10 +582,6 @@ on early-fs
 on post-fs
     exec - system system -- /system/bin/vdc checkpoint markBootAttempt
 
-    # Once everything is setup, no need to modify /.
-    # The bind+remount combination allows this to work in containers.
-    mount rootfs rootfs / remount bind rw nodev
-
     # Mount default storage into root namespace
     mount none /mnt/user/0 /storage bind rec
     mount none none /storage slave rec
@@ -1112,6 +1108,10 @@ on boot && property:suspend.disable_sync_on_suspend=true
     write /sys/power/sync_on_suspend 0
 
 on boot
+    # Once everything is setup, no need to modify /.
+    # The bind+remount combination allows this to work in containers.
+    mount rootfs rootfs / remount bind ro nodev
+    
     # basic network init
     ifup lo
     hostname localhost

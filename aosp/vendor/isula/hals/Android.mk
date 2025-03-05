@@ -1,6 +1,6 @@
 LOCAL_PATH := $(call my-dir)
 
-define install-kbox-shared-libs
+define install-hals-shared-libs
 include $$(CLEAR_VARS)
 LOCAL_MODULE := $1
 LOCAL_VENDOR_MODULE := true
@@ -20,15 +20,14 @@ endif
 include $$(BUILD_PREBUILT)
 endef
 
-# kbox
 
-kbox_hw_libs := \
-audio.primary.kbox \
-gps.kbox \
-sensors.kbox \
+hals_hw_libs := \
+audio.primary.default \
+gps.default \
+sensors.default \
 
-$(foreach lib, $(kbox_hw_libs), \
-    $(eval $(call install-kbox-shared-libs, \
+$(foreach lib, $(hals_hw_libs), \
+    $(eval $(call install-hals-shared-libs, \
         $(lib), \
         vendor/lib64/hw/$(lib).so, \
         vendor/lib/hw/$(lib).so, \
