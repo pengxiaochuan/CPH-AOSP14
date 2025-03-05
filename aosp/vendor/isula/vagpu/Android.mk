@@ -115,16 +115,6 @@ $(foreach lib, $(hw_libs), \
         hw, \
         1)))
 
-gpu_bins := \
-gpu_config.sh \
-
-$(foreach bin, $(gpu_bins), \
-   $(eval $(call install-va-bins, \
-       $(bin), \
-       vendor/bin/$(bin), \
-       , \
-       ,)))
-
 um_libs := \
 libVAegl \
 libVAOCL \
