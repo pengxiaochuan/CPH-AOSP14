@@ -20,8 +20,8 @@
 #include <sys/socket.h>  // for accept, bind, getsockname
 #include <unistd.h>      // for close
 
-#include <functional>    // for __base, function
-#include <type_traits>   // for remove_extent_t
+#include <functional>   // for __base, function
+#include <type_traits>  // for remove_extent_t
 
 #include "log.h"
 #include "net/posix/posix_async_socket.h"  // for PosixAsyncSocket, AsyncMan...
@@ -87,7 +87,7 @@ PosixAsyncSocketServer::PosixAsyncSocketServer(int socket_fd, bool unix_socket, 
     return;
   }
   if (listen(socket_fd, 1) < 0) {
-    INFO("Error listening for test channel: %s", strerror(error));
+    INFO("Error listening for test channel: %s", strerror(errno));
     return;
   }
 
@@ -101,7 +101,7 @@ bool PosixAsyncSocketServer::StartListening() {
   }
 
   server_socket_->WatchForNonBlockingRead(
-      [this](AsyncDataChannel* /*socket*/) { AcceptSocket(); });
+      [this](AsyncDataChannel* /* socket */) { AcceptSocket(); });
   return true;
 }
 
@@ -111,16 +111,16 @@ void PosixAsyncSocketServer::Close() {
   }
 }
 
-void PosixAsyncSocketServer::Connected() {
+bool PosixAsyncSocketServer::Connected() {
   return server_socket_ && server_socket_->Connected();
 }
 
-bool PosixAsyncSocketServer::AcceptSocket() {
+void PosixAsyncSocketServer::AcceptSocket() {
   int accept_fd = 0;
   REPEAT_UNTIL_NO_INTR(accept_fd = accept(server_socket_->fd(), NULL, NULL));
 
   if (accept_fd < 0) {
-    INOF("Error accepting test channel connection errno={} ({}).", errno,
+    INFO("Error accepting test channel connection errno={} ({}).", errno,
          strerror(errno));
     return;
   }

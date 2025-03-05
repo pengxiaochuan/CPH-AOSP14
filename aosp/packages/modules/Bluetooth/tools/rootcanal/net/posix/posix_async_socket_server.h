@@ -1,3 +1,4 @@
+
 // Copyright (C) 2021 The Android Open Source Project
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,10 +14,10 @@
 // limitations under the License.
 #pragma once
 
-#include <memory> // for shared_ptr
+#include <memory>  // for shared_ptr
 
 #include "net/async_data_channel_server.h"  // for AsyncDataChannelServer
-#include "net/posix/posix_async_socket.h"  // for AsyncManager, PosixAsyncS...
+#include "net/posix/posix_async_socket.h"   // for AsyncManager, PosixAsyncS...
 
 namespace rootcanal {
 class AsyncManager;
@@ -33,14 +34,14 @@ namespace net {
 // It uses the AsyncManager for watching the socket.
 class PosixAsyncSocketServer : public AsyncDataChannelServer {
  public:
-  // Binds to the given port on all interfaces
+  // Binds to the given port on all interfaces.
   // Note: do not use port 0!
   PosixAsyncSocketServer(int port, AsyncManager* am);
   PosixAsyncSocketServer(int socket_fd, bool unix_socket, AsyncManager* am);
 
   // Return the port that this server was initialized with.
-  int port() const {return port_; };
-  
+  int port() const { return port_; };
+
   bool StartListening() override;
 
   void StopListening() override;
