@@ -69,6 +69,7 @@ void main_thread_start_up() {
   if (!main_thread.IsRunning()) {
     log::fatal("unable to start btu message loop thread.");
   }
+#if 0
   if (!main_thread.EnableRealTimeScheduling()) {
 #if defined(__ANDROID__)
     log::fatal("unable to enable real time scheduling");
@@ -76,6 +77,7 @@ void main_thread_start_up() {
     log::error("unable to enable real time scheduling");
 #endif
   }
+#endif
 }
 
 void main_thread_shut_down() { main_thread.ShutDown(); }

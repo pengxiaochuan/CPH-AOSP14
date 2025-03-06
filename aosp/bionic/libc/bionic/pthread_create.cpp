@@ -194,9 +194,11 @@ int __init_thread(pthread_internal_t* thread) {
       async_safe_format_log(ANDROID_LOG_WARN, "libc",
                             "pthread_create sched_setscheduler(%d, {%d}) call failed: %m", policy,
                             param.sched_priority);
+#if 0
 #if defined(__LP64__)
       // For backwards compatibility reasons, we only report failures on 64-bit devices.
       return errno;
+#endif
 #endif
     }
   }

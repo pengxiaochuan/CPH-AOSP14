@@ -68,6 +68,7 @@ on early-init
     # Mount bootstrap linker configuration as current
     mount none /linkerconfig/bootstrap /linkerconfig bind rec
 
+
     # Migrate from ueventd
     chmod 666 /dev/ashmem
     chmod 666 /dev/binder
@@ -1117,7 +1118,7 @@ on boot
     # Once everything is setup, no need to modify /.
     # The bind+remount combination allows this to work in containers.
     mount rootfs rootfs / remount bind ro nodev
-    
+
     # basic network init
     ifup lo
     hostname localhost
@@ -1384,5 +1385,6 @@ on property:persist.device_config.mglru_native.lru_gen_config=core_and_nonleaf_y
   write /sys/kernel/mm/lru_gen/enabled 5
 on property:persist.device_config.mglru_native.lru_gen_config=all
   write /sys/kernel/mm/lru_gen/enabled 7
+ 
 on property:sys.action.shutdown=1
     exec_background - root root -- /system/bin/am broadcast -a android.intent.action.ACTION_SHUTDOWN
