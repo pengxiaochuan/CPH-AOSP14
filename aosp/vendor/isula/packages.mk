@@ -62,7 +62,7 @@ PRODUCT_PACKAGES += \
     wpa_supplicant \
 
 
-# Hals
+# kbox(to be deleted)
 PRODUCT_PACKAGES += \
     vinput \
     gps.default \

@@ -123,7 +123,7 @@ int Loop::destroyDeviceNode(const std::string& path) {
  
     return 0;
 }
-
+ 
 int Loop::destroyByDevice(const char* loopDevice) {
     int device_fd;
 

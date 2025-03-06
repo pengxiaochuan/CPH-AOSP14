@@ -842,7 +842,7 @@ void addKernelPanicSubReason(const pstoreConsole& console, std::string& ret) {
     static constexpr char sysrqSubreason[] = "SysRq : Trigger a crash : '";
     auto pos = console.rfind(sysrqSubreason);
     if (pos != std::string::npos) {
-      ret = "," + getSubreason(console, pos + strlen(sysrqSubreason), /* quoted */ true);
+      ret += "," + getSubreason(console, pos + strlen(sysrqSubreason), /* quoted */ true);
     }
     return;
   }
@@ -1469,6 +1469,7 @@ void PrintBootReasonEnum(const char* arg) {
     }
   }
 }
+
 std::string ConvertTimestamp(const std::string &timestamp) {
   std::time_t unix_timestamp = std::stoll(timestamp);
  
@@ -1490,7 +1491,7 @@ void PrintOneRecord(const std::string &record) {
   tokens.back() = ConvertTimestamp(tokens.back());
   std::cout << tokens.back() << "\t";
  
-  for (unsigned long i = 0; i < tokens.size() - 1; i) {
+  for (unsigned long i = 0; i < tokens.size() - 1; i++) {
     std::cout << tokens[i];
     if (i == tokens.size() - 2) {
       std::cout << std::endl;
@@ -1508,7 +1509,7 @@ void PrintBootAuditLog() {
   if (reason_history.empty()) {
     return;
   }
-  for (auto record_it = reason_history.begin(); record_it != reason_history.end(); record_it) {
+  for (auto record_it = reason_history.begin(); record_it != reason_history.end(); record_it++) {
     if (record_it->empty()) {
       continue;
     }
