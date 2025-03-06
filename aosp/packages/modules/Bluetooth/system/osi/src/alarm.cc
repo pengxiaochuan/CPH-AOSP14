@@ -320,7 +320,7 @@ static bool lazy_initialize(void) {
   timer_initialized = true;
 
   if (!timer_create_internal(CLOCK_BOOTTIME, &wakeup_timer)) {
-    goto error;
+      goto error;
   }
   wakeup_timer_initialized = true;
 

@@ -49,8 +49,6 @@ USE_OPENGL_RENDERER := true
 
 # debug
 SYSTEMUI_OPTIMIZE_JAVA := false
-DISABLE_DEXPREOPT := true
-WITH_DEXPREOPT := false
 
 # manifest
 DEVICE_MANIFEST_FILE += vendor/isula/manifest.xml

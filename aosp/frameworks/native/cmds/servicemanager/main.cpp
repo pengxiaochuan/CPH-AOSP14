@@ -138,7 +138,7 @@ bool wait_for_binder() {
  
     usleep(gSleepTime);
  
-    gTotalTime = gSleepTime;
+    gTotalTime += gSleepTime;
     if (gTotalTime < TWO_MINUTES_IN_US) {
         // wait for 2min
         return true;

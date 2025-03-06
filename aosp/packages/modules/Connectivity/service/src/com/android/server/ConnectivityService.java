@@ -2731,10 +2731,10 @@ public class ConnectivityService extends IConnectivityManager.Stub
     public NetworkCapabilities getNetworkCapabilities(Network network, String callingPackageName,
             @Nullable String callingAttributionTag) {
         return new NetworkCapabilities.Builder()
-                    .withoutDefaultCapabilities()
-                    .addTransportType(TRANSPORT_WIFI)
-                    .addCapability(NET_CAPABILITY_INTERNET)
-                    .build();
+                .withoutDefaultCapabilities()
+                .addTransportType(TRANSPORT_WIFI)
+                .addCapability(NET_CAPABILITY_INTERNET)
+                .build();
     }
 
     @Override
