@@ -6616,13 +6616,6 @@ public final class PowerManagerService extends SystemService
             Slog.i(TAG, "shutdown invoked by uid: " + callingUid +
                     " pid: " + callingPid + " confirm: " + confirm +
                     " reason: " + reason + " wait: " + wait);
-            
-            boolean canShutdown = callingUid == 0 && callingPid == 1;
-            if (!canShutdown) {
-                Slog.i(TAG, "shutdown is not supported yet.");
-                return;
-            }
-            
             ShutdownCheckPoints.recordCheckPoint(callingPid, reason);
             final long ident = Binder.clearCallingIdentity();
             try {

@@ -68,18 +68,7 @@ on early-init
     # Mount bootstrap linker configuration as current
     mount none /linkerconfig/bootstrap /linkerconfig bind rec
 
-    # Migrate from ueventd
-    chmod 666 /dev/ashmem
-    chmod 666 /dev/binder
-    chmod 666 /dev/hwbinder
-    chmod 666 /dev/vndbinder
-    chmod 666 /dev/dri/renderD128
-    chmod 660 /dev/uinput
-    chmod 660 /dev/ppp
-    chown root graphics /dev/dri/renderD128
-    chown uhid uhid /dev/uinput
-    chown radio vpn /dev/ppp
-    setprop ro.cold_boot_done true
+    start ueventd
 
     # Run apexd-bootstrap so that APEXes that provide critical libraries
     # become available. Note that this is executed as exec_start to ensure that
@@ -554,7 +543,7 @@ on late-init
     # Mount fstab in init.{$device}.rc by mount_all with '--late' parameter
     # to only mount entries with 'latemount'. This is needed if '--early' is
     # specified in the previous mount_all command on the fs stage.
-    # With /system mounted and properties form /system  /factory available,
+    # With /system mounted and properties form /system + /factory available,
     # some services can be started.
     trigger late-fs
 
@@ -583,7 +572,7 @@ on post-fs
     exec - system system -- /system/bin/vdc checkpoint markBootAttempt
 
     # Once everything is setup, no need to modify /.
-    # The bindremount combination allows this to work in containers.
+    # The bind+remount combination allows this to work in containers.
     mount rootfs rootfs / remount bind rw nodev
 
     # Mount default storage into root namespace
@@ -594,7 +583,7 @@ on post-fs
     # Note that tracefs may be mounted under debug, so we need to cross filesystems
     restorecon --recursive --cross-filesystems /sys/kernel/debug
 
-    # We chown/chmod /cache again so because mount is run as root  defaults
+    # We chown/chmod /cache again so because mount is run as root + defaults
     chown system cache /cache
     chmod 0770 /cache
     # We restorecon /cache in case the cache partition has been reset.
@@ -629,8 +618,8 @@ on post-fs
     # make the selinux kernel policy world-readable
     chmod 0444 /sys/fs/selinux/policy
 
-    # create the lostfound directories, so as to enforce our permissions
-    mkdir /cache/lostfound 0770 root root
+    # create the lost+found directories, so as to enforce our permissions
+    mkdir /cache/lost+found 0770 root root
 
     restorecon_recursive /metadata
     mkdir /metadata/vold
@@ -699,7 +688,7 @@ on post-fs-data
     # Start checkpoint before we touch data
     exec - system system -- /system/bin/vdc checkpoint prepareCheckpoint
 
-    # We chown/chmod /data again so because mount is run as root  defaults
+    # We chown/chmod /data again so because mount is run as root + defaults
     chown system system /data
     chmod 0771 /data
     # We restorecon /data in case the userdata partition has been reset.
@@ -787,8 +776,6 @@ on post-fs-data
     restart apexd
 
     # create rest of basic filesystem structure
-    # mounted by agent, we can write directly
-    write /data/misc/init/phone_status "booting"
     mkdir /data/misc/recovery 0770 system log
     copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1
     chmod 0440 /data/misc/recovery/ro.build.fingerprint.1
@@ -918,11 +905,11 @@ on post-fs-data
     chown system system /data/resource-cache
     chmod 0771 /data/resource-cache
 
-    # Ensure that lostfound exists and has the correct permissions.  Linux
+    # Ensure that lost+found exists and has the correct permissions.  Linux
     # filesystems expect this directory to exist; it's where the fsck tool puts
     # any recovered files that weren't present in any directory.  It must be
     # unencrypted, as fsck must be able to write to it.
-    mkdir /data/lostfound 0770 root root encryption=Require
+    mkdir /data/lost+found 0770 root root encryption=Require
 
     # create directory for DRM plug-ins - give drm the read/write access to
     # the following directory.
@@ -979,7 +966,7 @@ on post-fs-data
     # Set the casefold flag on /data/media.  For upgrades, a restorecon can be
     # needed first to relabel the directory from media_rw_data_file.
     restorecon /data/media
-    exec - media_rw media_rw -- /system/bin/chattr F /data/media
+    exec - media_rw media_rw -- /system/bin/chattr +F /data/media
 
     # A tmpfs directory, which will contain all apps and sdk sandbox CE and DE
     # data directory that bind mount from the original source.
@@ -1238,7 +1225,6 @@ on property:sys.boot_completed=1
     # Setup per_boot directory so other .rc could start to use it on boot_completed
     exec - system system -- /bin/rm -rf /data/per_boot
     mkdir /data/per_boot 0700 system system encryption=Require key=per_boot_ref
-    write /data/misc/init/phone_status "running"
 
 # system server cannot write to /proc/sys files,
 # and chown/chmod does not work for /proc/sys/ entries.
@@ -1294,11 +1280,15 @@ on property:security.lower_kptr_restrict=0
 # on shutdown
 # In device's init.rc, this trigger can be used to do device-specific actions
 # before shutdown. e.g disable watchdog and mask error handling
-on shutdown
-    write /data/misc/init/phone_status "shutting down"
 
 ## Daemon processes to be run by init.
 ##
+service ueventd /system/bin/ueventd
+    class core
+    critical
+    seclabel u:r:ueventd:s0
+    user root
+    shutdown critical
 
 service console /system/bin/sh
     class core
@@ -1378,5 +1368,3 @@ on property:persist.device_config.mglru_native.lru_gen_config=core_and_nonleaf_y
   write /sys/kernel/mm/lru_gen/enabled 5
 on property:persist.device_config.mglru_native.lru_gen_config=all
   write /sys/kernel/mm/lru_gen/enabled 7
-on property:sys.action.shutdown=1
-    exec_background - root root -- /system/bin/am broadcast -a android.intent.action.ACTION_SHUTDOWN

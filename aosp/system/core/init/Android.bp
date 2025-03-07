@@ -280,6 +280,7 @@ cc_defaults {
     stem: "init",
     defaults: ["init_defaults"],
     srcs: ["main.cpp"],
+    symlinks: ["ueventd"],
     target: {
         platform: {
             required: [
