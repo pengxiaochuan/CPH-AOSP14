@@ -1,0 +1,5 @@
+{
+  "name": "com.google.keymint.rust.trusty",
+  "version": 1,
+  "vendorBootstrap": true
+}

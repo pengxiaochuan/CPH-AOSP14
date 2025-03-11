@@ -1,0 +1,54 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_prebuilt_binary {
+    name: "android.hardware.light-service",
+    srcs: ["android.hardware.light-service"],
+    stl: "c++_static",
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+    ],
+    relative_install_path: "hw",
+    vendor: true,
+    installable: false, // installed in APEX
+
+}
+
+prebuilt_etc {
+    name: "android.hardware.light-service.rc",
+    src: "android.hardware.light-service.rc",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "android.hardware.light-service.xml",
+    src: "android.hardware.light-service.xml",
+    sub_dir: "vintf",
+    installable: false,
+}
+
+apex {
+    name: "com.google.light",
+    manifest: "apex_manifest.json",
+    file_contexts: "apex_file_contexts",
+    key: "com.google.cf.apex.key",
+    certificate: ":com.google.cf.apex.certificate",
+    updatable: false,
+    vendor: true,
+
+    binaries: ["android.hardware.light-service"],
+    prebuilts: [
+        "android.hardware.light-service.rc",
+        "android.hardware.light-service.xml",
+    ],
+
+    // remove some modules manually.
+    // TODO(b/295593640) delete this once the bug fixed.
+    unwanted_transitive_deps: [
+        "libbase",
+        "libc++",
+        "libcutils",
+    ],
+}
