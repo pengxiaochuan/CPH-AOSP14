@@ -122,3 +122,5 @@ PRODUCT_PACKAGES +=           \
     default_enc_params.json                           \
     media_codecs_c2.xml                               \
 
+# tools
+PRODUCT_PACKAGES += curl

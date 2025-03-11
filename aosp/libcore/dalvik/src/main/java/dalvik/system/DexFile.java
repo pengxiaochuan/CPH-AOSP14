@@ -23,6 +23,7 @@ import android.annotation.TestApi;
 import android.compat.annotation.ChangeId;
 import android.compat.annotation.EnabledAfter;
 import android.compat.annotation.UnsupportedAppUsage;
+import android.compat.annotation.Disabled;
 import android.system.ErrnoException;
 
 import dalvik.annotation.compat.VersionCodes;
@@ -72,7 +73,7 @@ public final class DexFile {
     // TODO (topjohnwu@): change to @EnabledSince with U API version
     @TestApi
     @ChangeId
-    @EnabledAfter(targetSdkVersion = VersionCodes.TIRAMISU)
+    @Disabled
     public static final long ENFORCE_READ_ONLY_JAVA_DCL = 218865702;
 
     /**
