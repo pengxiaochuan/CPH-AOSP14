@@ -272,3 +272,224 @@ git push --tags
 https://support.huaweicloud.com/api-cph/cph_api_0559.html
 
 注意:同一个账号在同一个region下最多支持创建200个镜像文件
+
+##### 12. 客户自定义镜像Superuser引入参考：
+
+Superuser为定制手机root的一个开源方案，用户可根据需要自行引入或定制该方案，在云手机自定义镜像的引入方法参考示例如下（以最小功能引入su为例）： 
+
+###### 12.1 下载开源代码Superuser到本地
+
+<https://github.com/koush/Superuser> 
+下载zip包或git clone到本地
+
+###### 12.2 解压代码包，拷贝以下文件到AOSP源码目录
+
+```
+cp -ra Superuser-master/Superuser-master/Superuser/jni/su/ huaweicloud-cloud-phone-aosp14/aosp/vendor/isula/Superuser
+```
+
+###### 12.3 进入拷贝后的开源代码目录
+
+```
+cd huaweicloud-cloud-phone-aosp14/aosp/vendor/isula/Superuser
+```
+
+###### 12.4 touch Android.mk，编译文件内容如下 
+
+```
+LOCAL_PATH := $(call my-dir)
+include $(CLEAR_VARS)
+
+LOCAL_MODULE := su
+LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
+LOCAL_FORCE_STATIC_EXECUTABLE := true
+LOCAL_STATIC_LIBRARIES := libcutils libc
+LOCAL_SRC_FILES := su.c utils.c daemon.c pts.c
+
+include $(BUILD_EXECUTABLE)
+```
+
+###### 12.5 编辑su.c
+
+添加头文件
+
+```
+#include <sys/stat.h>
+#include <stdarg.h>
+#include <sys/types.h>
+#include <arpa/inet.h>  // 添加该头文件
+
+#include "su.h"
+#include "utils.h"
+```
+
+注释以下代码块避免编译错误
+
+```
+
+    // dumpstate (which logs to logcat/shell) will spam the crap out of the system with su calls
+    if (strcmp("/system/bin/dumpstate", ctx->from.bin) == 0)
+        send_to_app = 0;
+// 注释以下两行
+//    if (send_to_app)
+//        send_result(ctx, DENY);
+
+    LOGW("request rejected (%u->%u %s)", ctx->from.uid, ctx->to.uid, cmd);
+    fprintf(stderr, "%s\n", strerror(EACCES));
+    exit(EXIT_FAILURE);
+}
+
+static __attribute__ ((noreturn)) void allow(struct su_context *ctx) {
+    char *arg0;
+    int argc, err;
+
+    umask(ctx->umask);
+    int send_to_app = 1;
+
+    // no need to log if called by root
+    if (ctx->from.uid == AID_ROOT)
+        send_to_app = 0;
+
+    // dumpstate (which logs to logcat/shell) will spam the crap out of the system with su calls
+    if (strcmp("/system/bin/dumpstate", ctx->from.bin) == 0)
+        send_to_app = 0;
+// 注释以下两行
+//    if (send_to_app)
+//        send_result(ctx, ALLOW);
+
+    char *binary;
+
+```
+
+注释以下代码块放开权限
+
+```
+    if (ctx.from.uid == AID_ROOT) {
+        LOGD("Allowing root/system/radio.");
+        allow(&ctx);
+    }
+
+    // verify superuser is installed
+    //if (stat(ctx.user.base_path, &st) < 0) {
+        // send to market (disabled, because people are and think this is hijacking their su)
+        // if (0 == strcmp(JAVA_PACKAGE_NAME, REQUESTOR))
+        //     silent_run("am start -d http://www.clockworkmod.com/superuser/install.html -a android.intent.action.VIEW");
+    //    PLOGE("stat %s", ctx.user.base_path);
+    //    deny(&ctx);
+    //}
+
+    // odd perms on superuser data dir
+    if (st.st_gid != st.st_uid) {
+        LOGE("Bad uid/gid %d/%d for Superuser Requestor application",
+                (int)st.st_uid, (int)st.st_gid);
+        deny(&ctx);
+    }
+
+    // always allow if this is the superuser uid
+    // superuser needs to be able to reenable itself when disabled...
+    //if (ctx.from.uid == st.st_uid) {
+        allow(&ctx);
+    //}
+
+    // check if superuser is disabled completely
+    if (access_disabled(&ctx.from)) {
+        LOGD("access_disabled");
+        deny(&ctx);
+```
+
+注释以下代码块避免编译错误
+
+```
+    if (seteuid(st.st_uid)) {
+        PLOGE("seteuid (%lu)", st.st_uid);
+        deny(&ctx);
+    }
+// 注释以下代码
+//    dballow = database_check(&ctx);
+//    switch (dballow) {
+//        case INTERACTIVE:
+//            break;
+//        case ALLOW:
+//            LOGD("db allowed");
+//            allow(&ctx);    /* never returns */
+//        case DENY:
+//        default:
+//            LOGD("db denied");
+//            deny(&ctx);        /* never returns too */
+//    }
+
+    socket_serv_fd = socket_create_temp(ctx.sock_path, sizeof(ctx.sock_path));
+    LOGD(ctx.sock_path);
+    if (socket_serv_fd < 0) {
+        deny(&ctx);
+    }
+
+    signal(SIGHUP, cleanup_signal);
+    signal(SIGPIPE, cleanup_signal);
+    signal(SIGTERM, cleanup_signal);
+    signal(SIGQUIT, cleanup_signal);
+    signal(SIGINT, cleanup_signal);
+    signal(SIGABRT, cleanup_signal);
+// 注释以下代码
+//    if (send_request(&ctx) < 0) {
+//        deny(&ctx);
+//    }
+
+    atexit(cleanup);
+
+    fd = socket_accept(socket_serv_fd);
+    if (fd < 0) {
+        deny(&ctx);
+
+```
+
+###### 12.6 编辑pts.c，添加以下头文件
+
+```
+#include <errno.h>
+#include <pthread.h>
+#include <string.h>   // 添加该头文件
+#include "pts.h"
+
+/**
+ * Helper functions
+
+```
+
+###### 12.7 添加su启动配置rc文件(也可在其它rc文件中修改)
+
+touch superuser.rc 
+
+```
+on init
+    start superuser
+ 
+service superuser /system/bin/su --daemon
+    user root
+    group root
+    seclabel u:r:shell:s0
+```
+
+###### 12.8 修改aosp/vendor/isula/copyfiles.mk文件，添加superuser.rc
+
+```
+PRODUCT_COPY_FILES += \
+    system/core/rootdir/init.zygote64.rc:system/etc/init/hw/init.zygote64.rc \
+    vendor/common/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \
+    vendor/isula/Superuser/superuser.rc:system/etc/init/superuser.rc \
+
+# hals
+```
+
+###### 12.9 修改aosp/vendor/isula/packages.mk ，添加su
+
+```
+
+# migrate from goldfish
+PRODUCT_PACKAGES += \
+    sh_vendor \
+    stagefright \
+    toybox_vendor \
+    su \
+
+```
