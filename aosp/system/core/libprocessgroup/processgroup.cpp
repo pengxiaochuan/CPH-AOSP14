@@ -46,6 +46,7 @@
 #include <android-base/strings.h>
 #include <cutils/android_filesystem_config.h>
 #include <processgroup/processgroup.h>
+#include <processgroup/shell_utils.h>
 #include <task_profiles.h>
 
 using android::base::GetBoolProperty;
@@ -58,6 +59,15 @@ using namespace std::chrono_literals;
 #define PROCESSGROUP_CGROUP_PROCS_FILE "cgroup.procs"
 #define PROCESSGROUP_CGROUP_KILL_FILE "cgroup.kill"
 #define PROCESSGROUP_CGROUP_EVENTS_FILE "cgroup.events"
+#define DISABLE_CGROUP 1
+
+static constexpr int FIRST_APPLICATION_UID = 10000;
+
+enum {
+    RET_SUCCESS,
+    RET_FAILED,
+    RET_IGNORE
+};
 
 bool CgroupsAvailable() {
     static bool cgroups_available = access("/proc/cgroups", F_OK) == 0;
@@ -281,6 +291,7 @@ static bool RemoveEmptyUidCgroups(const std::string& uid_path) {
 }
 
 void removeAllEmptyProcessGroups() {
+#if !DISABLE_CGROUP
     LOG(VERBOSE) << "removeAllEmptyProcessGroups()";
 
     std::vector<std::string> cgroups;
@@ -320,6 +331,7 @@ void removeAllEmptyProcessGroups() {
             }
         }
     }
+#endif
 }
 
 /**
@@ -633,12 +645,81 @@ static int KillProcessGroup(
     return ret;
 }
 
+int killProcessGroupInternal(uid_t uid, int initialPid, int signal) {
+    // ignore killing init process.
+    if (abs(initialPid) <= 1) {
+        LOG(WARNING) << "Yikes, we've been told to kill pid " << abs(initialPid) << "!  How about we don't do that?";
+        return RET_IGNORE;
+    }
+
+    if (uid < FIRST_APPLICATION_UID) {
+        // We do not judge errno == ESRCH. When init kills the system process,
+        // there is a case that kill() fails with errno == ESRCH when system process
+        // is pulled up and killed in the same time. kill() again after a while will success.
+        if (kill(-initialPid, signal)) {
+            return RET_FAILED;
+        }
+        return RET_SUCCESS;
+    }
+
+    std::string output;
+    // pgrep -P <initialPid> finds out pids whose ppid is <initialPid>
+    // There is no case that output contains 0.
+    // We don't need to check if pid == 0, before we kill it.
+    std::string cmd = "pgrep -P " + std::to_string(initialPid);
+    int result = RunShellCommand(cmd, &output);
+    if (result || output.empty()) {
+        if (kill(initialPid, signal) == 0 || errno == ESRCH) {
+            return RET_SUCCESS;
+        }
+        return RET_FAILED;
+    }
+
+    std::string pid;
+    std::string pids;
+    std::istringstream iss(output);
+    bool isAllSuccess = true;
+    while (iss >> pid) {
+        isAllSuccess &= (kill(std::stoi(pid), signal) == 0 || errno == ESRCH);
+        pids += pid + " ";
+    }
+    // If failed to kill child process, then try to kill this process group again.
+    if (!isAllSuccess) {
+        return RET_FAILED;
+    }
+    if (kill(initialPid, signal) && errno != ESRCH) {
+        return RET_FAILED;
+    }
+    LOG(INFO) << "killProcessGroup uid=" << uid << ", pids=" << pids;
+    return RET_SUCCESS;
+}
+
+
 int killProcessGroup(uid_t uid, pid_t initialPid, int signal) {
+#if DISABLE_CGROUP
+    int sleepTimeMs = 5;
+    while(killProcessGroupInternal(uid, initialPid, signal) == RET_FAILED) {
+        // kill 5ms kill 10ms kill 20ms kill 40ms kill 80ms kill
+        if (sleepTimeMs > 80) {
+            PLOG(WARNING) << "Failed to kill(-" << initialPid << ", " << signal << "), uid: " << uid
+                          << " errno: " << errno;
+            return -1;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(sleepTimeMs));
+        sleepTimeMs *= 2;
+    }
+    return 0;
+#else
     return KillProcessGroup(uid, initialPid, signal);
+#endif
 }
 
 int killProcessGroupOnce(uid_t uid, pid_t initialPid, int signal) {
+#if DISABLE_CGROUP
+    return killProcessGroupInternal(uid, initialPid, signal);
+#else
     return KillProcessGroup(uid, initialPid, signal, true);
+#endif
 }
 
 static int createProcessGroupInternal(uid_t uid, pid_t initialPid, std::string cgroup,
@@ -689,6 +770,9 @@ static int createProcessGroupInternal(uid_t uid, pid_t initialPid, std::string c
 }
 
 int createProcessGroup(uid_t uid, pid_t initialPid, bool memControl) {
+#if DISABLE_CGROUP
+    return 0;
+#else
     CHECK_GE(uid, 0);
     CHECK_GT(initialPid, 0);
 
@@ -711,8 +795,10 @@ int createProcessGroup(uid_t uid, pid_t initialPid, bool memControl) {
     std::string cgroup;
     CgroupGetControllerPath(CGROUPV2_HIERARCHY_NAME, &cgroup);
     return createProcessGroupInternal(uid, initialPid, cgroup, true);
+#endif
 }
 
+#if 0
 static bool SetProcessGroupValue(pid_t tid, const std::string& attr_name, int64_t value) {
     if (!isMemoryCgroupSupported()) {
         LOG(ERROR) << "Memcg is not mounted.";
@@ -731,20 +817,30 @@ static bool SetProcessGroupValue(pid_t tid, const std::string& attr_name, int64_
     }
     return true;
 }
+#endif
 
 bool setProcessGroupSwappiness(uid_t, pid_t pid, int swappiness) {
-    aosp_hack_p(false);
+#if DISABLE_CGROUP
+    return false;
+#else
     return SetProcessGroupValue(pid, "MemSwappiness", swappiness);
+#endif
 }
 
 bool setProcessGroupSoftLimit(uid_t, pid_t pid, int64_t soft_limit_in_bytes) {
-    aosp_hack_p(false);
+#if DISABLE_CGROUP
+    return false;
+#else
     return SetProcessGroupValue(pid, "MemSoftLimit", soft_limit_in_bytes);
+#endif
 }
 
 bool setProcessGroupLimit(uid_t, pid_t pid, int64_t limit_in_bytes) {
-    aosp_hack_p(false);
+#if DISABLE_CGROUP
+    return false;
+#else
     return SetProcessGroupValue(pid, "MemLimit", limit_in_bytes);
+#endif
 }
 
 bool getAttributePathForTask(const std::string& attr_name, pid_t tid, std::string* path) {
