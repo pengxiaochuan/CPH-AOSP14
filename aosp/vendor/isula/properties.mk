@@ -3,6 +3,10 @@
 # Description: properties config
 #
 
+ifndef BUILD_HARDWARE
+BUILD_HARDWARE = sayram
+endif
+
 PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.dex2oat64.enabled=true \
     debug.sf.latch_unsignaled=1 \
@@ -14,6 +18,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     persist.sys.language=zh \
     persist.sys.timezone=Asia/Shanghai \
     persist.sys.zram_enabled=1 \
+    persist.sys.locale=zh-CN \
     remote_provisioning.enable_rkpd=true \
     remote_provisioning.hostname=remoteprovisioning.googleapis.com \
     ro.com.android.media.swcodec.ion.heapmask=1 \
@@ -34,9 +39,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.use_color_management=false \
     ro.zygote.disable_gl_preload=1 \
     ro.zygote=zygote64 \
-    va.encoder.input_type=1 \
     wifi.direct.interface=p2p-dev-wlan0 \
     wifi.interface=wlan0 \
+    ro.lmk.use_new_strategy=false \
+    ro.lmk.use_psi=false \
 
 
 # vagpu dependency
@@ -54,29 +60,19 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # display
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware.fps=30 \
-    ro.hardware.height=1080 \
-    ro.hardware.width=1920 \
+    ro.hardware.height=1920 \
+    ro.hardware.width=1080 \
     ro.sf.lcd_density=440 \
 
 
 # simulate
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.hardware=kirin9000s \
-    ro.hardware.gpurenderer=Mali-G76 \
-
-
-# kbox(to be deleted)
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.boot.hardware=kbox \
-    ro.hardware.audio.primary=kbox \
-    ro.hardware.camera=kbox \
-    ro.hardware.gps=kbox \
-    ro.hardware.sensors=kbox \
-    ro.soc.manufacturer=AOSP \
-
-
-# goldfish(to be deleted)
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.hardware.power=ranchu \
-    ro.soc.model=ranchu \
+    ro.hardware=$(BUILD_HARDWARE) \
+    ro.boot.hardware=$(BUILD_HARDWARE) \
+    ro.soc.manufacturer=Google \
+    ro.product.name=sayram \
+    ro.product.device=sayram \
+    ro.product.manufacturer=Google \
+    ro.product.brand=google \
+    ro.product.model=sayram \
 

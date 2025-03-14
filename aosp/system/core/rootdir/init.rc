@@ -68,7 +68,25 @@ on early-init
     # Mount bootstrap linker configuration as current
     mount none /linkerconfig/bootstrap /linkerconfig bind rec
 
-    start ueventd
+
+    # Migrate from ueventd
+    chmod 666 /dev/ashmem
+    chmod 666 /dev/binder
+    chmod 666 /dev/hwbinder
+    chmod 666 /dev/vndbinder
+    chmod 666 /dev/va_sync
+    chmod 666 /dev/va0_ctl
+    chmod 666 /dev/va_video0
+    chmod 666 /dev/vacc0
+    chmod 666 /dev/dri/card0
+    chmod 666 /dev/dri/renderD128
+    chmod 660 /dev/uinput
+    chmod 660 /dev/ppp
+    chown root graphics /dev/dri/card0
+    chown root graphics /dev/dri/renderD128
+    chown uhid uhid /dev/uinput
+    chown radio vpn /dev/ppp
+    setprop ro.cold_boot_done true
 
     # Run apexd-bootstrap so that APEXes that provide critical libraries
     # become available. Note that this is executed as exec_start to ensure that
@@ -571,10 +589,6 @@ on early-fs
 on post-fs
     exec - system system -- /system/bin/vdc checkpoint markBootAttempt
 
-    # Once everything is setup, no need to modify /.
-    # The bind+remount combination allows this to work in containers.
-    mount rootfs rootfs / remount bind rw nodev
-
     # Mount default storage into root namespace
     mount none /mnt/user/0 /storage bind rec
     mount none none /storage slave rec
@@ -758,13 +772,13 @@ on post-fs-data
     # To handle userspace reboots, make sure that apexd is started cleanly here
     # (set apexd.status="") and that it is restarted if it's already running.
     #
-    # /data/apex uses encryption=Require because direct I/O support is needed on
+    # /data/apex uses encryption=None because direct I/O support is needed on
     # APEX files, but some devices don't support direct I/O on encrypted files.
     # Also, APEXes are public information, similar to the system image.
     # /data/apex/decompressed and /data/apex/ota_reserved override this setting;
     # they are encrypted so that files in them can be hard-linked into
     # /data/rollback which is encrypted.
-    mkdir /data/apex 0755 root system encryption=Require
+    mkdir /data/apex 0755 root system encryption=None
     mkdir /data/apex/active 0755 root system
     mkdir /data/apex/backup 0700 root system
     mkdir /data/apex/decompressed 0755 root system encryption=Require
@@ -776,6 +790,8 @@ on post-fs-data
     restart apexd
 
     # create rest of basic filesystem structure
+    # mounted by agent, we can write directly
+    write /data/misc/init/phone_status "booting"
     mkdir /data/misc/recovery 0770 system log
     copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1
     chmod 0440 /data/misc/recovery/ro.build.fingerprint.1
@@ -861,9 +877,9 @@ on post-fs-data
     exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice
     mkdir /data/misc/virtualizationservice 0771 system system
 
-    # /data/preloads uses encryption=Require because it only contains preloaded
+    # /data/preloads uses encryption=None because it only contains preloaded
     # files that are public information, similar to the system image.
-    mkdir /data/preloads 0775 system system encryption=Require
+    mkdir /data/preloads 0775 system system encryption=None
 
     # For security reasons, /data/local/tmp should always be empty.
     # Do not place files or directories in /data/local/tmp
@@ -909,7 +925,7 @@ on post-fs-data
     # filesystems expect this directory to exist; it's where the fsck tool puts
     # any recovered files that weren't present in any directory.  It must be
     # unencrypted, as fsck must be able to write to it.
-    mkdir /data/lost+found 0770 root root encryption=Require
+    mkdir /data/lost+found 0770 root root encryption=None
 
     # create directory for DRM plug-ins - give drm the read/write access to
     # the following directory.
@@ -941,7 +957,7 @@ on post-fs-data
     restorecon_recursive /data/system/shutdown-checkpoints
 
     # Create the parent directories of the user CE and DE storage directories.
-    # These parent directories must use encryption=Require, since each of their
+    # These parent directories must use encryption=None, since each of their
     # subdirectories uses a different encryption policy (a per-user one), and
     # encryption policies apply recursively.  These directories should never
     # contain any subdirectories other than the per-user ones.  /data/media/obb
@@ -953,15 +969,15 @@ on post-fs-data
     # as root with CAP_DAC_OVERRIDE.  This is also fully enforced via the
     # SELinux policy.  But we also set the DAC file modes accordingly, to try to
     # minimize differences in behavior if SELinux is set to permissive mode.
-    mkdir /data/media 0550 media_rw media_rw encryption=Require
-    mkdir /data/misc_ce 0551 system misc encryption=Require
-    mkdir /data/misc_de 0551 system misc encryption=Require
-    mkdir /data/system_ce 0550 system system encryption=Require
-    mkdir /data/system_de 0550 system system encryption=Require
-    mkdir /data/user 0511 system system encryption=Require
-    mkdir /data/user_de 0511 system system encryption=Require
-    mkdir /data/vendor_ce 0551 root root encryption=Require
-    mkdir /data/vendor_de 0551 root root encryption=Require
+    mkdir /data/media 0550 media_rw media_rw encryption=None
+    mkdir /data/misc_ce 0551 system misc encryption=None
+    mkdir /data/misc_de 0551 system misc encryption=None
+    mkdir /data/system_ce 0550 system system encryption=None
+    mkdir /data/system_de 0550 system system encryption=None
+    mkdir /data/user 0511 system system encryption=None
+    mkdir /data/user_de 0511 system system encryption=None
+    mkdir /data/vendor_ce 0551 root root encryption=None
+    mkdir /data/vendor_de 0551 root root encryption=None
 
     # Set the casefold flag on /data/media.  For upgrades, a restorecon can be
     # needed first to relabel the directory from media_rw_data_file.
@@ -1099,6 +1115,10 @@ on boot && property:suspend.disable_sync_on_suspend=true
     write /sys/power/sync_on_suspend 0
 
 on boot
+    # Once everything is setup, no need to modify /.
+    # The bind+remount combination allows this to work in containers.
+    mount rootfs rootfs / remount bind ro nodev
+
     # basic network init
     ifup lo
     hostname localhost
@@ -1225,6 +1245,7 @@ on property:sys.boot_completed=1
     # Setup per_boot directory so other .rc could start to use it on boot_completed
     exec - system system -- /bin/rm -rf /data/per_boot
     mkdir /data/per_boot 0700 system system encryption=Require key=per_boot_ref
+    write /data/misc/init/phone_status "running"
 
 # system server cannot write to /proc/sys files,
 # and chown/chmod does not work for /proc/sys/ entries.
@@ -1280,15 +1301,11 @@ on property:security.lower_kptr_restrict=0
 # on shutdown
 # In device's init.rc, this trigger can be used to do device-specific actions
 # before shutdown. e.g disable watchdog and mask error handling
+on shutdown
+    write /data/misc/init/phone_status "shutting down"
 
 ## Daemon processes to be run by init.
 ##
-service ueventd /system/bin/ueventd
-    class core
-    critical
-    seclabel u:r:ueventd:s0
-    user root
-    shutdown critical
 
 service console /system/bin/sh
     class core
@@ -1368,3 +1385,6 @@ on property:persist.device_config.mglru_native.lru_gen_config=core_and_nonleaf_y
   write /sys/kernel/mm/lru_gen/enabled 5
 on property:persist.device_config.mglru_native.lru_gen_config=all
   write /sys/kernel/mm/lru_gen/enabled 7
+ 
+on property:sys.action.shutdown=1
+    exec_background - root root -- /system/bin/am broadcast -a android.intent.action.ACTION_SHUTDOWN

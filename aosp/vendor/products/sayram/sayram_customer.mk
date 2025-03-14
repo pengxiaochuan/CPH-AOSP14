@@ -7,5 +7,6 @@ $(call inherit-product, vendor/isula/common.mk)
 
 PRODUCT_NAME := sayram
 PRODUCT_DEVICE := sayram
-PRODUCT_BRAND := Android
-PRODUCT_MODEL := AOSP
+PRODUCT_BRAND := google
+PRODUCT_MODEL := Pixel 8
+PRODUCT_MANUFACTURER := Google

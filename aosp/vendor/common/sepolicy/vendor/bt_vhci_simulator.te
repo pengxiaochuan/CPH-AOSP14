@@ -1,0 +1,6 @@
+type bt_vhci_simulator, domain;
+type bt_vhci_simulator_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(bt_vhci_simulator)
+
+allow bt_vhci_simulator bt_device:chr_file { open read write ioctl};

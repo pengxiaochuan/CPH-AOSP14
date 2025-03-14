@@ -5,20 +5,13 @@
 
 # hals
 PRODUCT_PACKAGES += \
-    android.hardware.atrace@1.0-service \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.service \
     android.hardware.audio@7.1-impl.ranchu \
-    android.hardware.camera.provider@2.4-impl \
-    android.hardware.camera.provider@2.4-service_64 \
-    android.hardware.contexthub-service.example \
+    android.hardware.bluetooth-service.default \
     android.hardware.drm@1.4-service-lazy.clearkey \
     android.hardware.drm-service-lazy.clearkey \
-    android.hardware.dumpstate-service.example \
     android.hardware.gatekeeper@1.0-service.software \
-    android.hardware.gnss@1.0 \
-    android.hardware.gnss@1.0-impl \
-    android.hardware.gnss@1.0-service \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.allocator@2.0-service \
     android.hardware.graphics.composer@2.1-impl \
@@ -26,18 +19,22 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@2.0-impl-2.1 \
     android.hardware.health.storage-service.default \
     android.hardware.health-service.example \
-    android.hardware.lights-service.example \
-    android.hardware.power.stats-service.example \
-    android.hardware.power-service.example \
-    android.hardware.security.keymint-service \
-    android.hardware.sensors@1.0 \
-    android.hardware.sensors@1.0-impl \
-    android.hardware.sensors@1.0-service \
-    android.hardware.thermal@2.0-service.mock \
-    android.hardware.usb-service.example \
-    android.hardware.vibrator-service.example \
-    android.hardware.wifi@1.0-service \
-    android.hardware.wifi-service \
+    android.hardware.soundtrigger@2.3-impl \
+    com.android.hardware.authsecret \
+    com.android.hardware.gnss \
+    com.android.hardware.power \
+    com.android.hardware.secure_element \
+    com.android.hardware.sensors \
+    com.android.hardware.tetheroffload \
+    com.android.hardware.thermal \
+    com.android.hardware.usb \
+    com.android.hardware.vibrator \
+    com.android.hardware.wifi \
+    com.google.keymint.rust.trusty \
+    com.google.gatekeeper \
+    com.google.oemlock \
+    com.google.confirmationui \
+    com.google.light \
 
 
 # apks
@@ -49,11 +46,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     audio.r_submix.default \
     com.android.vndk.v34 \
-    dlkm_loader \
-    libOpenglCodecCommon \
-    libOpenglSystemCommon \
     libril \
-    libVideoDecoder \
     local_time.default \
     rild \
     sh_vendor \
@@ -72,9 +65,9 @@ PRODUCT_PACKAGES += \
 # kbox(to be deleted)
 PRODUCT_PACKAGES += \
     vinput \
-    gps.kbox \
-    sensors.kbox \
-    audio.primary.kbox \
+    gps.default \
+    sensors.default \
+    audio.primary.default \
 
 
 # vagpu
@@ -97,7 +90,6 @@ PRODUCT_PACKAGES +=           \
     libvaccrt                 \
     libvmpp-enc               \
     libvmpp-dec               \
-    gpu_config.sh             \
     va_gfx.ini                \
     libdrm.vendor                           \
     libdumpstateutil.vendor                 \
@@ -130,3 +122,5 @@ PRODUCT_PACKAGES +=           \
     default_enc_params.json                           \
     media_codecs_c2.xml                               \
 
+# tools
+PRODUCT_PACKAGES += curl

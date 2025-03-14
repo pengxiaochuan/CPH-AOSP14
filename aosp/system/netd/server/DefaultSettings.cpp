@@ -257,7 +257,7 @@ static int configHwAddr(const char* iface, bool& changed)
 
     // retrieve hw addr from property, wait max to 5s for property system start
     while (strlen(hwAddrProp) <= 0 && count < maxCount) {
-        property_get("ro.com.cph.mac_address", hwAddrProp, "\0");
+        property_get("ro.hw.address", hwAddrProp, "\0");
         usleep(10000);
         count++;
     }

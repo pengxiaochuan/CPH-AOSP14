@@ -369,10 +369,8 @@ public class AccessibilitySettings extends DashboardFragment implements
             category.removePreference(service);
         }
 
-        /*
         initializePreBundledServicesMapFromArray(CATEGORY_SCREEN_READER,
                 R.array.config_preinstalled_screen_reader_services);
-        */
         initializePreBundledServicesMapFromArray(CATEGORY_CAPTIONS,
                 R.array.config_preinstalled_captions_services);
         initializePreBundledServicesMapFromArray(CATEGORY_AUDIO,
@@ -410,10 +408,8 @@ public class AccessibilitySettings extends DashboardFragment implements
         }
 
         // Update the order of all the category according to the order defined in xml file.
-        /*
         updateCategoryOrderFromArray(CATEGORY_SCREEN_READER,
                 R.array.config_order_screen_reader_services);
-        */
         updateCategoryOrderFromArray(CATEGORY_CAPTIONS,
                 R.array.config_order_captions_services);
         updateCategoryOrderFromArray(CATEGORY_AUDIO,
@@ -422,10 +418,8 @@ public class AccessibilitySettings extends DashboardFragment implements
                 R.array.config_order_interaction_control_services);
         updateCategoryOrderFromArray(CATEGORY_DISPLAY,
                 R.array.config_order_display_services);
-        /*
         updateCategoryOrderFromArray(CATEGORY_SPEECH,
                 R.array.config_order_speech_services);
-        */
 
         // Need to check each time when updateServicePreferences() called.
         if (downloadedServicesCategory.getPreferenceCount() == 0) {
@@ -435,6 +429,9 @@ public class AccessibilitySettings extends DashboardFragment implements
         }
 
         // Hide category if it is empty.
+        updatePreferenceCategoryVisibility(CATEGORY_SCREEN_READER);
+        updatePreferenceCategoryVisibility(CATEGORY_SPEECH);
+        updatePreferenceCategoryVisibility(CATEGORY_KEYBOARD_OPTIONS);
     }
 
     private List<RestrictedPreference> getInstalledAccessibilityList(Context context) {

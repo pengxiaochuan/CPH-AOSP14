@@ -504,6 +504,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.io.BufferedReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -4414,6 +4415,7 @@ public class ActivityManagerService extends IActivityManager.Stub
                     (packageName == null ? ("stop user " + userId) : ("stop " + packageName))
                     + " due to " + reasonString);
         }
+        killRelativeProcess(appId);
 
         if (mServices.bringDownDisabledPackageServicesLocked(
                 packageName, null /* filterByClasses */, userId, evenPersistent, true, doit)) {
@@ -20873,5 +20875,36 @@ public class ActivityManagerService extends IActivityManager.Stub
             app = mPidsSelfLocked.get(debugPid);
         }
         mOomAdjuster.mCachedAppOptimizer.binderError(debugPid, app, code, flags, err);
+    }
+
+    private String formatAppUid(int uid) {
+        StringBuffer sb = new StringBuffer();
+        if (uid >= Process.FIRST_APPLICATION_UID && uid <= Process.LAST_APPLICATION_UID) {
+            sb.append('u');
+            sb.append(UserHandle.getUserId(uid));
+            sb.append("_a");
+            sb.append(UserHandle.getAppId(uid) - Process.FIRST_APPLICATION_UID);
+        } else {
+            sb.append("incorrect");
+        }
+        return sb.toString();
+    }
+
+    private void killRelativeProcess(int uid) {
+        final String appUid = formatAppUid(uid);
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                Runtime.getRuntime().exec("pgrep -u " + appUid).getInputStream()))) {
+            String pid;
+            while ((pid = br.readLine()) != null) {
+                try {
+                    Slog.i(TAG, "kill relative pid: " + pid);
+                    Process.killProcessQuiet(Integer.parseInt(pid));
+                } catch (NumberFormatException e) {
+                    Slog.w(TAG, e.toString());
+                }
+            }
+        } catch (Exception e) {
+            Slog.w(TAG, e.toString(), e.fillInStackTrace());
+        }
     }
 }
