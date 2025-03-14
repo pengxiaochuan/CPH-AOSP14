@@ -439,7 +439,7 @@ size_t ProcessState::getThreadPoolMaxTotalThreadCount() const {
     auto detachGuard = make_scope_guard([&]() { pthread_mutex_unlock(&mThreadCountLock); });
 
     if (mThreadPoolStarted) {
-    #if 0 // FIXME
+    #if 0
         LOG_ALWAYS_FATAL_IF(mKernelStartedThreads > mMaxThreads + 1,
                             "too many kernel-started threads: %zu > %zu + 1", mKernelStartedThreads,
                             mMaxThreads);

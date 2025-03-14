@@ -2317,24 +2317,13 @@ public class ConnectivityService extends IConnectivityManager.Stub
     @Override
     @Nullable
     public NetworkInfo getActiveNetworkInfo() {
-        /* Deleted begin
-        enforceAccessPermission();
-        final int uid = mDeps.getCallingUid();
-        final NetworkAgentInfo nai = getNetworkAgentInfoForUid(uid);
-        if (nai == null) return null;
-        final NetworkInfo networkInfo = getFilteredNetworkInfo(nai, uid, false);
-        maybeLogBlockedNetworkInfo(networkInfo, uid);
-        return networkInfo;
-        Deleted end */
-        NetworkInfo info = new NetworkInfo(ConnectivityManager.TYPE_WIFI, 0, "WIFI", "");
-        return info;
+        return new NetworkInfo(ConnectivityManager.TYPE_WIFI, 0, "WIFI", "");
     }
 
     @Override
     @Nullable
     public Network getActiveNetwork() {
-        enforceAccessPermission();
-        return getActiveNetworkForUidInternal(mDeps.getCallingUid(), false);
+        return new Network(100);
     }
 
     @Override
@@ -2741,12 +2730,11 @@ public class ConnectivityService extends IConnectivityManager.Stub
     @Override
     public NetworkCapabilities getNetworkCapabilities(Network network, String callingPackageName,
             @Nullable String callingAttributionTag) {
-        mAppOpsManager.checkPackage(mDeps.getCallingUid(), callingPackageName);
-        enforceAccessPermission();
-        return createWithLocationInfoSanitizedIfNecessaryWhenParceled(
-                getNetworkCapabilitiesInternal(network),
-                false /* includeLocationSensitiveInfo */,
-                getCallingPid(), mDeps.getCallingUid(), callingPackageName, callingAttributionTag);
+        return new NetworkCapabilities.Builder()
+                .withoutDefaultCapabilities()
+                .addTransportType(TRANSPORT_WIFI)
+                .addCapability(NET_CAPABILITY_INTERNET)
+                .build();
     }
 
     @Override
@@ -5453,21 +5441,22 @@ public class ConnectivityService extends IConnectivityManager.Stub
                 // If there is an active request, then for sure there is a satisfier.
                 nri.getSatisfier().addRequest(activeRequest);
             }
-        }
 
-        if (mFlags.noRematchAllRequestsOnRegister()) {
-            rematchNetworksAndRequests(nris);
-        } else {
-            rematchAllNetworksAndRequests();
-        }
+            NetworkCapabilities hookCaps = new NetworkCapabilities.Builder()
+                                                    .withoutDefaultCapabilities()
+                                                    .addTransportType(TRANSPORT_WIFI)
+                                                    .addCapability(NET_CAPABILITY_INTERNET)
+                                                    .build();
 
-        // Requests that have not been matched to a network will not have been sent to the
-        // providers, because the old satisfier and the new satisfier are the same (null in this
-        // case). Send these requests to the providers.
-        for (final NetworkRequestInfo nri : nris) {
-            for (final NetworkOfferInfo noi : mNetworkOffers) {
-                informOffer(nri, noi.offer, mNetworkRanker);
-            }
+            NetworkAgentInfo wifiNetwork = new NetworkAgentInfo(null,
+                new Network(100),
+                new NetworkInfo(ConnectivityManager.TYPE_WIFI, 0, "WIFI", ""),
+                new LinkProperties(), hookCaps, null /* localNetworkConfig */,
+                new NetworkScore.Builder().setLegacyInt(60).build(), mContext, null,
+                new NetworkAgentConfig(), this, null, null, 0, INVALID_UID,
+                mLingerDelayMs, mQosCallbackTracker, mDeps);
+
+            notifyNetworkAvailable(wifiNetwork, nri);
         }
     }
 

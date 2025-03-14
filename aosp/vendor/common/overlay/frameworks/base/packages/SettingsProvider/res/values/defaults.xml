@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="def_screen_off_timeout">2147483647</integer>
+    <!-- Do not enable auto rotation switching -->
+    <bool name="def_accelerometer_rotation">false</bool>
+    <!-- Disable the lockscreen -->
+    <bool name="def_lockscreen_disabled">false</bool>
+    <!-- No setup wizard -->
+    <bool name="def_device_provisioned">true</bool>
+    <!-- Default for Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD -->
+    <bool name="def_show_ime_with_hard_keyboard">true</bool>
+    <bool name="def_user_setup_complete">true</bool>
+    <bool name="def_stay_on_while_plugged_in">false</bool>
+    <fraction name="def_window_animation_scale">50%</fraction>
+    <fraction name="def_window_transition_scale">50%</fraction>
+    <fraction name="def_animator_duration_scale">50%</fraction>
+</resources>
