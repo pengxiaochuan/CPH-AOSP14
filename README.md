@@ -493,3 +493,54 @@ PRODUCT_PACKAGES += \
     su \
 
 ```
+
+##### 13. 自定义属性文件使用说明
+
+若用户有需要在云手机预置属性，可新建device.prop文件，推送到路径/data/local/custom/下，重启手机系统后生效。
++ 文件位置
+/data/local/custom/device.prop
++ 格式
+key=value键值对，如以下示例
+```
+customer.property.disable=false
+customer.property.name=cloudphone
+```
++ 生效规则
+默认遵循AOSP原生属性配置规则，非ro属性用户配置值覆盖系统原生值，ro属性不可写。
+如需支持ro属性定制，可参考以下方式修改源码文件
+
+aosp/system/core/init/property_service.cpp 修改PropertySet函数
+```
+    prop_info* pi = (prop_info*)__system_property_find(name.c_str());
+    if (pi != nullptr) {
+        // 注释以下代码，去除对ro属性的写入限制
+        // ro.* properties are actually "write-once".
+        //if (StartsWith(name, "ro.")) {
+        //    *error = "Read-only property was already set";
+        //    return {PROP_ERROR_READ_ONLY_PROPERTY};
+        //}
+
+        __system_property_update(pi, value.c_str(), valuelen);
+    } else {
+```
+
++ AOSP原生属性设置API ro可写定制
+通过adb shell登入手机使用命令setprop设置属性，或第三方应用调用原生接口设置属性，默认AOSP原生规则ro属性不可写，若用户有需求支持ro可写，可参考以下方法修改源码：
+aosp/system/core/libcutils/properties.cpp修改__system_property_set接口
+```
+int __system_property_set(const char* key, const char* value) {
+  if (key == nullptr || *key == '\0') return -1;
+  if (value == nullptr) value = "";
+
+  // 注释以下拦截ro属性修改的代码
+  // bool read_only = !strncmp(key, "ro.", 3);
+  // if (read_only) {
+  //   const auto [it, success] = g_properties.insert({key, value});
+  //   return success ? 0 : -1;
+  // }
+
+  if (strlen(value) >= 92) return -1;
+  g_properties[key] = value;
+  return 0;
+}
+```
