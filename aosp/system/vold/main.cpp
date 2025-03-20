@@ -31,6 +31,7 @@
 #include <cutils/klog.h>
 #include <hidl/HidlTransportSupport.h>
 #include <utils/Trace.h>
+#include <utils/threads.h>
 
 #include <dirent.h>
 #include <errno.h>
@@ -150,6 +151,7 @@ int main(int argc, char** argv) {
 
     ATRACE_END();
 
+    androidSetThreadName("vold");
     android::IPCThreadState::self()->joinThreadPool();
     LOG(INFO) << "vold shutting down";
 
