@@ -118,28 +118,7 @@ SERVER_ADDR       专属构建服务器
 
 请参考 https://android.googlesource.com/platform/build/+/refs/tags/android-14.0.0_r75/target/product/security/README
 
-###### 6.2 获取定位SDK的Key
-
-系统网络定位和地理编码接口通过一个系统App，集成定位SDK开发实现，且和当前系统签名绑定
-
-根据系统签名申请Key，请参考 https://lbs.amap.com/api/android-location-sdk/guide/create-project/get-key/
-
-系统App包名
-
-```
-com.android.networklocation
-```
-
-获取安全码SHA1
-
-```
-keytool -printcert -file platform.x509.pem
-```
-
-获取到Key后，将其保存至文件`amap_key`中构建镜像即可。如果更新了系统签名，更换镜像时需要重置手机才生效。
-
-
-###### 6.3 打包加密私有系统签名文件
+###### 6.2 打包加密私有系统签名文件
 完成以上步骤后，将生成的所有文件放入`security`文件夹，`security`文件夹应包含以下文件
 
 ```
@@ -185,7 +164,7 @@ ctrl+D 退出gpg设置界面后执行
 gpg --recipient C5C7A35662A6F8080E27AB464A8E757D9B31879E --output security.tar.gz.gpg --encrypt security.tar.gz
 ```
 
-###### 6.4 上传私有系统签名文件
+###### 6.3 上传私有系统签名文件
 将加密后的私有系统签名文件包提交到代码仓的以下路径：
 ```
 /aosp/vendor/common/certificates/security.tar.gz.gpg
