@@ -2734,6 +2734,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
                 .withoutDefaultCapabilities()
                 .addTransportType(TRANSPORT_WIFI)
                 .addCapability(NET_CAPABILITY_INTERNET)
+                .addCapability(NET_CAPABILITY_VALIDATED)
                 .build();
     }
 
