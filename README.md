@@ -157,7 +157,9 @@ gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys c5c7a35662a6f8080e27ab46
 并设置公钥信任等级为5 = I trust ultimate
 ```
 gpg --edit-key C5C7A35662A6F8080E27AB464A8E757D9B31879E
-5
+gpg> trust
+gpg> 5
+gpg> save
 ```
 ctrl+D 退出gpg设置界面后执行
 ```
