@@ -27,7 +27,7 @@
 #include "os/utils.h"
 
 #ifdef __ANDROID__
-#define ALARM_CLOCK CLOCK_BOOTTIME_ALARM
+#define ALARM_CLOCK CLOCK_BOOTTIME
 #else
 #define ALARM_CLOCK CLOCK_BOOTTIME
 #endif
