@@ -124,7 +124,6 @@ status_t VoldNativeService::start() {
     }
     sp<ProcessState> ps(ProcessState::self());
     ps->startThreadPool();
-    ps->giveThreadPoolName();
     return android::OK;
 }
 
