@@ -118,28 +118,7 @@ SERVER_ADDR       专属构建服务器
 
 请参考 https://android.googlesource.com/platform/build/+/refs/tags/android-14.0.0_r75/target/product/security/README
 
-###### 6.2 获取定位SDK的Key
-
-系统网络定位和地理编码接口通过一个系统App，集成定位SDK开发实现，且和当前系统签名绑定
-
-根据系统签名申请Key，请参考 https://lbs.amap.com/api/android-location-sdk/guide/create-project/get-key/
-
-系统App包名
-
-```
-com.android.networklocation
-```
-
-获取安全码SHA1
-
-```
-keytool -printcert -file platform.x509.pem
-```
-
-获取到Key后，将其保存至文件`amap_key`中构建镜像即可。如果更新了系统签名，更换镜像时需要重置手机才生效。
-
-
-###### 6.3 打包加密私有系统签名文件
+###### 6.2 打包加密私有系统签名文件
 完成以上步骤后，将生成的所有文件放入`security`文件夹，`security`文件夹应包含以下文件
 
 ```
@@ -178,14 +157,16 @@ gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys c5c7a35662a6f8080e27ab46
 并设置公钥信任等级为5 = I trust ultimate
 ```
 gpg --edit-key C5C7A35662A6F8080E27AB464A8E757D9B31879E
-5
+gpg> trust
+gpg> 5
+gpg> save
 ```
 ctrl+D 退出gpg设置界面后执行
 ```
 gpg --recipient C5C7A35662A6F8080E27AB464A8E757D9B31879E --output security.tar.gz.gpg --encrypt security.tar.gz
 ```
 
-###### 6.4 上传私有系统签名文件
+###### 6.3 上传私有系统签名文件
 将加密后的私有系统签名文件包提交到代码仓的以下路径：
 ```
 /aosp/vendor/common/certificates/security.tar.gz.gpg
@@ -492,4 +473,55 @@ PRODUCT_PACKAGES += \
     toybox_vendor \
     su \
 
+```
+
+##### 13. 自定义属性文件使用说明
+
+若用户有需要在云手机预置属性，可新建device.prop文件，推送到路径/data/local/custom/下，重启手机系统后生效。
++ 文件位置
+/data/local/custom/device.prop
++ 格式
+key=value键值对，如以下示例
+```
+customer.property.disable=false
+customer.property.name=cloudphone
+```
++ 生效规则
+默认遵循AOSP原生属性配置规则，非ro属性用户配置值覆盖系统原生值，ro属性不可写。
+如需支持ro属性定制，可参考以下方式修改源码文件
+
+aosp/system/core/init/property_service.cpp 修改PropertySet函数
+```
+    prop_info* pi = (prop_info*)__system_property_find(name.c_str());
+    if (pi != nullptr) {
+        // 注释以下代码，去除对ro属性的写入限制
+        // ro.* properties are actually "write-once".
+        //if (StartsWith(name, "ro.")) {
+        //    *error = "Read-only property was already set";
+        //    return {PROP_ERROR_READ_ONLY_PROPERTY};
+        //}
+
+        __system_property_update(pi, value.c_str(), valuelen);
+    } else {
+```
+
++ AOSP原生属性设置API ro可写定制
+通过adb shell登入手机使用命令setprop设置属性，或第三方应用调用原生接口设置属性，默认AOSP原生规则ro属性不可写，若用户有需求支持ro可写，可参考以下方法修改源码：
+aosp/system/core/libcutils/properties.cpp修改__system_property_set接口
+```
+int __system_property_set(const char* key, const char* value) {
+  if (key == nullptr || *key == '\0') return -1;
+  if (value == nullptr) value = "";
+
+  // 注释以下拦截ro属性修改的代码
+  // bool read_only = !strncmp(key, "ro.", 3);
+  // if (read_only) {
+  //   const auto [it, success] = g_properties.insert({key, value});
+  //   return success ? 0 : -1;
+  // }
+
+  if (strlen(value) >= 92) return -1;
+  g_properties[key] = value;
+  return 0;
+}
 ```
