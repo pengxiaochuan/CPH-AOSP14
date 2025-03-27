@@ -56,15 +56,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware.vulkan=default \
     ro.opengles.version=196610 \
 
-
-# display
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.hardware.fps=30 \
-    ro.hardware.height=1920 \
-    ro.hardware.width=1080 \
-    ro.sf.lcd_density=440 \
-
-
 # simulate
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware=$(BUILD_HARDWARE) \
