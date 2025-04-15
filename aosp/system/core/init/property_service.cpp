@@ -956,6 +956,8 @@ static void property_initialize_ro_product_props() {
 }
 
 static void property_initialize_build_id() {
+    // config ro.build.id with agent
+    return;
     std::string build_id = GetProperty(ID_PROP, "");
     if (!build_id.empty()) {
         return;
