@@ -123,7 +123,6 @@ SERVER_ADDR       专属构建服务器
 
 ```
 .
-|-- amap_key
 |-- media.pk8
 |-- media.x509.pem
 |-- platform.pk8
