@@ -91,6 +91,16 @@ PRODUCT_PACKAGES +=           \
     libvmpp-enc               \
     libvmpp-dec               \
     va_gfx.ini                \
+    libavcodec                \
+    libavdevice               \
+    libavfilter               \
+    libavformat               \
+    libavutil                 \
+    libswresample             \
+    libswscale                \
+    libDisplayServer          \
+    libpostproc               \
+    va_drv_video              \
     libdrm.vendor                           \
     libdumpstateutil.vendor                 \
     libutilscallstack.vendor                \
