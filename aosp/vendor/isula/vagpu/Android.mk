@@ -341,4 +341,3 @@ $(foreach srv, $(codec2_xml), \
             vendor/etc/vintf/manifest/$(srv), \
             , \
             $(TARGET_OUT_VENDOR_ETC)/vintf/manifest))))
-
