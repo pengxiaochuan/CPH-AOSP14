@@ -507,7 +507,7 @@ aosp/system/core/init/property_service.cpp 修改PropertySet函数
 
 + AOSP原生属性设置API ro可写定制
 通过adb shell登入手机使用命令setprop设置属性，或第三方应用调用原生接口设置属性，默认AOSP原生规则ro属性不可写，若用户有需求支持ro可写，可参考以下方法修改源码：
-aosp/system/core/libcutils/properties.cpp修改__system_property_set接口
+aosp/system/core/libbase/properties.cpp修改__system_property_set接口
 ```
 int __system_property_set(const char* key, const char* value) {
   if (key == nullptr || *key == '\0') return -1;
