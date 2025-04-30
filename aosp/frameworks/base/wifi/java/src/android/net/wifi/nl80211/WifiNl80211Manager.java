@@ -38,6 +38,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import com.android.internal.annotations.VisibleForTesting;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -870,6 +871,10 @@ public class WifiNl80211Manager {
     * @return Returns true on success.
     */
     public boolean tearDownInterfaces() {
+        if (WifiHelpers.enable()) {
+            // do not tear down wlan0
+            return true;
+        }
         synchronized (mLock) {
             Log.d(TAG, "tearing down interfaces in wificond");
             // Explicitly refresh the wificond handler because |tearDownInterfaces()|
@@ -915,6 +920,14 @@ public class WifiNl80211Manager {
      */
     @Deprecated
     @Nullable public SignalPollResult signalPoll(@NonNull String ifaceName) {
+        if (WifiHelpers.enable()) {
+            // mock the RSSI poll result
+            return new WifiNl80211Manager.SignalPollResult(
+                    WifiHelpers.getRssi(),
+                    WifiHelpers.getTxBitrate(),
+                    WifiHelpers.getTxBitrate(),
+                    WifiHelpers.getFrequency());
+        }
         IClientInterface iface = getClientInterface(ifaceName);
         if (iface == null) {
             Log.e(TAG, "No valid wificond client interface handler for iface=" + ifaceName);
