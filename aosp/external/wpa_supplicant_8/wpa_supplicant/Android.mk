@@ -1719,7 +1719,7 @@ endif
 
 OBJS += src/drivers/driver_common.c
 
-OBJS += wpa_supplicant.c events.c bssid_ignore.c wpas_glue.c scan.c
+OBJS += wpa_supplicant.c events.c bssid_ignore.c wpas_glue.c scan.c wpa_drv_helpers.c
 OBJS_t := $(OBJS) $(OBJS_l2) eapol_test.c
 OBJS_t += src/radius/radius_client.c
 OBJS_t += src/radius/radius.c
@@ -1997,6 +1997,8 @@ LOCAL_SRC_FILES += src/ap/wpa_auth_kay.c
 endif
 LOCAL_MODULE := wpa_supplicant_macsec
 endif
+
+LOCAL_INIT_RC=aidl/init.wifi.rc
 
 include $(BUILD_EXECUTABLE)
 endef

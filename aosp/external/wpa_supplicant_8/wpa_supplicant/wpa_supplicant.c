@@ -70,6 +70,7 @@
 #include "ap/hostapd.h"
 #endif /* CONFIG_MESH */
 #include "aidl/aidl.h"
+#include "wpa_drv_helpers.h"
 
 const char *const wpa_supplicant_version =
 "wpa_supplicant v" VERSION_STR "\n"
@@ -6945,6 +6946,11 @@ radio_work_pending(struct wpa_supplicant *wpa_s, const char *type)
 static int wpas_init_driver(struct wpa_supplicant *wpa_s,
 			    const struct wpa_interface *iface)
 {
+	if (wpa_helpers_enable()) {
+		const char* rn = "RN";
+		wpa_s->driver = wpa_helpers_init();
+		goto wpa_helpers_radio;
+	}
 	const char *ifname, *driver, *rn;
 
 	driver = iface->driver;
@@ -6989,6 +6995,8 @@ next_driver:
 	if (rn && rn[0] == '\0')
 		rn = NULL;
 
+wpa_helpers_radio:
+	rn = "RN";
 	wpa_s->radio = radio_add_interface(wpa_s, rn);
 	if (wpa_s->radio == NULL)
 		return -1;
@@ -7268,6 +7276,9 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 	if (wpa_s->num_multichan_concurrent == 0)
 		wpa_s->num_multichan_concurrent = 1;
 
+	if (wpa_helpers_enable()) {
+		goto wpa_helpers_ctrl_iface;
+	}
 	if (wpa_supplicant_driver_init(wpa_s) < 0)
 		return -1;
 
@@ -7324,6 +7335,7 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 		return -1;
 	wpa_sm_set_eapol(wpa_s->wpa, wpa_s->eapol);
 
+wpa_helpers_ctrl_iface:
 	wpa_s->ctrl_iface = wpa_supplicant_ctrl_iface_init(wpa_s);
 	if (wpa_s->ctrl_iface == NULL) {
 		wpa_printf(MSG_ERROR,
@@ -7338,6 +7350,9 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 		return -1;
 	}
 
+	if (wpa_helpers_enable()) {
+		goto wpa_helpers_bss_init;
+	}
 	wpa_s->gas = gas_query_init(wpa_s);
 	if (wpa_s->gas == NULL) {
 		wpa_printf(MSG_ERROR, "Failed to initialize GAS query");
@@ -7351,9 +7366,13 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 		return -1;
 	}
 
+wpa_helpers_bss_init:
 	if (wpa_bss_init(wpa_s) < 0)
 		return -1;
 
+	if (wpa_helpers_enable()) {
+		goto wpa_helpers_rrm_reset;
+	}
 #ifdef CONFIG_PMKSA_CACHE_EXTERNAL
 #ifdef CONFIG_MESH
 	dl_list_init(&wpa_s->mesh_external_pmksa_cache);
@@ -7389,7 +7408,12 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 	if (wpas_init_ext_pw(wpa_s) < 0)
 		return -1;
 
+wpa_helpers_rrm_reset:
 	wpas_rrm_reset(wpa_s);
+
+	if (wpa_helpers_enable()) {
+		return 0;
+	}
 
 	wpas_sched_scan_plans_set(wpa_s, wpa_s->conf->sched_scan_plans);
 
@@ -7977,6 +8001,9 @@ struct wpa_global * wpa_supplicant_init(struct wpa_params *params)
 
 	for (i = 0; wpa_drivers[i]; i++)
 		global->drv_count++;
+	if (wpa_helpers_enable()) {
+		goto wpa_helpers_config_wifi;
+	}
 	if (global->drv_count == 0) {
 		wpa_printf(MSG_ERROR, "No drivers enabled");
 		wpa_supplicant_deinit(global);
@@ -7988,6 +8015,7 @@ struct wpa_global * wpa_supplicant_init(struct wpa_params *params)
 		return NULL;
 	}
 
+wpa_helpers_config_wifi:
 #ifdef CONFIG_WIFI_DISPLAY
 	if (wifi_display_init(global) < 0) {
 		wpa_printf(MSG_ERROR, "Failed to initialize Wi-Fi Display");

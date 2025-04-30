@@ -874,7 +874,7 @@ ndk::ScopedAStatus StaIface::filsHlpFlushRequestInternal()
 	wpas_flush_fils_hlp_req(wpa_s);
 	return ndk::ScopedAStatus::ok();
 #else /* CONFIG_FILS */
-	return createStatus(SupplicantStatusCode::FAILURE_UNKNOWN, "");
+	return createStatus(SupplicantStatusCode::FAILURE_UNKNOWN);
 #endif /* CONFIG_FILS */
 }
 
