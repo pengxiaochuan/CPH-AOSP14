@@ -106,6 +106,7 @@ import com.android.networkstack.apishim.CaptivePortalDataShimImpl;
 import com.android.networkstack.apishim.SocketUtilsShimImpl;
 import com.android.networkstack.metrics.IpProvisioningMetrics;
 import com.android.networkstack.util.NetworkStackUtils;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileDescriptor;
@@ -689,7 +690,7 @@ public class DhcpClient extends StateMachine {
         protected FileDescriptor createFd() {
             try {
                 mPacketSock = Os.socket(AF_PACKET, SOCK_RAW | SOCK_NONBLOCK, 0 /* protocol */);
-                NetworkStackUtils.attachDhcpFilter(mPacketSock);
+                // NetworkStackUtils.attachDhcpFilter(mPacketSock);
                 final SocketAddress addr = makePacketSocketAddress(ETH_P_IP, mIface.index);
                 Os.bind(mPacketSock, addr);
             } catch (SocketException | ErrnoException e) {
@@ -1059,6 +1060,10 @@ public class DhcpClient extends StateMachine {
     class DhcpState extends State {
         @Override
         public void enter() {
+            if (WifiHelpers.enable()) {
+                mController.sendMessage(CMD_PRE_DHCP_ACTION);
+                return;
+            }
             clearDhcpState();
             mConflictCount = 0;
             if (initInterface() && initUdpSocket()) {
@@ -1105,7 +1110,7 @@ public class DhcpClient extends StateMachine {
         if (!Arrays.equals(packet.getClientMac(), mHwAddr)) {
             Log.d(TAG, "MAC addr mismatch: got " +
                     HexDump.toHexString(packet.getClientMac()) + ", expected " +
-                    HexDump.toHexString(packet.getClientMac()));
+                    HexDump.toHexString(mHwAddr));
             return false;
         }
         return true;

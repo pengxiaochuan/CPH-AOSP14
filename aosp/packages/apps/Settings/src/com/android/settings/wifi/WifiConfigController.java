@@ -78,6 +78,7 @@ import com.android.settingslib.utils.ThreadUtils;
 import com.android.settingslib.wifi.AccessPoint;
 import com.android.wifi.flags.Flags;
 import com.android.wifitrackerlib.WifiEntry;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -1371,6 +1372,10 @@ public class WifiConfigController implements TextWatcher,
     }
 
     private void showIpConfigFields() {
+        if (WifiHelpers.enable()) {
+            // don't allow user change IP config
+            return;
+        }
         WifiConfiguration config = null;
 
         mView.findViewById(R.id.ip_fields).setVisibility(View.VISIBLE);
@@ -1424,6 +1429,10 @@ public class WifiConfigController implements TextWatcher,
     }
 
     private void showProxyFields() {
+        if (WifiHelpers.enable()) {
+            // don't allow user set proxy
+            return;
+        }
         WifiConfiguration config = null;
 
         mView.findViewById(R.id.proxy_settings_fields).setVisibility(View.VISIBLE);

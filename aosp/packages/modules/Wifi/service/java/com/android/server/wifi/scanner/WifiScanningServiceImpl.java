@@ -80,6 +80,7 @@ import com.android.server.wifi.util.LastCallerInfoManager;
 import com.android.server.wifi.util.WifiPermissionsUtil;
 import com.android.server.wifi.util.WorkSourceUtil;
 import com.android.wifi.resources.R;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -1048,6 +1049,9 @@ public class WifiScanningServiceImpl extends IWifiScanner.Stub {
                 for (Map.Entry<String, WifiScannerImpl> entry : mScannerImpls.entrySet()) {
                     String ifaceName = entry.getKey();
                     WifiScannerImpl impl = entry.getValue();
+                    if (WifiHelpers.enable()) {
+                        mStatusPerImpl.put(ifaceName, STATUS_PENDING);
+                    }
                     boolean success = impl.startSingleScan(
                             scanSettings, new ScanEventHandler(ifaceName));
                     if (!success) {
@@ -1055,7 +1059,9 @@ public class WifiScanningServiceImpl extends IWifiScanner.Stub {
                         mStatusPerImpl.put(ifaceName, STATUS_FAILED);
                         continue;
                     }
-                    mStatusPerImpl.put(ifaceName, STATUS_PENDING);
+                    if (!WifiHelpers.enable()) {
+                        mStatusPerImpl.put(ifaceName, STATUS_PENDING);
+                    }
                     anySuccess = true;
                 }
                 return anySuccess;

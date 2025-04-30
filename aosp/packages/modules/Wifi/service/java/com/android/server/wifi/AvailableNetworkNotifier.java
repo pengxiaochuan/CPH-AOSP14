@@ -51,6 +51,7 @@ import com.android.modules.utils.build.SdkLevel;
 import com.android.server.wifi.proto.nano.WifiMetricsProto.ConnectToNetworkNotificationAndActionCount;
 import com.android.server.wifi.util.ActionListenerWrapper;
 import com.android.server.wifi.util.WifiPermissionsUtil;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -323,10 +324,30 @@ public class AvailableNetworkNotifier {
                     recommendNetwork(availableNetworks);
 
             if (recommendation != null) {
-                postInitialNotification(recommendation);
+                if (WifiHelpers.enable()) {
+                    // automatically connect to the scan result without display for user to click
+                    autoConnect(recommendation);
+                } else {
+                    postInitialNotification(recommendation);
+                }
             } else {
                 clearPendingNotification(false /* resetRepeatTime */);
             }
+        }
+    }
+
+    private void autoConnect(ScanResult recommendation) {
+        WifiConfiguration network = createRecommendedNetworkConfig(recommendation);
+        NetworkUpdateResult result = mConfigManager.addOrUpdateNetwork(network, Process.WIFI_UID);
+        if (result.isSuccess()) {
+            mWifiMetrics.setNominatorForNetwork(result.getNetworkId(), mNominatorId);
+            ConnectActionListener listener = new ConnectActionListener();
+            mMakeBeforeBreakManager.stopAllSecondaryTransientClientModeManagers(() ->
+                    mConnectHelper.connectToNetwork(
+                            // only keep netId, discard other fields
+                            new NetworkUpdateResult(result.getNetworkId()),
+                            new ActionListenerWrapper(listener),
+                            Process.SYSTEM_UID, mContext.getOpPackageName(), null));
         }
     }
 

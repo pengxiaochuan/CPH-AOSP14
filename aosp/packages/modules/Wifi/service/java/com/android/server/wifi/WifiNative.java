@@ -84,6 +84,7 @@ import com.android.server.wifi.util.NativeUtil;
 import com.android.server.wifi.util.NetdWrapper;
 import com.android.server.wifi.util.NetdWrapper.NetdEventObserver;
 import com.android.wifi.resources.R;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -1122,7 +1123,12 @@ public class WifiNative {
                         }
                         return;
                     }
-                    onInterfaceStateChanged(ifaceWithName, isInterfaceUp(ifaceName));
+                    if (WifiHelpers.enable()) {
+                    // wlan0 iface always up
+                        onInterfaceStateChanged(ifaceWithName, true);
+                    } else {
+                        onInterfaceStateChanged(ifaceWithName, isInterfaceUp(ifaceName));
+                    }
                 }
             });
         }
@@ -1490,7 +1496,7 @@ public class WifiNative {
                 mWifiMetrics.incrementNumSetupClientInterfaceFailureDueToHal();
                 return null;
             }
-            if (!mWifiCondManager.setupInterfaceForClientMode(iface.name, Runnable::run,
+            if (!WifiHelpers.enable() && !mWifiCondManager.setupInterfaceForClientMode(iface.name, Runnable::run,
                     new NormalScanEventCallback(iface.name),
                     new PnoScanEventCallback(iface.name))) {
                 Log.e(TAG, "Failed to setup iface in wificond=" + iface.name);
@@ -1508,7 +1514,12 @@ public class WifiNative {
             mWifiMonitor.startMonitoring(iface.name);
             // Just to avoid any race conditions with interface state change callbacks,
             // update the interface state before we exit.
-            onInterfaceStateChanged(iface, isInterfaceUp(iface.name));
+            if (WifiHelpers.enable()) {
+                // wlan0 iface always up
+                onInterfaceStateChanged(iface, true);
+            } else {
+                onInterfaceStateChanged(iface, isInterfaceUp(iface.name));
+            }
             mWifiVendorHal.enableLinkLayerStats(iface.name);
             Log.i(TAG, "Successfully setup " + iface);
 
@@ -1608,7 +1619,12 @@ public class WifiNative {
             }
             // Just to avoid any race conditions with interface state change callbacks,
             // update the interface state before we exit.
-            onInterfaceStateChanged(iface, isInterfaceUp(iface.name));
+            if (WifiHelpers.enable()) {
+                // wlan0 iface always up
+                onInterfaceStateChanged(iface, true);
+            } else {
+                onInterfaceStateChanged(iface, isInterfaceUp(iface.name));
+            }
             Log.i(TAG, "Successfully setup " + iface);
 
             iface.featureSet = getSupportedFeatureSetInternal(iface.name);
@@ -1682,12 +1698,6 @@ public class WifiNative {
             if (iface.type == Iface.IFACE_TYPE_STA_FOR_CONNECTIVITY) {
                 Log.e(TAG, "Already in connectivity mode on iface=" + ifaceName);
                 return true;
-            }
-            if (mWifiVendorHal.isVendorHalSupported()
-                    && !mWifiVendorHal.replaceStaIfaceRequestorWs(iface.name, requestorWs)) {
-                Log.e(TAG, "Failed to replace requestor ws on " + iface);
-                teardownInterface(iface.name);
-                return false;
             }
             if (!startSupplicant()) {
                 Log.e(TAG, "Failed to start supplicant");
@@ -2365,6 +2375,9 @@ public class WifiNative {
      * @return true on success
      */
     public boolean setStaMacAddress(String interfaceName, MacAddress mac) {
+        if (WifiHelpers.enable()) {
+            return true;
+        }
         // TODO(b/72459123): Suppress interface down/up events from this call
         // Trigger an explicit disconnect to avoid losing the disconnect event reason (if currently
         // connected) from supplicant if the interface is brought down for MAC address change.

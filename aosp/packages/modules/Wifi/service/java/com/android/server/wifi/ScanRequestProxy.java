@@ -46,8 +46,10 @@ import com.android.internal.annotations.GuardedBy;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.wifi.scanner.WifiScannerInternal;
+import com.android.server.wifi.scanner.WificondScannerImpl;
 import com.android.server.wifi.util.WifiPermissionsUtil;
 import com.android.wifi.resources.R;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -152,14 +154,20 @@ public class ScanRequestProxy {
                 return;
             }
             WifiScanner.ScanData scanData = scanDatas[0];
-            ScanResult[] scanResults = scanData.getResults();
+            ScanResult[] scanResults;
+            if (WifiHelpers.enable()) {
+                // mock the scan result for 3rd app to display
+                scanResults = WificondScannerImpl.buildScanResult();
+            } else {
+                scanResults = scanData.getResults();
+            }
             if (mVerboseLoggingEnabled) {
                 Log.d(TAG, "Received " + scanResults.length + " scan results");
             }
             // Only process full band scan results.
             boolean isFullBandScan = WifiScanner.isFullBandScan(
                     scanData.getScannedBandsInternal(), false);
-            if (isFullBandScan) {
+            if (WifiHelpers.enable() || isFullBandScan) {
                 // If is full scan, clear the cache so only the latest data is available
                 mFullScanCache.clear();
                 mPartialScanCache.evictAll();
@@ -185,7 +193,7 @@ public class ScanRequestProxy {
                     mPartialScanCache.put(s.BSSID, s);
                 }
             }
-            if (isFullBandScan) {
+            if (WifiHelpers.enable() || isFullBandScan) {
                 // Only trigger broadcasts for full scans
                 sendScanResultBroadcast(true);
                 sendScanResultsAvailableToCallbacks();

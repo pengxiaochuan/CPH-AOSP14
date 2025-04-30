@@ -94,6 +94,8 @@ import com.android.wifitrackerlib.WifiEntry;
 import com.android.wifitrackerlib.WifiEntry.ConnectCallback;
 import com.android.wifitrackerlib.WifiPickerTracker;
 
+import com.android.helpers.WifiHelpers.WifiHelpers;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -1118,6 +1120,10 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
                         ? R.string.wifi_configure_settings_preference_summary_wakeup_on
                         : R.string.wifi_configure_settings_preference_summary_wakeup_off));
 
+        if (WifiHelpers.enable()) {
+            // don't allow user change wifi preference settings
+            mConfigureWifiSettingsPreference.setEnabled(false);
+        }
         final int numSavedNetworks = mWifiPickerTracker == null ? 0 :
                 mWifiPickerTracker.getNumSavedNetworks();
         final int numSavedSubscriptions = mWifiPickerTracker == null ? 0 :

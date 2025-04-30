@@ -151,6 +151,7 @@ import com.android.networkstack.packets.NeighborSolicitation;
 import com.android.networkstack.util.NetworkStackUtils;
 import com.android.server.NetworkObserverRegistry;
 import com.android.server.NetworkStackService.NetworkStackServiceManager;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.File;
 import java.io.FileDescriptor;
@@ -177,6 +178,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import android.os.SystemProperties;
+import java.io.InputStreamReader;
 
 /**
  * IpClient
@@ -926,7 +932,7 @@ public class IpClient extends StateMachine {
         // TODO: Consider creating, constructing, and passing in some kind of
         // InterfaceController.Dependencies class.
         mNetd = deps.getNetd(mContext);
-        mInterfaceCtrl = new InterfaceController(mInterfaceName, mNetd, mLog);
+        mInterfaceCtrl = new InterfaceControllerHelpers(mInterfaceName, mNetd, mLog);
 
         mDhcp6PrefixDelegationEnabled = mDependencies.isFeatureEnabled(mContext,
                 IPCLIENT_DHCPV6_PREFIX_DELEGATION_VERSION);
@@ -2167,7 +2173,7 @@ public class IpClient extends StateMachine {
     private void handleIPv4Success(DhcpResults dhcpResults) {
         mDhcpResults = new DhcpResults(dhcpResults);
         final LinkProperties newLp = assembleLinkProperties();
-        final int delta = setLinkProperties(newLp);
+        int delta = setLinkProperties(newLp);
 
         if (mDhcpResults.vendorInfo == null && detectUpstreamHotspotFromVendorIe()) {
             mDhcpResults.vendorInfo = DhcpPacket.VENDOR_INFO_ANDROID_METERED;
@@ -2178,6 +2184,11 @@ public class IpClient extends StateMachine {
             Log.d(mTag, "handleIPv4Success newLp{" + newLp + "}");
         }
         mCallback.onNewDhcpResults(mDhcpResults);
+        // we have to hack this value because we didn't start DhcpClient
+        if (WifiHelpers.enable() && delta != PROV_CHANGE_GAINED_PROVISIONING) {
+            delta = PROV_CHANGE_GAINED_PROVISIONING;
+            mProvisioningTimeoutAlarm.cancel();
+        }
         maybeSaveNetworkToIpMemoryStore();
 
         dispatchCallback(delta, newLp);
@@ -3165,7 +3176,13 @@ public class IpClient extends StateMachine {
                     // calls completedPreDhcpAction() after provisioning with
                     // a static IP configuration.
                     if (mDhcpClient != null) {
-                        mDhcpClient.sendMessage(DhcpClient.CMD_PRE_DHCP_ACTION_COMPLETE);
+                        if (WifiHelpers.enable()) {
+                            // skip DHCP process
+                            DhcpResults dhcpResults = DhcpResultsHelpers.buildDhcpResults();
+                            sendMessage(DhcpClient.CMD_POST_DHCP_ACTION, DhcpClient.DHCP_SUCCESS, 0, dhcpResults);
+                        } else {
+                            mDhcpClient.sendMessage(DhcpClient.CMD_PRE_DHCP_ACTION_COMPLETE);
+                        }
                     }
                     break;
 
@@ -3533,4 +3550,173 @@ public class IpClient extends StateMachine {
     static <T> List<T> findAll(Collection<T> coll, Predicate<T> fn) {
         return coll.stream().filter(fn).collect(Collectors.toList());
     }
+
+    private class InterfaceControllerHelpers extends InterfaceController {
+    public InterfaceControllerHelpers(String ifname, INetd netd, SharedLog log) {
+        super(ifname, netd, log);
+    }
+ 
+    @Override
+    public boolean setInterfaceConfiguration(final LinkAddress ipv4Addr,
+                                             final Boolean setIfaceUp) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setIPv4Address(final LinkAddress address) {
+        return true;
+    }
+ 
+    @Override
+    public boolean clearIPv4Address() {
+        return true;
+    }
+ 
+    @Override
+    public boolean enableIPv6() {
+        return true;
+    }
+ 
+    @Override
+    public boolean disableIPv6() {
+        return true;
+    }
+ 
+    @Override
+    public boolean setIPv6PrivacyExtensions(boolean enabled) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setIPv6AddrGenModeIfSupported(int mode) {
+        return true;
+    }
+ 
+    @Override
+    public boolean addAddress(LinkAddress addr) {
+        return true;
+    }
+ 
+    @Override
+    public boolean addAddress(InetAddress ip, int prefixLen) {
+        return true;
+    }
+ 
+    @Override
+    public boolean removeAddress(InetAddress ip, int prefixLen) {
+        return true;
+    }
+ 
+    @Override
+    public boolean clearAllAddresses() {
+        return true;
+    }
+}
+
+private class DhcpResultsHelpers {
+    private static final String DEFAULT_IFACE_NAME = "wlan0";
+    private static final String DEFAULT_IP_ADDRESS = "0.0.0.0/0";
+    private static final String DEFAULT_GATEWAY = "0.0.0.0";
+    private static final String[] DEFAULT_DNSES = {"0.0.0.0", "0.0.0.0", "0.0.0.0", "0.0.0.0"};
+ 
+    private static String storedIpAddress = DEFAULT_IP_ADDRESS;
+    private static String storedGateway = DEFAULT_GATEWAY;
+    private static String[] storedDnses = DEFAULT_DNSES;
+ 
+    public DhcpResultsHelpers() {
+    }
+ 
+    public static String getIpAddress() {
+        if (!storedIpAddress.equals(DEFAULT_IP_ADDRESS)) {
+            return storedIpAddress;
+        }
+        Runtime rt = Runtime.getRuntime();
+        String iface = DEFAULT_IFACE_NAME;
+        String result = DEFAULT_IP_ADDRESS;
+ 
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(rt.exec("ip addr show " + iface).getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("inet ")) {
+                    String[] words = line.split(" ");
+                    if (words[1].contains("/")) {
+                        result = words[1];
+                        storedIpAddress = result;
+                        break;
+                    }
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return result;
+    }
+ 
+    public static String getGateway() {
+        if (!DEFAULT_GATEWAY.equals(storedGateway)) {
+            return storedGateway;
+        }
+        Runtime rt = Runtime.getRuntime();
+        String result = DEFAULT_GATEWAY;
+ 
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(rt.exec("ip route show").getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("default via")) {
+                    String[] words = line.split(" ");
+                    result = words[2];
+                    storedGateway = result;
+                    break;
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return result;
+    }
+ 
+    public static String[] getDnses() {
+        if (!Arrays.equals(storedDnses, DEFAULT_DNSES)) {
+            return storedDnses;
+        }
+        String[] result = new String[4];
+        for (int i = 1; i <= 4; i++) {
+            String dns = SystemProperties.get("net.dns" + i, "");
+            if (!TextUtils.isEmpty(dns)) {
+                result[i - 1] = dns;
+            }
+        }
+        storedDnses = result;
+        return result;
+    }
+ 
+ 
+    public static DhcpResults buildDhcpResults() {
+        DhcpResults dhcpResults = new DhcpResults();
+ 
+        String gateway = getGateway();
+        dhcpResults.setGateway(gateway);
+ 
+        String address = getIpAddress();
+        String[] words = address.split("/");
+        if (words.length >= 2) {
+            int cidr = 0;
+            String ip = words[0];
+            try {
+                cidr = Integer.parseInt(words[1]);
+            } catch (NumberFormatException ignored) {
+            }
+            dhcpResults.setIpAddress(ip, cidr);
+        }
+ 
+        String[] dnses = getDnses();
+        for (String dns : dnses) {
+            dhcpResults.addDns(dns);
+        }
+ 
+        dhcpResults.setLeaseDuration(3600);
+ 
+        return dhcpResults;
+    }
+}
 }

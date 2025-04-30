@@ -76,6 +76,7 @@ import com.android.server.wifi.util.WifiPermissionsWrapper;
 import com.android.server.wifi.util.WorkSourceHelper;
 import com.android.wifi.flags.FeatureFlags;
 import com.android.wifi.resources.R;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
@@ -273,6 +274,130 @@ public class WifiInjector {
     private final WifiRoamingModeManager mWifiRoamingModeManager;
     private final TwtManager mTwtManager;
 
+private class SupplicantStaIfaceHalHelpers extends SupplicantStaIfaceHal {
+
+    public SupplicantStaIfaceHalHelpers(Context context, WifiMonitor monitor,
+                                    FrameworkFacade frameworkFacade, Handler handler,
+                                    Clock clock, WifiMetrics wifiMetrics, WifiGlobals wifiGlobals,
+            @NonNull SsidTranslator ssidTranslator, WifiInjector wifiInjector) {
+        super(context, monitor, frameworkFacade, handler, clock, wifiMetrics, wifiGlobals, ssidTranslator, wifiInjector);
+    }
+ 
+    @Override
+    public boolean removeAllNetworks(@NonNull String ifaceName) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setPowerSave(@NonNull String ifaceName, boolean enable) {
+        return true;
+    }
+ 
+    @Override
+    public String getMacAddress(@NonNull String ifaceName) {
+        return WifiHelpers.getMacAddress();
+    }
+ 
+    @Override
+    public boolean startRxFilter(@NonNull String ifaceName) {
+        return true;
+    }
+ 
+    @Override
+    public boolean stopRxFilter(@NonNull String ifaceName) {
+        return true;
+    }
+ 
+    @Override
+    public boolean addRxFilter(@NonNull String ifaceName, int type) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setBtCoexistenceScanModeEnabled(@NonNull String ifaceName, boolean enable) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setSuspendModeEnabled(@NonNull String ifaceName, boolean enable) {
+        return true;
+    }
+ 
+    @Override
+    public boolean setExternalSim(@NonNull String ifaceName, boolean useExternalSim) {
+        return true;
+    }
+ 
+    @Override
+    public boolean enableAutoReconnect(@NonNull String ifaceName, boolean enable) {
+        return true;
+    }
+}
+private class WifiVendorHalHelpers extends WifiVendorHal {
+    public WifiVendorHalHelpers(Context context, HalDeviceManager halDeviceManager, Handler handler,
+            WifiGlobals wifiGlobals,
+            @NonNull SsidTranslator ssidTranslator) {
+        super(context, halDeviceManager, handler, wifiGlobals, ssidTranslator);
+    }
+ 
+    @Override
+    public String createStaIface(@Nullable HalDeviceManager.InterfaceDestroyedListener destroyedListener,
+                                 @NonNull WorkSource requestorWs,
+                                 @NonNull ConcreteClientModeManager concreteClientModeManager) {
+        return WifiHelpers.getIfaceName();
+    }
+ 
+    @Override
+    public long getSupportedFeatureSet(@NonNull String ifaceName) {
+        return 0;
+    }
+ 
+    @Override
+    public boolean setLoggingEventHandler(WifiNative.WifiLoggerEventHandler handler) {
+        return true;
+    }
+ 
+    @Override
+    public boolean resetLogHandler() {
+        return true;
+    }
+ 
+    @Override
+    public String getDriverVersion() {
+        return "";
+    }
+ 
+    @Override
+    public String getFirmwareVersion() {
+        return "";
+    }
+ 
+    @Override
+    public WifiNative.RingBufferStatus[] getRingBufferStatus() {
+        return null;
+    }
+ 
+    @Override
+    public boolean startPktFateMonitoring(@NonNull String ifaceName) {
+        return true;
+    }
+ 
+    @Override
+    public boolean configureNeighborDiscoveryOffload(@NonNull String ifaceName, boolean enabled) {
+        return true;
+    }
+ 
+    @Override
+    public boolean getBgScanCapabilities(@NonNull String ifaceName, WifiNative.ScanCapabilities capabilities) {
+        capabilities.max_scan_cache_size = Integer.MAX_VALUE;
+        capabilities.max_scan_buckets = 8;
+        capabilities.max_ap_cache_per_scan = 16;
+        capabilities.max_rssi_sample_size = 8;
+        capabilities.max_scan_reporting_threshold = 10;
+        return true;
+    }
+}
+
     public WifiInjector(WifiContext context) {
         if (context == null) {
             throw new IllegalStateException(
@@ -346,9 +471,9 @@ public class WifiInjector {
         mInterfaceConflictManager = new InterfaceConflictManager(this, mContext, mFrameworkFacade,
                 mHalDeviceManager, mWifiThreadRunner, mWifiDialogManager, new LocalLog(
                 mContext.getSystemService(ActivityManager.class).isLowRamDevice() ? 128 : 256));
-        mWifiVendorHal = new WifiVendorHal(mContext, mHalDeviceManager, wifiHandler, mWifiGlobals,
+        mWifiVendorHal = new WifiVendorHalHelpers(mContext, mHalDeviceManager, wifiHandler, mWifiGlobals,
                 mSsidTranslator);
-        mSupplicantStaIfaceHal = new SupplicantStaIfaceHal(
+        mSupplicantStaIfaceHal = new SupplicantStaIfaceHalHelpers(
                 mContext, mWifiMonitor, mFrameworkFacade, wifiHandler, mClock, mWifiMetrics,
                 mWifiGlobals, mSsidTranslator, this);
         mHostapdHal = new HostapdHal(mContext, wifiHandler);

@@ -38,6 +38,7 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiNetworkSelectionConfig.AssociatedNetworkSelectionOverride;
 import android.net.wifi.WifiSsid;
 import android.net.wifi.util.ScanResultUtil;
+import android.net.wifi.WifiManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.ArrayMap;
@@ -54,6 +55,7 @@ import com.android.server.wifi.proto.nano.WifiMetricsProto;
 import com.android.server.wifi.util.InformationElementUtil.BssLoad;
 import com.android.server.wifi.util.WifiPermissionsUtil;
 import com.android.wifi.resources.R;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -120,6 +122,7 @@ public class WifiNetworkSelector {
     private final WifiInjector mWifiInjector;
     private final ThroughputPredictor mThroughputPredictor;
     private final WifiChannelUtilization mWifiChannelUtilization;
+    private WifiManager mWifiManager = null;
     private final WifiGlobals mWifiGlobals;
     private final ScanRequestProxy mScanRequestProxy;
 
@@ -625,7 +628,7 @@ public class WifiNetworkSelector {
         // TODO(b/147751334) this may no longer be needed
         for (ClientModeManagerState cmmState : cmmStates) {
             // TODO (b/169413079): Disable network selection on corresponding CMM instead.
-            if (cmmState.connected && cmmState.wifiInfo.getScore() >= WIFI_POOR_SCORE
+            if (!WifiHelpers.enable() && cmmState.connected && cmmState.wifiInfo.getScore() >= WIFI_POOR_SCORE
                     && !scanResultPresentForCurrentBssids.contains(cmmState.wifiInfo.getBSSID())) {
                 if (isSufficiencyCheckEnabled()) {
                     localLog("Current connected BSSID " + cmmState.wifiInfo.getBSSID()
@@ -1647,7 +1650,7 @@ public class WifiNetworkSelector {
     }
 
     private int predictThroughput(@NonNull ScanDetail scanDetail) {
-        if (scanDetail.getScanResult() == null || scanDetail.getNetworkDetail() == null) {
+        if (WifiHelpers.enable() || scanDetail.getScanResult() == null || scanDetail.getNetworkDetail() == null) {
             return 0;
         }
         int channelUtilizationLinkLayerStats = BssLoad.INVALID;

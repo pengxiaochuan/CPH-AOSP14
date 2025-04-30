@@ -34,6 +34,7 @@ import com.android.server.wifi.WifiMonitor;
 import com.android.server.wifi.WifiNative;
 import com.android.server.wifi.scanner.ChannelHelper.ChannelCollection;
 import com.android.server.wifi.util.NativeUtil;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -44,6 +45,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.concurrent.GuardedBy;
+import java.nio.charset.StandardCharsets;
+import android.os.SystemClock;
+import android.net.wifi.WifiSsid;
 
 /**
  * Implementation of the WifiScanner HAL API that uses wificond to perform all scans
@@ -215,6 +219,12 @@ public class WificondScannerImpl extends WifiScannerImpl implements Handler.Call
                     mClock.getElapsedSinceBootNanos(),
                     reportFullResults, allFreqs, eventHandler);
 
+            if (WifiHelpers.enable()) {
+                // directly report the scan result without starting a real scan
+                cancelScanTimeout();
+                reportScanResult();
+                return true;
+            }
             int scanStatus = WifiScanner.REASON_UNSPECIFIED;
             Set<Integer> freqs = Collections.emptySet();
             if (!allFreqs.isEmpty()) {
@@ -253,6 +263,55 @@ public class WificondScannerImpl extends WifiScannerImpl implements Handler.Call
             }
 
             return true;
+        }
+    }
+
+    public static ScanResult[] buildScanResult() {
+        final ScanResult[] scanResults = new ScanResult[1];
+        String ssid = WifiHelpers.getSsid();
+        scanResults[0] = new ScanResult(WifiSsid.createFromAsciiEncoded(ssid),
+                ssid,                                  // ssid
+                WifiHelpers.getBssid(),                // bssid
+                1245,                                  // hessid
+                0,                                     // anqpDomainId
+                "some caps",                           // caps
+                WifiHelpers.getRssi(),                 // rssi
+                WifiHelpers.getFrequency(),            // frequency
+                SystemClock.elapsedRealtime() * 1000,  // tsf
+                22,                                    // distCm
+                33,                                    // distSdCm
+                20,                                    // distSdCm
+                0,                                     // centerFreq0
+                0,                                     // centerFreq1
+                true);                                 // is80211McRTTResponder
+        scanResults[0].informationElements = new ScanResult.InformationElement[1];
+        scanResults[0].informationElements[0] = new ScanResult.InformationElement();
+        scanResults[0].informationElements[0].id = ScanResult.InformationElement.EID_SSID;
+        scanResults[0].informationElements[0].bytes = ssid.getBytes(StandardCharsets.UTF_8);
+        return scanResults;
+    }
+
+    /**
+     * Report the scan result directly
+     */
+    private void reportScanResult() {
+        synchronized (mSettingsLock) {
+            if (mLastScanSettings == null) {
+                // got a scan before we started scanning or after scan was canceled
+                Log.e(TAG, "reportScanResult mLastScanSettings == null");
+                return;
+            }
+            final ScanResult[] scanResults = buildScanResult();
+            if (mLastScanSettings.singleScanEventHandler != null) {
+                if (mLastScanSettings.reportSingleScanFullResults) {
+                    mLastScanSettings.singleScanEventHandler.onFullScanResult(scanResults[0], 0);
+                }
+                mLatestSingleScanResult = new WifiScanner.ScanData(0, 0, scanResults);
+                mLastScanSettings.singleScanEventHandler
+                        .onScanStatus(WifiNative.WIFI_SCAN_RESULTS_AVAILABLE);
+            }
+ 
+            mLastScanSettings = null;
         }
     }
 

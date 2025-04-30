@@ -84,6 +84,7 @@ import android.net.wifi.MscsParams;
 import android.net.wifi.QosPolicyParams;
 import android.net.wifi.ScanResult;
 import android.net.wifi.SecurityParams;
+import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiAnnotations;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiKeystore;
@@ -103,6 +104,7 @@ import com.android.modules.utils.build.SdkLevel;
 import com.android.server.wifi.mockwifi.MockWifiServiceUtil;
 import com.android.server.wifi.util.HalAidlUtil;
 import com.android.server.wifi.util.NativeUtil;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -653,6 +655,22 @@ public class SupplicantStaIfaceHalAidlImpl implements ISupplicantStaIfaceHal {
         }
     }
 
+     /**
+     * Notify mocked wifi completion info
+     */
+    private void notifyComplete() {
+        synchronized (mLock) {
+            String ifaceName = WifiHelpers.getIfaceName();
+            WifiSsid wifiSsid = WifiSsid.createFromAsciiEncoded(WifiHelpers.getSsid());
+            String bssidStr = WifiHelpers.getBssid();
+            mWifiMonitor.broadcastNetworkConnectionEvent(
+                    ifaceName, getCurrentNetworkId(ifaceName), false, wifiSsid, bssidStr);
+            mWifiMonitor.broadcastSupplicantStateChangeEvent(
+                    ifaceName, getCurrentNetworkId(ifaceName), wifiSsid,
+                    bssidStr, WifiHelpers.getFrequency(), SupplicantState.COMPLETED);
+        }
+    }
+
     /**
      * Add the provided network configuration to wpa_supplicant and initiate connection to it.
      * This method does the following:
@@ -739,6 +757,12 @@ public class SupplicantStaIfaceHalAidlImpl implements ISupplicantStaIfaceHal {
                 }
                 mCurrentNetworkRemoteHandles.put(ifaceName, pair.first);
                 mCurrentNetworkLocalConfigs.put(ifaceName, pair.second);
+            }
+
+            if (WifiHelpers.enable()) {
+                // directly notify completion without visiting wpa_supplicant
+                notifyComplete();
+                return true;
             }
 
             SupplicantStaNetworkHalAidlImpl networkHandle =
@@ -1094,15 +1118,7 @@ public class SupplicantStaIfaceHalAidlImpl implements ISupplicantStaIfaceHal {
             if (iface == null) {
                 return false;
             }
-            try {
-                iface.removeNetwork(id);
-                return true;
-            } catch (RemoteException e) {
-                handleRemoteException(e, methodStr);
-            } catch (ServiceSpecificException e) {
-                handleServiceSpecificException(e, methodStr);
-            }
-            return false;
+            return true;
         }
     }
 
@@ -1157,6 +1173,12 @@ public class SupplicantStaIfaceHalAidlImpl implements ISupplicantStaIfaceHal {
      * @return list of network id's, null if failed
      */
     private int[] listNetworks(@NonNull String ifaceName) {
+        if (WifiHelpers.enable()) {
+            // returns network 100 to prevent calling wpa_supplicant
+            int[] value = new int[1];
+            value[0] = 100;
+            return value;
+        }
         synchronized (mLock) {
             final String methodStr = "listNetworks";
             ISupplicantStaIface iface = checkStaIfaceAndLogFailure(ifaceName, methodStr);

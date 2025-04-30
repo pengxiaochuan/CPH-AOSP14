@@ -183,6 +183,7 @@ import com.android.networkstack.netlink.TcpSocketTracker;
 import com.android.networkstack.util.DnsUtils;
 import com.android.networkstack.util.NetworkStackUtils;
 import com.android.server.NetworkStackService.NetworkStackServiceManager;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -248,6 +249,7 @@ public class NetworkMonitor extends StateMachine {
     private static final int SOCKET_TIMEOUT_MS = 10000;
     private static final int PROBE_TIMEOUT_MS  = 3000;
     private static final long TEST_URL_EXPIRATION_MS = TimeUnit.MINUTES.toMillis(10);
+    private static final long PERIODIC_CHECK_MS = TimeUnit.MINUTES.toMillis(10);
 
     private static final int UNSET_MCC_OR_MNC = -1;
 
@@ -1245,6 +1247,10 @@ public class NetworkMonitor extends StateMachine {
             }
             mEvaluationState.reportEvaluationResult(result, null /* redirectUrl */);
             mValidations++;
+            if (WifiHelpers.enable()) {
+                // test connectivity periodically
+                sendMessageDelayed(CMD_FORCE_REEVALUATION, 0, PERIODIC_CHECK_MS);
+            }
             initSocketTrackingIfRequired();
             // start periodical polling.
             sendTcpPollingEvent();

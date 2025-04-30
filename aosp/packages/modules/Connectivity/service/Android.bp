@@ -200,6 +200,7 @@ java_library {
         "service-connectivity-protos",
         "service-connectivity-stats-protos",
         "net-utils-multicast-forwarding-structs",
+        "wifi-helpers",
     ],
     apex_available: [
         "com.android.tethering",

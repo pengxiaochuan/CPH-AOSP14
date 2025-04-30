@@ -34,6 +34,7 @@ import android.os.RemoteException;
 import android.os.ServiceSpecificException;
 import android.os.SystemClock;
 import android.util.Log;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
@@ -260,6 +261,10 @@ public class NetdUtils {
     /** Add or remove |route|. */
     public static void modifyRoute(final INetd netd, final ModifyOperation op, final int netId,
             final RouteInfo route) {
+        if (WifiHelpers.isWifiNetId(netId)) {
+            // don't modify wifi route
+            return;
+        }
         final String ifName = route.getInterface();
         final String dst = route.getDestination().toString();
         final String nextHop = findNextHop(route);

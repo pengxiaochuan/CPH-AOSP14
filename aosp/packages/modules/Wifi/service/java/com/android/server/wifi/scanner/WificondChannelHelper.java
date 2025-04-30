@@ -20,6 +20,7 @@ import android.net.wifi.WifiScanner;
 import android.util.Log;
 
 import com.android.server.wifi.WifiNative;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 /**
  * KnownBandsChannelHelper that uses band to channel mappings retrieved from wificond.
@@ -39,6 +40,10 @@ public class WificondChannelHelper extends KnownBandsChannelHelper {
 
     @Override
     public void updateChannels() {
+        if (WifiHelpers.enable()) {
+            // prevent error print
+            return;
+        }
         int[] channels24G =
                 mWifiNative.getChannelsForBand(WifiScanner.WIFI_BAND_24_GHZ);
         if (channels24G == null) Log.e(TAG, "Failed to get channels for 2.4GHz band");

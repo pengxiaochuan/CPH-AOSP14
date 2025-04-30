@@ -28,6 +28,8 @@ import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER;
 import static android.net.resolv.aidl.IDnsResolverUnsolicitedEventListener.VALIDATION_RESULT_FAILURE;
 import static android.net.resolv.aidl.IDnsResolverUnsolicitedEventListener.VALIDATION_RESULT_SUCCESS;
 
+import com.android.helpers.WifiHelpers.WifiHelpers;
+
 import android.annotation.NonNull;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -355,6 +357,10 @@ public class DnsManager {
      * Send dns configuration parameters to resolver for a given network.
      */
     public void sendDnsConfigurationForNetwork(int netId) {
+        if (WifiHelpers.isWifiNetId(netId)) {
+            // don't change DNS
+            return;
+        }
         final LinkProperties lp = mLinkPropertiesMap.get(netId);
         final NetworkCapabilities nc = mNetworkCapabilitiesMap.get(netId);
         if (lp == null || nc == null) return;
