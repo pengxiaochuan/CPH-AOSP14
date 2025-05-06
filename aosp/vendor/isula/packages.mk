@@ -35,6 +35,10 @@ PRODUCT_PACKAGES += \
     com.google.oemlock \
     com.google.confirmationui \
     com.google.light \
+    libdumpstateutil.vendor                 \
+    libutilscallstack.vendor                \
+    android.hardware.atrace@1.0.vendor      \
+    android.hardware.dumpstate@1.1.vendor   \
 
 
 # apks
@@ -100,23 +104,21 @@ PRODUCT_PACKAGES +=           \
     libswscale                \
     libDisplayServer          \
     libpostproc               \
+    libvacm                   \
+    libfn-log                 \
+    libvame                   \
+    libvaml                   \
     va_drv_video              \
     libdrm.vendor                           \
-    libdumpstateutil.vendor                 \
-    libutilscallstack.vendor                \
-    android.hardware.atrace@1.0.vendor      \
-    android.hardware.dumpstate@1.1.vendor   \
     libcodec2.vendor                        \
     android.hardware.media.c2@1.0.vendor    \
     android.hardware.media.c2@1.1.vendor    \
     android.hardware.media.c2@1.2.vendor    \
-    libcodec2.vendor                        \
     libcodec2_hal_common.vendor             \
     libcodec2_hidl@1.0.vendor               \
     libcodec2_hidl@1.1.vendor               \
     libcodec2_hidl@1.2.vendor               \
     libcodec2_vndk.vendor                   \
-    liblog.vendor                           \
     libsfplugin_ccodec_utils.vendor         \
     libstagefright_foundation.vendor        \
     libjsoncpp.vendor                       \
@@ -131,6 +133,7 @@ PRODUCT_PACKAGES +=           \
     android.hardware.media.c2@1.0-service-default.xml \
     default_enc_params.json                           \
     media_codecs_c2.xml                               \
+    vslog.cfg                                         \
 
 # tools
 PRODUCT_PACKAGES += curl
