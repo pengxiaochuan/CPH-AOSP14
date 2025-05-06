@@ -5,9 +5,8 @@
 
 # hals
 PRODUCT_PACKAGES += \
-    android.hardware.audio.effect@7.0-impl \
-    android.hardware.audio.service \
-    android.hardware.audio@7.1-impl.ranchu \
+    android.hardware.audio.effect@6.0-impl \
+    android.hardware.audio@6.0-impl \
     android.hardware.bluetooth-service.default \
     android.hardware.drm@1.4-service-lazy.clearkey \
     android.hardware.drm-service-lazy.clearkey \
