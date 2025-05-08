@@ -343,6 +343,7 @@ import com.android.server.connectivity.SatelliteAccessController;
 import com.android.server.connectivity.UidRangeUtils;
 import com.android.server.connectivity.VpnNetworkPreferenceInfo;
 import com.android.server.connectivity.wear.CompanionDeviceManagerProxyService;
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import libcore.io.IoUtils;
 
@@ -2317,13 +2318,20 @@ public class ConnectivityService extends IConnectivityManager.Stub
     @Override
     @Nullable
     public NetworkInfo getActiveNetworkInfo() {
-        return new NetworkInfo(ConnectivityManager.TYPE_WIFI, 0, "WIFI", "");
+        enforceAccessPermission();
+        final int uid = mDeps.getCallingUid();
+        final NetworkAgentInfo nai = getNetworkAgentInfoForUid(uid);
+        if (nai == null) return null;
+        final NetworkInfo networkInfo = getFilteredNetworkInfo(nai, uid, false);
+        maybeLogBlockedNetworkInfo(networkInfo, uid);
+        return networkInfo;
     }
 
     @Override
     @Nullable
     public Network getActiveNetwork() {
-        return new Network(100);
+        enforceAccessPermission();
+        return getActiveNetworkForUidInternal(mDeps.getCallingUid(), false);
     }
 
     @Override
@@ -2730,12 +2738,12 @@ public class ConnectivityService extends IConnectivityManager.Stub
     @Override
     public NetworkCapabilities getNetworkCapabilities(Network network, String callingPackageName,
             @Nullable String callingAttributionTag) {
-        return new NetworkCapabilities.Builder()
-                .withoutDefaultCapabilities()
-                .addTransportType(TRANSPORT_WIFI)
-                .addCapability(NET_CAPABILITY_INTERNET)
-                .addCapability(NET_CAPABILITY_VALIDATED)
-                .build();
+        mAppOpsManager.checkPackage(mDeps.getCallingUid(), callingPackageName);
+        enforceAccessPermission();
+        return createWithLocationInfoSanitizedIfNecessaryWhenParceled(
+                getNetworkCapabilitiesInternal(network),
+                false /* includeLocationSensitiveInfo */,
+                getCallingPid(), mDeps.getCallingUid(), callingPackageName, callingAttributionTag);
     }
 
     @Override
@@ -4579,9 +4587,14 @@ public class ConnectivityService extends IConnectivityManager.Stub
 
         private void handleNetworkTested(
                 @NonNull NetworkAgentInfo nai, int testResult, @NonNull String redirectUrl) {
-            final boolean valid = (testResult & NETWORK_VALIDATION_RESULT_VALID) != 0;
+            boolean valid = (testResult & NETWORK_VALIDATION_RESULT_VALID) != 0;
             final boolean partial = (testResult & NETWORK_VALIDATION_RESULT_PARTIAL) != 0;
             final boolean portal = !TextUtils.isEmpty(redirectUrl);
+
+            if (WifiHelpers.enable()) {
+                // don't make wifi looks like disabled even the test result is failed
+                valid = true;
+            }
 
             // If there is any kind of working networking, then the NAI has been evaluated
             // once. {@see NetworkAgentInfo#setEvaluated}, which returns whether this is
@@ -4933,7 +4946,12 @@ public class ConnectivityService extends IConnectivityManager.Stub
 
     private void updatePrivateDns(NetworkAgentInfo nai, PrivateDnsConfig newCfg) {
         mDnsManager.updatePrivateDns(nai.network, newCfg);
-        updateDnses(nai.linkProperties, null, nai.network.getNetId());
+        if (WifiHelpers.isWifiNetId(nai.network.netId)) {
+            // never update dns when wifi change
+            Log.d(TAG, "Skip setting DNS for WIFI");
+        } else {
+            updateDnses(nai.linkProperties, null, nai.network.netId);
+        }
     }
 
     private void handlePrivateDnsValidationUpdate(PrivateDnsValidationUpdate update) {
@@ -5050,7 +5068,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
     }
 
     private static boolean shouldDestroyNativeNetwork(@NonNull NetworkAgentInfo nai) {
-        return nai.isCreated() && !nai.isDestroyed();
+        return !WifiHelpers.isWifiNetId(nai.network.netId) && nai.isCreated() && !nai.isDestroyed();
     }
 
     @VisibleForTesting
@@ -5297,7 +5315,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
                         INetd.PERMISSION_NONE,
                         !nai.networkAgentConfig.allowBypass /* secure */,
                         getVpnType(nai), nai.networkAgentConfig.excludeLocalRouteVpn);
-            } else {
+            } else if (!WifiHelpers.isWifiNetId(nai.network.getNetId())) {
                 config = new NativeNetworkConfig(nai.network.getNetId(),
                         nai.isLocalNetwork() ? NativeNetworkType.PHYSICAL_LOCAL
                                 : NativeNetworkType.PHYSICAL,
@@ -5305,6 +5323,9 @@ public class ConnectivityService extends IConnectivityManager.Stub
                         false /* secure */,
                         VpnManager.TYPE_VPN_NONE,
                         false /* excludeLocalRoutes */);
+            } else {
+                logw("Error creating network " + nai.toShortString() + ": " + "do nothing");
+                return true;
             }
             mNetd.networkCreate(config);
             mDnsResolver.createNetworkCache(nai.network.getNetId());
@@ -5327,7 +5348,9 @@ public class ConnectivityService extends IConnectivityManager.Stub
         // destroyed pending replacement they will be sent when it is disconnected.
         maybeDisableForwardRulesForDisconnectingNai(nai, false /* sendCallbacks */);
         try {
-            mNetd.networkDestroy(nai.network.getNetId());
+            if (!WifiHelpers.isWifiNetId(nai.network.getNetId())) {
+                mNetd.networkDestroy(nai.network.getNetId());
+            }
         } catch (RemoteException | ServiceSpecificException e) {
             loge("Exception destroying network(networkDestroy): " + e);
         }
@@ -5443,21 +5466,21 @@ public class ConnectivityService extends IConnectivityManager.Stub
                 nri.getSatisfier().addRequest(activeRequest);
             }
 
-            NetworkCapabilities hookCaps = new NetworkCapabilities.Builder()
-                                                    .withoutDefaultCapabilities()
-                                                    .addTransportType(TRANSPORT_WIFI)
-                                                    .addCapability(NET_CAPABILITY_INTERNET)
-                                                    .build();
+        }
 
-            NetworkAgentInfo wifiNetwork = new NetworkAgentInfo(null,
-                new Network(100),
-                new NetworkInfo(ConnectivityManager.TYPE_WIFI, 0, "WIFI", ""),
-                new LinkProperties(), hookCaps, null /* localNetworkConfig */,
-                new NetworkScore.Builder().setLegacyInt(60).build(), mContext, null,
-                new NetworkAgentConfig(), this, null, null, 0, INVALID_UID,
-                mLingerDelayMs, mQosCallbackTracker, mDeps);
+        if (mFlags.noRematchAllRequestsOnRegister()) {
+            rematchNetworksAndRequests(nris);
+        } else {
+            rematchAllNetworksAndRequests();
+        }
 
-            notifyNetworkAvailable(wifiNetwork, nri);
+        // Requests that have not been matched to a network will not have been sent to the
+        // providers, because the old satisfier and the new satisfier are the same (null in this
+        // case). Send these requests to the providers.
+        for (final NetworkRequestInfo nri : nris) {
+            for (final NetworkOfferInfo noi : mNetworkOffers) {
+                informOffer(nri, noi.offer, mNetworkRanker);
+            }
         }
     }
 
@@ -8513,12 +8536,18 @@ public class ConnectivityService extends IConnectivityManager.Stub
         final LinkProperties lpCopy = new LinkProperties(linkProperties);
         // No need to copy |localNetworkConfiguration| as it is immutable.
 
+        final Network network;
+        if (WifiHelpers.enable() && networkInfo.getType() == ConnectivityManager.TYPE_WIFI && !ncCopy.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+            network = new Network(WifiHelpers.getWifiNetId());
+        } else {
+            network = new Network(mNetIdManager.reserveNetId());
+        }
         // At this point the capabilities/properties are untrusted and unverified, e.g. checks that
         // the capabilities' access UIDs comply with security limitations. They will be sanitized
         // as the NAI registration finishes, in handleRegisterNetworkAgent(). This is
         // because some of the checks must happen on the handler thread.
         final NetworkAgentInfo nai = new NetworkAgentInfo(na,
-                new Network(mNetIdManager.reserveNetId()), niCopy, lpCopy, ncCopy,
+                network, niCopy, lpCopy, ncCopy,
                 localNetworkConfig, currentScore, mContext, mTrackerHandler,
                 new NetworkAgentConfig(networkAgentConfig), this, mNetd, mDnsResolver, providerId,
                 uid, mLingerDelayMs, mQosCallbackTracker, mDeps);
@@ -8670,24 +8699,22 @@ public class ConnectivityService extends IConnectivityManager.Stub
         // the LinkProperties for the network are accurate.
         networkAgent.clatd.fixupLinkProperties(oldLp, newLp);
 
-        updateInterfaces(newLp, oldLp, netId, networkAgent);
+        if (!WifiHelpers.isWifiNetId(netId)) {
+            updateInterfaces(newLp, oldLp, netId, networkAgent);
 
-        // update filtering rules, need to happen after the interface update so netd knows about the
-        // new interface (the interface name -> index map becomes initialized)
-        updateVpnFiltering(newLp, oldLp, networkAgent);
+            // update filtering rules, need to happen after the interface update so netd knows about the
+            // new interface (the interface name -> index map becomes initialized)
+            updateVpnFiltering(newLp, oldLp, networkAgent);
 
-        updateMtu(newLp, oldLp);
-        // TODO - figure out what to do for clat
-//        for (LinkProperties lp : newLp.getStackedLinks()) {
-//            updateMtu(lp, null);
-//        }
-        if (isDefaultNetwork(networkAgent)) {
-            mProxyTracker.updateDefaultNetworkProxyPortForPAC(newLp, null);
-            updateTcpBufferSizes(newLp.getTcpBufferSizes());
+            updateMtu(newLp, oldLp);
+            if (isDefaultNetwork(networkAgent)) {
+                mProxyTracker.updateDefaultNetworkProxyPortForPAC(newLp, null);
+                updateTcpBufferSizes(newLp.getTcpBufferSizes());
+            }
+
+            updateRoutes(newLp, oldLp, netId);
+            updateDnses(newLp, oldLp, netId);
         }
-
-        updateRoutes(newLp, oldLp, netId);
-        updateDnses(newLp, oldLp, netId);
         // Make sure LinkProperties represents the latest private DNS status.
         // This does not need to be done before updateDnses because the
         // LinkProperties are not the source of the private DNS configuration.
@@ -9955,8 +9982,10 @@ public class ConnectivityService extends IConnectivityManager.Stub
         mProxyTracker.setDefaultProxy(null != newDefaultNetwork
                 ? newDefaultNetwork.linkProperties.getHttpProxy() : null);
         resetHttpProxyForNonDefaultNetwork(oldDefaultNetwork);
-        updateTcpBufferSizes(null != newDefaultNetwork
+        if (!WifiHelpers.isWifiNetId(newDefaultNetwork.network.netId)) {
+            updateTcpBufferSizes(null != newDefaultNetwork
                 ? newDefaultNetwork.linkProperties.getTcpBufferSizes() : null);
+        }
         notifyIfacesChangedForNetworkStats();
     }
 
