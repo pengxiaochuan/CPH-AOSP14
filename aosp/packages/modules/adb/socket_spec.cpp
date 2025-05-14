@@ -360,7 +360,7 @@ int helpers_network_server(uint16_t family, int port, std::string *error)
     for (ifa = ifa_list; ifa != nullptr; ifa = ifa->ifa_next) {
         if (ifa->ifa_addr == nullptr ||
             ifa->ifa_name == nullptr ||
-            std::string(ifa->ifa_name) != "eth0") {
+            std::string(ifa->ifa_name) != "wlan0") {
             continue;
         }
         if (ifa->ifa_addr->sa_family == AF_INET) {
@@ -409,7 +409,7 @@ int helpers_network_server(uint16_t family, int port, std::string *error)
     return sock;
 }
 
-int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_port) {
+int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_port, int family) {
     if (spec.starts_with("tcp:")) {
         std::string hostname;
         int port;
@@ -417,7 +417,7 @@ int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_
             return -1;
         }
 
-        int result = helpers_network_server(AF_INET, port, error);
+        int result = helpers_network_server(family, port, error);
         if (result >= 0 && resolved_port) {
             *resolved_port = adb_socket_get_local_port(result);
         }
@@ -531,3 +531,4 @@ int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_
     *error += spec;
     return -1;
 }
+
