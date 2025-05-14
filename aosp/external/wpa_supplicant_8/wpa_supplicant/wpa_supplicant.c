@@ -7277,7 +7277,7 @@ static int wpa_supplicant_init_iface(struct wpa_supplicant *wpa_s,
 		wpa_s->num_multichan_concurrent = 1;
 
 	if (wpa_helpers_enable()) {
-		goto wpa_helpers_ctrl_iface;
+	goto wpa_helpers_ctrl_iface;
 	}
 	if (wpa_supplicant_driver_init(wpa_s) < 0)
 		return -1;
