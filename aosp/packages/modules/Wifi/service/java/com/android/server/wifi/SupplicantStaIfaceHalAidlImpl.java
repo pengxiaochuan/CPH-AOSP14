@@ -758,7 +758,7 @@ public class SupplicantStaIfaceHalAidlImpl implements ISupplicantStaIfaceHal {
                 mCurrentNetworkRemoteHandles.put(ifaceName, pair.first);
                 mCurrentNetworkLocalConfigs.put(ifaceName, pair.second);
             }
-
+            
             if (WifiHelpers.enable()) {
                 // directly notify completion without visiting wpa_supplicant
                 notifyComplete();

@@ -34,10 +34,6 @@ PRODUCT_PACKAGES += \
     com.google.oemlock \
     com.google.confirmationui \
     com.google.light \
-    libdumpstateutil.vendor                 \
-    libutilscallstack.vendor                \
-    android.hardware.atrace@1.0.vendor      \
-    android.hardware.dumpstate@1.1.vendor   \
 
 
 # apks
@@ -67,10 +63,13 @@ PRODUCT_PACKAGES += \
 
 # kbox(to be deleted)
 PRODUCT_PACKAGES += \
-    vinput \
     gps.default \
     sensors.default \
     audio.primary.default \
+
+#cme
+PRODUCT_PACKAGES += \
+    uInput \
 
 
 # vagpu
@@ -91,24 +90,15 @@ PRODUCT_PACKAGES +=           \
     libvaANDROID_WSEGL        \
     libvalloc                 \
     libvaccrt                 \
+    libvaccrt.vendor          \
     libvmpp-enc               \
     libvmpp-dec               \
     va_gfx.ini                \
-    libavcodec                \
-    libavdevice               \
-    libavfilter               \
-    libavformat               \
-    libavutil                 \
-    libswresample             \
-    libswscale                \
-    libDisplayServer          \
-    libpostproc               \
-    libvacm                   \
-    libfn-log                 \
-    libvame                   \
-    libvaml                   \
-    va_drv_video              \
     libdrm.vendor                           \
+    libdumpstateutil.vendor                 \
+    libutilscallstack.vendor                \
+    android.hardware.atrace@1.0.vendor      \
+    android.hardware.dumpstate@1.1.vendor   \
     libcodec2.vendor                        \
     android.hardware.media.c2@1.0.vendor    \
     android.hardware.media.c2@1.1.vendor    \
@@ -118,6 +108,7 @@ PRODUCT_PACKAGES +=           \
     libcodec2_hidl@1.1.vendor               \
     libcodec2_hidl@1.2.vendor               \
     libcodec2_vndk.vendor                   \
+    liblog.vendor                           \
     libsfplugin_ccodec_utils.vendor         \
     libstagefright_foundation.vendor        \
     libjsoncpp.vendor                       \
@@ -127,11 +118,26 @@ PRODUCT_PACKAGES +=           \
     libcodec2_default_video_dec                       \
     libcodec2_default_video_enc                       \
     libc++_shared                                     \
+    libc++_shared.vendor                              \
     android.hardware.media.c2@1.0-service-default     \
     android.hardware.media.c2@1.0-service-default.rc  \
     android.hardware.media.c2@1.0-service-default.xml \
     default_enc_params.json                           \
     media_codecs_c2.xml                               \
+    libDisplayServer                                  \
+    libavutil                                         \
+    libavcodec                                        \
+    libswresample                                     \
+    libavdevice                                       \
+    libavfilter                                       \
+    libswscale                                        \
+    libavformat                                       \
+    libpostproc                                       \
+    va_drv_video                                      \
+    libfn-log                                         \
+    libvacm                                           \
+    libvame                                           \
+    libvaml                                           \
     vslog.cfg                                         \
 
 # tools

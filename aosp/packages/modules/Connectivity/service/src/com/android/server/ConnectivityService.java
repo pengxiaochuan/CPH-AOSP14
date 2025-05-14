@@ -8715,6 +8715,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
             updateRoutes(newLp, oldLp, netId);
             updateDnses(newLp, oldLp, netId);
         }
+
         // Make sure LinkProperties represents the latest private DNS status.
         // This does not need to be done before updateDnses because the
         // LinkProperties are not the source of the private DNS configuration.
