@@ -1106,6 +1106,7 @@ on zygote-start
     start statsd
     start netd
     start zygote
+    start zygote_secondary
 
 on boot && property:ro.config.low_ram=true
     # Tweak background writeout
