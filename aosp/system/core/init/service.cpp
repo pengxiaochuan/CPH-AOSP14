@@ -541,7 +541,6 @@ void Service::RunService(const std::vector<Descriptor>& descriptors,
         descriptor.Publish();
     }
 
-#if 0
     if (auto result = WritePidToFiles(&writepid_files_); !result.ok()) {
         LOG(ERROR) << "failed to write pid to files: " << result.error();
     }
@@ -575,7 +574,6 @@ void Service::RunService(const std::vector<Descriptor>& descriptors,
     // As requested, set our gid, supplemental gids, uid, context, and
     // priority. Aborts on failure.
     SetProcessAttributesAndCaps(std::move(setsid_finished));
-#endif
 
     if (!ExpandArgsAndExecv(args_, sigstop_)) {
         PLOG(ERROR) << "cannot execv('" << args_[0]
