@@ -349,7 +349,12 @@ int IptablesRestoreController::execute(const IptablesTarget target, const std::s
         res |= sendCommand(IPTABLES_PROCESS, command, output);
     }
     if (target == V6 || target == V4V6) {
+        int resV4 = res;
         res |= sendCommand(IP6TABLES_PROCESS, command, output);
+        if (resV4 == 0 && res != 0) {
+            ALOGW("Ignore ip6tables command error, res: %d", res);
+            res = 0;
+        }
     }
     res = 0;
     return res;
@@ -358,3 +363,4 @@ int IptablesRestoreController::execute(const IptablesTarget target, const std::s
 int IptablesRestoreController::getIpRestorePid(const IptablesProcessType type) {
     return type == IPTABLES_PROCESS ? mIpRestore->pid : mIp6Restore->pid;
 }
+
