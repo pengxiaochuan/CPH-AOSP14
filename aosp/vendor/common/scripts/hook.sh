@@ -1,0 +1,29 @@
+#!/system/bin/sh
+
+hook_net() {
+  ip_addr=$(ip addr show eth0 | grep -w 'inet' | cut -d' ' -f6 | cut -d'/' -f1)
+  prefix_length=$(ip addr show eth0 | grep -w 'inet' | cut -d' ' -f6 | cut -d'/' -f2)
+  gateway_ip=$(ip route show |grep -w 'default via'|cut -d' ' -f3)
+
+  if [ -n "${ip_addr}" ] && [ -n "${prefix_length}" ] && [ -n "${gateway_ip}" ]; then
+    ifconfig eth0 down
+    ip link set eth0 name wlan0
+    ifconfig wlan0 up
+    ifconfig wlan0 ${ip_addr}/${prefix_length}
+    ip route add default via ${gateway_ip} dev wlan0 proto static
+  fi
+
+  # config IPv6 addr and route if support
+  if [ -n "${PHONE_IPV6_CIDR}" ] && [ -n "${BRIDGE_GATEWAY_IPV6_CIDR}" ]; then
+    ip -6 addr flush dev wlan0
+    ip -6 addr add ${PHONE_IPV6_CIDR} dev wlan0
+    ip -6 route add default via ${BRIDGE_GATEWAY_IPV6_CIDR} dev wlan0
+  fi
+}
+
+function main() {
+  hook_net &
+  wait
+}
+
+main

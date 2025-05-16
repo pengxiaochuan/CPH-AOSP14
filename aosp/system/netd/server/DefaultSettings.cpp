@@ -347,9 +347,7 @@ void configDefaultSettings()
     int ret = 0;
     int netId = 100;
     int count = 0;
-    // TODO: 网卡名称后续需要修改为 wlan0
-    // const char* interface = "wlan0";
-    const char* interface = "eth0";
+    const char* interface = "wlan0";
     bool hwAddrChanged = false;
 
     configHwAddr(interface, hwAddrChanged);

@@ -1,0 +1,13 @@
+java_library {
+    name: "wifi-helpers",
+    sdk_version: "system_current",
+    min_sdk_version: "30",
+    srcs: [
+        "java/com/android/helpers/WifiHelpers.java",
+    ],
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.wifi",
+        "com.android.tethering",
+    ],
+}

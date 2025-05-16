@@ -255,7 +255,7 @@ void Service::SetProcessAttributesAndCaps(InterprocessFifo setsid_finished) {
             PLOG(FATAL) << "cannot setexeccon('" << seclabel_ << "') for " << name_;
         }
     }
-
+#if 0
     if (capabilities_) {
         if (!SetCapsForExec(*capabilities_)) {
             LOG(FATAL) << "cannot set capabilities for " << name_;
@@ -266,6 +266,7 @@ void Service::SetProcessAttributesAndCaps(InterprocessFifo setsid_finished) {
             LOG(FATAL) << "cannot drop inheritable caps for " << name_;
         }
     }
+#endif
 }
 
 void Service::Reap(const siginfo_t& siginfo) {
@@ -541,7 +542,6 @@ void Service::RunService(const std::vector<Descriptor>& descriptors,
         descriptor.Publish();
     }
 
-#if 0
     if (auto result = WritePidToFiles(&writepid_files_); !result.ok()) {
         LOG(ERROR) << "failed to write pid to files: " << result.error();
     }
@@ -575,7 +575,6 @@ void Service::RunService(const std::vector<Descriptor>& descriptors,
     // As requested, set our gid, supplemental gids, uid, context, and
     // priority. Aborts on failure.
     SetProcessAttributesAndCaps(std::move(setsid_finished));
-#endif
 
     if (!ExpandArgsAndExecv(args_, sigstop_)) {
         PLOG(ERROR) << "cannot execv('" << args_[0]
