@@ -104,9 +104,7 @@ int writeValueToPath(
         const char* dirname, const char* subdirname, const char* basename,
         const char* value) {
     std::string path(StringPrintf("%s/%s/%s", dirname, subdirname, basename));
-    // return WriteStringToFile(value, path) ? 0 : -EREMOTEIO;
-    ALOGV("%s, %s", path.c_str(), value);
-    return 0;
+    return WriteStringToFile(value, path) ? 0 : -EREMOTEIO;
 }
 
 // Run @fn on each interface as well as 'default' in the path @dirname.
@@ -174,7 +172,6 @@ void setAcceptIPv6RIO(int min, int max) {
     forEachInterface(ipv6_proc_path, fn);
 }
 
-#if 0
 // Ideally this function would return StatusOr<std::string>, however
 // there is no safe value for dflt that will always differ from the
 // stored property. Bugs code could conceivably end up persisting the
@@ -190,7 +187,6 @@ Status setProperty(const std::string& key, const std::string& val) {
         ? ok
         : statusFromErrno(EREMOTEIO, "SetProperty failed, see libc logs");
 };
-#endif
 
 }  // namespace
 
@@ -288,8 +284,7 @@ Status InterfaceController::setIPv6AddrGenMode(const std::string& interface, int
             writeValueToPath(ipv6_proc_path, interface.c_str(), "addr_gen_mode", "0");
             break;
         case INetd::IPV6_ADDR_GEN_MODE_STABLE_PRIVACY: {
-            // return enableStablePrivacyAddresses(interface, getProperty, setProperty);
-            return ok;
+            return enableStablePrivacyAddresses(interface, getProperty, setProperty);
         }
         case INetd::IPV6_ADDR_GEN_MODE_NONE:
         case INetd::IPV6_ADDR_GEN_MODE_RANDOM:
@@ -534,3 +529,4 @@ int InterfaceController::clearAddrs(const std::string& ifName) {
 
 }  // namespace net
 }  // namespace android
+

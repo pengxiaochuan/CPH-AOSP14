@@ -3,8 +3,10 @@
 # Description: common config
 #
 
+CONFIG_ENABLE_CME=y
+CONFIG_ENABLE_HW_AUDIO=y
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 
@@ -12,6 +14,7 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 $(call inherit-product, vendor/isula/packages.mk)
 $(call inherit-product, vendor/isula/properties.mk)
 $(call inherit-product, vendor/isula/copyfiles.mk)
+$(call inherit-product, vendor/common/prebuild/media_engine.mk)
 
 # product config
 PRODUCT_AAPT_CONFIG := normal xhdpi
@@ -23,6 +26,7 @@ PRODUCT_ENABLE_UFFD_GC := true
 PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/common/certificates/releasekey
 PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
 PRODUCT_PACKAGE_OVERLAYS := vendor/common/overlay
+PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.zygote=zygote64_32
 
 # target config
 TARGET_NO_BOOTLOADER := true
@@ -31,10 +35,18 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_ABI := arm64-v8a
+
+TARGET_2ND_ARCH := arm
+TARGET_2ND_ARCH_VARIANT := armv7-a-neon
+TARGET_2ND_CPU_VARIANT := cortex-a15
+TARGET_2ND_CPU_ABI := armeabi-v7a
+TARGET_2ND_CPU_ABI2 := armeabi
+
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true
 TARGET_SUPPORTS_64_BIT_APPS := true
 TARGET_USES_MKE2FS := true
+TARGET_SUPPORTS_32_BIT_APPS := true
 
 # build config
 BUILD_QEMU_IMAGES := false

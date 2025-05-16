@@ -10,6 +10,7 @@ import /init.${ro.hardware}.rc
 import /vendor/etc/init/hw/init.${ro.hardware}.rc
 # import /system/etc/init/hw/init.usb.configfs.rc
 import /system/etc/init/hw/init.${ro.zygote}.rc
+import /system/vendor/etc/init/init.wifi.rc
 
 # Cgroups are mounted right before early-init using list from /etc/cgroups.json
 on early-init
@@ -1105,6 +1106,7 @@ on zygote-start
     start statsd
     start netd
     start zygote
+    start zygote_secondary
 
 on boot && property:ro.config.low_ram=true
     # Tweak background writeout
