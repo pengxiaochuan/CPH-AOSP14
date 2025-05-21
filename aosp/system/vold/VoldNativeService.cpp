@@ -19,6 +19,7 @@
 #include "VoldNativeService.h"
 
 #include <android-base/logging.h>
+#include <android-base/properties.h>
 #include <android-base/strings.h>
 #include <fs_mgr.h>
 #include <fscrypt/fscrypt.h>
@@ -43,6 +44,7 @@
 #include "cryptfs.h"
 #include "incfs.h"
 
+using android::base::SetProperty;
 using namespace std::literals;
 
 namespace android {
@@ -287,6 +289,14 @@ binder::Status VoldNativeService::mount(
 
     vol->setMountCallback(callback);
     int res = vol->mount();
+    if (vol->getType() == VolumeBase::Type::kEmulated) {
+        LOG(INFO) << "Start to fix " << volId;
+        res |= VolumeManager::Instance()->fixupAllDirOfUser(mountUserId);
+        LOG(INFO) << "Finished fixing " << volId;
+        if (mountUserId == 0) {
+            SetProperty("sys.storage_ready", "1");
+        }
+    }
     vol->setMountCallback(nullptr);
 
     if (res != OK) {
@@ -423,6 +433,21 @@ binder::Status VoldNativeService::fixupAppDir(const std::string& path, int32_t a
     ACQUIRE_LOCK;
 
     return translate(VolumeManager::Instance()->fixupAppDir(path, appUid));
+}
+
+binder::Status VoldNativeService::fixupAppDirRecursively(const std::string& path, int32_t appUid) {
+    ENFORCE_SYSTEM_OR_ROOT;
+    CHECK_ARGUMENT_PATH(path);
+    ACQUIRE_LOCK;
+ 
+    return translate(VolumeManager::Instance()->fixupAppDirRecursively(path, appUid));
+}
+ 
+binder::Status VoldNativeService::fixupAllDirOfUser(int32_t userId) {
+    ENFORCE_SYSTEM_OR_ROOT;
+    ACQUIRE_LOCK;
+ 
+    return translate(VolumeManager::Instance()->fixupAllDirOfUser(userId));
 }
 
 binder::Status VoldNativeService::createObb(const std::string& sourcePath, int32_t ownerGid,
