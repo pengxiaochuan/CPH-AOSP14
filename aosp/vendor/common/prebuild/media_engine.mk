@@ -41,5 +41,4 @@ endif
 
 # common
 PRODUCT_COPY_FILES += \
-    $(CUR_PATH)/system/bin/appctrl:system/bin/appctrl \
-    $(CUR_PATH)/system/bin/buildOverlayfs.sh:system/bin/buildOverlayfs.sh \
+    $(CUR_PATH)/system/bin/buildOverlayfs.sh:system/bin/buildOverlayfs.sh

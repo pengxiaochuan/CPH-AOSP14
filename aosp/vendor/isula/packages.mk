@@ -141,4 +141,6 @@ PRODUCT_PACKAGES +=           \
     vslog.cfg                                         \
 
 # tools
-PRODUCT_PACKAGES += curl
+PRODUCT_PACKAGES += \
+    curl \
+    appctrl \
