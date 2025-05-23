@@ -14,7 +14,7 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 $(call inherit-product, vendor/isula/packages.mk)
 $(call inherit-product, vendor/isula/properties.mk)
 $(call inherit-product, vendor/isula/copyfiles.mk)
-$(call inherit-product, vendor/common/prebuild/media_engine.mk)
+$(call inherit-product, vendor/common/prebuild/prebuild.mk)
 
 # product config
 PRODUCT_AAPT_CONFIG := normal xhdpi
