@@ -88,3 +88,10 @@ LOCAL_MODULE_CLASS := EXECUTABLES
 LOCAL_CHECK_ELF_FILES := false
 LOCAL_INIT_RC := system/etc/init/uinput.rc
 include $(BUILD_PREBUILT)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := appctrl
+LOCAL_SRC_FILES := system/bin/appctrl
+LOCAL_MODULE_CLASS := EXECUTABLES
+LOCAL_CHECK_ELF_FILES := false
+include $(BUILD_PREBUILT)
