@@ -266,7 +266,30 @@ int PrepareDirWithProjectId(const std::string& path, mode_t mode, uid_t uid, gid
     return ret;
 }
 
-static int FixupAppDir(const std::string& path, mode_t mode, uid_t uid, gid_t gid, long projectId) {
+static int FixupEntry(std::filesystem::directory_entry itEntry, mode_t mode, uid_t uid, gid_t gid, long projectId) {
+    int ret = lchown(itEntry.path().c_str(), uid, gid);
+    if (ret != 0) {
+        LOG(ERROR) << "Failed to chown(" << itEntry.path() << ", 0" << std::oct << mode << ")";
+        return ret;
+    }
+ 
+    ret = chmod(itEntry.path().c_str(), mode);
+    if (ret != 0) {
+        LOG(ERROR) << "Failed to chmod(" << itEntry.path() << ", 0" << std::oct << mode << ")";
+        return ret;
+    }
+ 
+ 
+    if (!IsSdcardfsUsed()) {
+        ret = SetQuotaProjectId(itEntry.path(), projectId);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    return OK;
+}
+ 
+static int FixupAppDir(const std::string& path, mode_t mode, uid_t uid, gid_t gid, long projectId, bool fixupRecursively) {
     namespace fs = std::filesystem;
 
     // Setup the directory itself correctly
@@ -275,31 +298,32 @@ static int FixupAppDir(const std::string& path, mode_t mode, uid_t uid, gid_t gi
         return ret;
     }
 
-    // Fixup all of its file entries
-    for (const auto& itEntry : fs::directory_iterator(path)) {
-        ret = lchown(itEntry.path().c_str(), uid, gid);
-        if (ret != 0) {
-            return ret;
-        }
-
-        ret = chmod(itEntry.path().c_str(), mode);
-        if (ret != 0) {
-            return ret;
-        }
-
-        if (!IsSdcardfsUsed()) {
-            ret = SetQuotaProjectId(itEntry.path(), projectId);
+    if (fixupRecursively) {
+        for (const auto& itEntry : fs::recursive_directory_iterator(path)) {
+            if (itEntry.is_regular_file()) {
+                ret = FixupEntry(itEntry, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP, uid, gid, projectId);
+            } else {
+                ret = FixupEntry(itEntry, mode, uid, gid, projectId);
+            }
             if (ret != 0) {
                 return ret;
             }
         }
+        return OK;
     }
 
+    // Fixup all of its file entries
+    for (const auto& itEntry : fs::directory_iterator(path)) {
+        ret = FixupEntry(itEntry, mode, uid, gid, projectId);
+        if (ret != 0) {
+            return ret;
+        }
+    }
     return OK;
 }
 
 int PrepareAppDirFromRoot(const std::string& path, const std::string& root, int appUid,
-                          bool fixupExisting) {
+                          bool fixupExisting, bool fixupRecursively) {
     long projectId;
     size_t pos;
     int ret = 0;
@@ -373,6 +397,7 @@ int PrepareAppDirFromRoot(const std::string& path, const std::string& root, int 
     while ((pos = leftToCreate.find('/')) != std::string::npos) {
         std::string component = leftToCreate.substr(0, pos + 1);
         leftToCreate = leftToCreate.erase(0, pos + 1);
+        bool lastDir = leftToCreate.empty();
         pathToCreate = pathToCreate + component;
 
         if (appDir == kAppDataDir && depth == 1 && component == "cache/") {
@@ -386,7 +411,7 @@ int PrepareAppDirFromRoot(const std::string& path, const std::string& root, int 
         if (fixupExisting && access(pathToCreate.c_str(), F_OK) == 0) {
             // Fixup all files in this existing directory with the correct UID/GID
             // and project ID.
-            ret = FixupAppDir(pathToCreate, mode, uid, gid, projectId);
+            ret = FixupAppDir(pathToCreate, mode, uid, gid, projectId, lastDir && fixupRecursively);
         } else {
             ret = PrepareDirWithProjectId(pathToCreate, mode, uid, gid, projectId);
         }
