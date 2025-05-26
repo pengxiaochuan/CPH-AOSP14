@@ -143,7 +143,6 @@ $(foreach lib, $(hw_libs), \
 
 um_libs := \
 libVAegl \
-libVAOCL \
 libsrv_um \
 libusc \
 libufwriter \
@@ -179,29 +178,6 @@ $(foreach config, $(va_config), \
         system/vendor/etc/$(config), \
         , \
         $(TARGET_OUT_VENDOR_ETC))))
-
-# VIDEO
-
-
-# vame
-
-vame_libs := \
-libfn-log \
-libvacm \
-libvame \
-libvaml \
-
-$(foreach lib, $(vame_libs), \
-    $(if $(wildcard $(LOCAL_PATH)/system/vendor/lib64/vame/lib/$(lib).so), \
-        $(eval $(call install-va-shared-libs, \
-            $(lib), \
-            system/vendor/lib64/vame/lib/$(lib).so, \
-            , \
-            vame/lib, \
-            ))))
-
-vame_config := \
-vslog.cfg \
 
 $(foreach config, $(vame_config), \
     $(if $(wildcard $(LOCAL_PATH)/system/vendor/etc/$(config)), \

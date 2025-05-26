@@ -45,7 +45,7 @@ else
 VA_MULTILIB := first
 endif
 
-
+ifeq ($(CONFIG_ENABLE_CME),y)
 cme_libs = \
 libCPHMediaEngine \
 libCaptureEngine \
@@ -68,7 +68,9 @@ $(foreach lib, $(cme_libs), \
             system/lib/$(lib).so, \
             , \
             $(VA_MULTILIB)))))
+endif
 
+ifeq ($(CONFIG_ENABLE_HW_AUDIO),y)
 hal_libs = \
 audio.primary.default
 
@@ -79,6 +81,7 @@ $(foreach lib, $(hal_libs), \
         system/vendor/lib/hw/$(lib).so, \
         hw, \
         $(VA_MULTILIB))))
+endif
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := uInput
