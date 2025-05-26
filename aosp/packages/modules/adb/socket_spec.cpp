@@ -531,4 +531,3 @@ int socket_spec_listen(std::string_view spec, std::string* error, int* resolved_
     *error += spec;
     return -1;
 }
-

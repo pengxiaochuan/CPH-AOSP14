@@ -266,7 +266,6 @@ void Service::SetProcessAttributesAndCaps(InterprocessFifo setsid_finished) {
             LOG(FATAL) << "cannot drop inheritable caps for " << name_;
         }
     }
-
 }
 
 void Service::Reap(const siginfo_t& siginfo) {

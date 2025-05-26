@@ -104,4 +104,3 @@ int init_socket_transport(atransport* t, unique_fd fd, int adb_port, int local) 
     t->SetConnection(std::make_unique<BlockingConnectionAdapter>(std::move(fd_connection)));
     return 0;
 }
-

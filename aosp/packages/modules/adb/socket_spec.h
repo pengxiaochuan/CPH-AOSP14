@@ -39,4 +39,3 @@ bool parse_tcp_socket_spec(std::string_view spec, std::string* hostname, int* po
                            std::string* serial, std::string* error);
 
 int get_host_socket_spec_port(std::string_view spec, std::string* error);
-
