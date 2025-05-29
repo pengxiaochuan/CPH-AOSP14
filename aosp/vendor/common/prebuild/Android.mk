@@ -45,7 +45,7 @@ else
 VA_MULTILIB := first
 endif
 
-
+ifeq ($(CONFIG_ENABLE_CME),y)
 cme_libs = \
 libCPHMediaEngine \
 libCaptureEngine \
@@ -68,7 +68,9 @@ $(foreach lib, $(cme_libs), \
             system/lib/$(lib).so, \
             , \
             $(VA_MULTILIB)))))
+endif
 
+ifeq ($(CONFIG_ENABLE_HW_AUDIO),y)
 hal_libs = \
 audio.primary.default
 
@@ -79,6 +81,7 @@ $(foreach lib, $(hal_libs), \
         system/vendor/lib/hw/$(lib).so, \
         hw, \
         $(VA_MULTILIB))))
+endif
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := uInput
@@ -87,4 +90,11 @@ LOCAL_MODULE_RELATIVE_PATH := $4
 LOCAL_MODULE_CLASS := EXECUTABLES
 LOCAL_CHECK_ELF_FILES := false
 LOCAL_INIT_RC := system/etc/init/uinput.rc
+include $(BUILD_PREBUILT)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := appctrl
+LOCAL_SRC_FILES := system/bin/appctrl
+LOCAL_MODULE_CLASS := EXECUTABLES
+LOCAL_CHECK_ELF_FILES := false
 include $(BUILD_PREBUILT)

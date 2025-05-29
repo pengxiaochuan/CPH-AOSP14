@@ -123,6 +123,8 @@ static constexpr const char* kMntFuse = "/mnt/pass_through/0/";
 
 static std::atomic<bool> sAppDataIsolationEnabled(false);
 
+const int DELETE_UPDATE_SHARE_APP = 0x00000010;
+
 /**
  * Flag to control if project ids are supported for internal storage
  */
@@ -761,6 +763,53 @@ static void chown_app_profile_dir(const std::string &packageName, int32_t appId,
     }
 }
 
+void fix_app_path(const char *name, uid_t uid, gid_t gid) {
+    struct stat buf;
+    char path[PATH_MAX];
+    memset(&buf, 0, sizeof(buf));
+
+    // Obtain file information by file name and save it in the structure stat pointed to by buf.
+    int ret = lstat(name, &buf);
+    if (ret < 0) {
+        LOG(WARNING) << "Obtain file:" << name << " information failed " << std::strerror(errno);
+        return;
+    }
+
+    if ((buf.st_mode & S_IFMT) == S_IFLNK) {
+        // 原数据中软链接属主不是系统角色时修复新数据的属主
+        if (buf.st_uid >= 10000) {
+            lchown(name, uid, gid);
+        }
+        
+        // 如果软链接的目标目录不存在则删除
+        ret = stat(name, &buf);
+        if (ret < 0 && errno == ENOENT && unlink(name) < 0) {
+            LOG(WARNING) << "Unlink file:" << name << " failed. " << std::strerror(errno);
+        }
+    } else if ((buf.st_mode & S_IFMT) == S_IFREG) {
+        chown(name, uid, gid);
+    } else if ((buf.st_mode & S_IFMT) == S_IFDIR) {
+        chown(name, uid, gid);
+        struct dirent *de;
+        DIR *dir = opendir(name);
+        if (dir == NULL) {
+           return;
+        }
+        while ((de = readdir(dir))) {
+            if (strcmp(".", de->d_name) == 0 ||
+                strcmp("..", de->d_name) ==0) {
+                continue;
+            }
+            memset(path, 0, sizeof(path));
+            strlcpy(path, name, sizeof(path));
+            strlcat(path, "/", sizeof(path));
+            strlcat(path, de->d_name, sizeof(path));
+            fix_app_path(path, uid, gid);
+        }
+        closedir(dir);
+    }
+}
+
 static binder::Status createAppDataDirs(const std::string& path, int32_t uid, int32_t gid,
                                         int32_t previousUid, int32_t cacheGid,
                                         const std::string& seInfo, mode_t targetMode,
@@ -786,7 +835,8 @@ static binder::Status createAppDataDirs(const std::string& path, int32_t uid, in
     if (prepare_app_dir(path, targetMode, uid, gid, projectIdApp) ||
         prepare_app_cache_dir(path, "cache", 02771, uid, cacheGid, projectIdCache) ||
         prepare_app_cache_dir(path, "code_cache", 02771, uid, cacheGid, projectIdCache)) {
-        return error("Failed to prepare " + path);
+        fix_app_path(path.c_str(), uid, uid);
+        LOG(WARNING) << "Attemp to fix app data " << path.c_str();
     }
 
     // Consider restorecon over contents if label changed
@@ -3931,6 +3981,41 @@ binder::Status InstalldNativeService::migrateLegacyObbData() {
         LOG(ERROR) << "Unable to migrate legacy obb data";
     }
 
+    return ok();
+}
+
+int InstalldNativeService::exe_system_cmd(const char *cmd_path, std::vector<const char*> execve_str) {
+    int status = 0, ret = 0;
+    pid_t pid = fork();
+    if (pid == 0) {
+        char *env[] = {nullptr};
+        if (execve(cmd_path, const_cast<char**>(execve_str.data()), env) < 0) {
+            exit(1);
+        }
+    } else {
+        wait(&status);
+        ret = WEXITSTATUS(status);
+    }
+    if (ret == 1) {
+        return -1;
+    }
+    return 0;
+}
+
+binder::Status InstalldNativeService::cleanAppLink(const std::string& packageName, int32_t deleteFlags) {
+    ENFORCE_UID(AID_SYSTEM);
+    std::vector<const char*> execve_str = {nullptr};
+    if (deleteFlags & DELETE_UPDATE_SHARE_APP) {
+        execve_str = {"appctrl", "clean", "-update", packageName.c_str(), nullptr};
+    } else {
+        execve_str = {"appctrl", "clean", packageName.c_str(), nullptr};
+    }
+    LOG(INFO) << "clean app link deleteFlags " << deleteFlags;
+
+    const char *appctrl_path = "/system/bin/appctrl";
+    if (exe_system_cmd(appctrl_path, execve_str) == -1) {
+        LOG(WARNING) << "appctrl clean fail package:" << packageName.c_str();
+    }
     return ok();
 }
 

@@ -254,7 +254,7 @@ final class InitAppsHelper {
         }
 
         scanDirTracedLI(mPm.getAppInstallDir(), 0,
-                mScanFlags | SCAN_REQUIRE_KNOWN, packageParser, mExecutorService, null);
+                mScanFlags | PackageManagerService.SCAN_FAST_COMMAND, packageParser, mExecutorService, null);
 
         List<Runnable> unfinishedTasks = mExecutorService.shutdownNow();
         if (!unfinishedTasks.isEmpty()) {

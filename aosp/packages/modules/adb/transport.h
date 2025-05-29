@@ -545,4 +545,3 @@ void server_socket_thread(std::function<unique_fd(std::string_view, std::string*
 #endif
 
 #endif /* __TRANSPORT_H */
-
