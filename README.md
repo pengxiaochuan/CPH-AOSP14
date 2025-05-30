@@ -421,10 +421,12 @@ static __attribute__ ((noreturn)) void allow(struct su_context *ctx) {
     if (fd < 0) {
         deny(&ctx);
 
-// 注释以下代码
-// setenv("LD_LIBRARY_PATH", "/vendor/lib:/system/lib", 0);
 ```
 
+```
+// 注释以下代码避免运行时报错
+// setenv("LD_LIBRARY_PATH", "/vendor/lib:/system/lib", 0);
+```
 ###### 12.6 编辑pts.c，添加以下头文件
 
 ```
