@@ -267,10 +267,6 @@ static void setupConnmarkIptablesHooks() {
 }
 
 void Controllers::initIptablesRules() {
-    if (true) {
-        return;
-    }
-
     Stopwatch s;
     initChildChains();
     gLog.info("Creating child chains: %" PRId64 "us", s.getTimeAndResetUs());
