@@ -111,8 +111,8 @@ void IptablesRestoreController::Init() {
     // use by the other child process. see https://android-review.googlesource.com/469559 for what
     // breaks. This does not cause a latency hit, because the parent only has to wait for
     // forkAndExec, which is sub-millisecond, and the child processes then call exec() in parallel.
-    // mIpRestore.reset(forkAndExec(IPTABLES_PROCESS));
-    // mIp6Restore.reset(forkAndExec(IP6TABLES_PROCESS));
+    mIpRestore.reset(forkAndExec(IPTABLES_PROCESS));
+    mIp6Restore.reset(forkAndExec(IP6TABLES_PROCESS));
 }
 
 /* static */
@@ -190,10 +190,6 @@ IptablesProcess* IptablesRestoreController::forkAndExec(const IptablesProcessTyp
 int IptablesRestoreController::sendCommand(const IptablesProcessType type,
                                            const std::string& command,
                                            std::string *output) {
-    (void) type;
-    (void) command;
-    (void) output;
-#if 0
     std::unique_ptr<IptablesProcess> *process =
            (type == IPTABLES_PROCESS) ? &mIpRestore : &mIp6Restore;
 
@@ -236,7 +232,6 @@ int IptablesRestoreController::sendCommand(const IptablesProcessType type,
         // drainAndWaitForAck has already logged an error.
         return -1;
     }
-#endif
 
     return 0;
 }
@@ -356,7 +351,6 @@ int IptablesRestoreController::execute(const IptablesTarget target, const std::s
             res = 0;
         }
     }
-    res = 0;
     return res;
 }
 
