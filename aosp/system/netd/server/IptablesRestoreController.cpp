@@ -351,7 +351,6 @@ int IptablesRestoreController::execute(const IptablesTarget target, const std::s
             res = 0;
         }
     }
-    res = 0;
     return res;
 }
 
