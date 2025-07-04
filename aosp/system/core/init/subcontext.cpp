@@ -180,7 +180,9 @@ int SubcontextMain(int argc, char** argv, const BuiltinFunctionMap* function_map
     auto context = std::string(argv[2]);
     auto init_fd = std::atoi(argv[3]);
 
-    SelabelInitialize();
+    if (is_selinux_enabled()) {
+        SelabelInitialize();
+    }
 
     trigger_shutdown = [](const std::string& command) { shutdown_command = command; };
 
@@ -215,7 +217,8 @@ void Subcontext::Fork() {
         // We don't switch contexts if we're running the unit tests.  We don't use std::optional,
         // since we still need a real context string to pass to the builtin functions.
         if (context_ != kTestContext) {
-            if (setexeccon(context_.c_str()) < 0) {
+            LOG(INFO) << "setexeccon for process " << getpid() << " " << context_ << "";
+            if (is_selinux_enabled() && setexeccon(context_.c_str()) < 0) {
                 PLOG(FATAL) << "Could not set execcon for '" << context_ << "'";
             }
         }
@@ -346,7 +349,6 @@ Result<std::vector<std::string>> Subcontext::ExpandArgs(const std::vector<std::s
 }
 
 void InitializeSubcontext() {
-    aosp_hack();
     if (IsMicrodroid()) {
         LOG(INFO) << "Not using subcontext for microdroid";
         return;

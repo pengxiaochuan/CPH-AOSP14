@@ -45,6 +45,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <mutex>
+#include <selinux/selinux.h>
 
 #define BINDER_VM_SIZE ((1 * 1024 * 1024) - sysconf(_SC_PAGE_SIZE) * 2)
 #define DEFAULT_MAX_BINDER_THREADS 15
@@ -208,14 +209,14 @@ bool ProcessState::becomeContextManager()
 {
     std::unique_lock<std::mutex> _l(mLock);
 
-#if 0
-    flat_binder_object obj {
-        .flags = FLAT_BINDER_FLAG_TXN_SECURITY_CTX,
-    };
+    flat_binder_object obj;
+    if (is_selinux_enabled()) {
+        obj.flags = FLAT_BINDER_FLAG_TXN_SECURITY_CTX;
+    } else {
+        memset(&obj, 0, sizeof(obj));
+    }
 
     int result = ioctl(mDriverFD, BINDER_SET_CONTEXT_MGR_EXT, &obj);
-#endif
-    int result = 1;
 
     // fallback to original method
     if (result != 0) {

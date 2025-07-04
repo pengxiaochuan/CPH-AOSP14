@@ -2155,7 +2155,7 @@ static void SpecializeCommon(JNIEnv* env, uid_t uid, gid_t gid, jintArray gids, 
 
         // TODO(b/117874058): Remove hardcoded label here.
         static const char* kSystemServerLabel = "u:r:system_server:s0";
-        if (selinux_android_setcon(kSystemServerLabel) != 0) {
+        if (is_selinux_enabled() && selinux_android_setcon(kSystemServerLabel) != 0) {
             fail_fn(CREATE_ERROR("selinux_android_setcon(%s)", kSystemServerLabel));
         }
     }
@@ -2810,9 +2810,11 @@ static void com_android_internal_os_Zygote_nativeInitNativeState(JNIEnv* env, jc
 
   // security_getenforce is not allowed on app process. Initialize and cache
   // the value before zygote forks.
-  gIsSecurityEnforced = security_getenforce();
+  gIsSecurityEnforced = (security_getenforce() > 0);
 
-  selinux_android_seapp_context_init();
+  if (is_selinux_enabled()) {
+      selinux_android_seapp_context_init();
+  }
 
   /*
    * Storage Initialization
