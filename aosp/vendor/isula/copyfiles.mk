@@ -9,6 +9,7 @@ PRODUCT_COPY_FILES += \
     vendor/common/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \
     vendor/common/scripts/hook.sh:system/bin/hook.sh \
     vendor/common/etc/wpa_supplicant.conf:system/etc/wifi/wpa_supplicant.conf \
+    vendor/common/etc/va_gfx.ini:system/etc/va_gfx.ini \
 
 
 # hals
