@@ -523,6 +523,10 @@ private:
  */
 static int restorecon_app_data_lazy(const std::string& path, const std::string& seInfo, uid_t uid,
         bool existing) {
+    if (!is_selinux_enabled()) {
+        return 0;
+    }
+
     ScopedTrace tracer("restorecon-lazy");
     if (!existing) {
         ScopedTrace tracer("new-path");
@@ -810,6 +814,17 @@ void fix_app_path(const char *name, uid_t uid, gid_t gid) {
     }
 }
 
+void fix_app_profile_path(const std::string &packageName, uid_t userId, uid_t uid, int32_t appId) {
+    const std::string profile_dir =
+        create_primary_current_profile_package_dir_path(userId, packageName);
+    fix_app_path(profile_dir.c_str(), uid, uid);
+    
+    int sharedAppGid = multiuser_get_shared_gid(userId, appId);
+    const std::string ref_profile_path =
+        create_primary_reference_profile_package_dir_path(packageName);
+    fix_app_path(ref_profile_path.c_str(), AID_SYSTEM, sharedAppGid);
+}
+
 static binder::Status createAppDataDirs(const std::string& path, int32_t uid, int32_t gid,
                                         int32_t previousUid, int32_t cacheGid,
                                         const std::string& seInfo, mode_t targetMode,
@@ -840,21 +855,21 @@ static binder::Status createAppDataDirs(const std::string& path, int32_t uid, in
     }
 
     // Consider restorecon over contents if label changed
-    if (restorecon_app_data_lazy(path, seInfo, uid, parent_dir_exists)) {
+    if (is_selinux_enabled() && restorecon_app_data_lazy(path, seInfo, uid, parent_dir_exists)) {
         return error("Failed to restorecon " + path);
     }
 
     // If the parent dir exists, the restorecon would already have been done
     // as a part of the recursive restorecon above
     if (parent_dir_exists && !cache_exists
-            && restorecon_app_data_lazy(cache_path, seInfo, uid, false)) {
+            && is_selinux_enabled() && restorecon_app_data_lazy(cache_path, seInfo, uid, false)) {
         return error("Failed to restorecon " + cache_path);
     }
 
     // If the parent dir exists, the restorecon would already have been done
     // as a part of the recursive restorecon above
     if (parent_dir_exists && !code_cache_exists
-            && restorecon_app_data_lazy(code_cache_path, seInfo, uid, false)) {
+            && is_selinux_enabled() && restorecon_app_data_lazy(code_cache_path, seInfo, uid, false)) {
         return error("Failed to restorecon " + code_cache_path);
     }
     return ok();
@@ -934,7 +949,8 @@ binder::Status InstalldNativeService::createAppDataLocked(
         }
 
         if (!prepare_app_profile_dir(packageName, appId, userId)) {
-            return error("Failed to prepare profiles for " + packageName);
+            fix_app_profile_path(packageName, userId, uid, appId);
+            LOG(WARNING) << "Attemp to fix app profile " << packageName.c_str();
         }
 
         if (deDataInode != nullptr) {
@@ -3561,7 +3577,7 @@ binder::Status InstalldNativeService::createOatDir(const std::string& packageNam
     if (fs_prepare_dir(oat_dir, S_IRWXU | S_IRWXG | S_IXOTH, AID_SYSTEM, AID_INSTALL)) {
         return error("Failed to prepare " + oatDir);
     }
-    if (selinux_android_restorecon(oat_dir, 0)) {
+    if (is_selinux_enabled() && selinux_android_restorecon(oat_dir, 0)) {
         return error("Failed to restorecon " + oatDir);
     }
     snprintf(oat_instr_dir, PKG_PATH_MAX, "%s/%s", oat_dir, instruction_set);

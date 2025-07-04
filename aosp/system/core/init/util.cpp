@@ -93,13 +93,12 @@ Result<uid_t> DecodeUid(const std::string& name) {
  */
 Result<int> CreateSocket(const std::string& name, int type, bool passcred, bool should_listen,
                          mode_t perm, uid_t uid, gid_t gid, const std::string& socketcon) {
-#if 0
-    if (!socketcon.empty()) {
+    if (is_selinux_enabled() && !socketcon.empty()) {
         if (setsockcreatecon(socketcon.c_str()) == -1) {
             return ErrnoError() << "setsockcreatecon(\"" << socketcon << "\") failed";
         }
     }
-#endif
+
     android::base::unique_fd fd(socket(PF_UNIX, type, 0));
     if (fd < 0) {
         return ErrnoError() << "Failed to open socket '" << name << "'";
@@ -189,8 +188,10 @@ Result<std::string> ReadFile(const std::string& path) {
 }
 
 static int OpenFile(const std::string& path, int flags, mode_t mode) {
-    return open(path.c_str(), flags, mode);
-#if 0
+    if (!is_selinux_enabled()) {
+        return open(path.c_str(), flags, mode);
+    }
+
     std::string secontext;
     if (SelabelLookupFileContext(path, mode, &secontext) && !secontext.empty()) {
         setfscreatecon(secontext.c_str());
@@ -205,7 +206,6 @@ static int OpenFile(const std::string& path, int flags, mode_t mode) {
     }
 
     return rc;
-#endif
 }
 
 Result<void> WriteFile(const std::string& path, const std::string& content) {
@@ -250,9 +250,10 @@ int wait_for_file(const char* filename, std::chrono::nanoseconds timeout) {
 }
 
 bool make_dir(const std::string& path, mode_t mode) {
-    int rc = mkdir(path.c_str(), mode);
-    return rc == 0;
-#if 0
+    if (!is_selinux_enabled()) {
+        return (mkdir(path.c_str(), mode) == 0);
+    }
+
     std::string secontext;
     if (SelabelLookupFileContext(path, mode, &secontext) && !secontext.empty()) {
         setfscreatecon(secontext.c_str());
@@ -267,7 +268,6 @@ bool make_dir(const std::string& path, mode_t mode) {
     }
 
     return rc == 0;
-#endif
 }
 
 /*
@@ -657,18 +657,20 @@ static void InitAborter(const char* abort_message) {
 // access any fds that it opens, including the one opened below for /dev/null.  Therefore,
 // SetStdioToDevNull() must be called again in second stage init.
 void SetStdioToDevNull(char** argv) {
-    // Make stdin/stdout/stderr all point to /dev/null.
-    int fd = open("/dev/null", O_RDWR);  // NOLINT(android-cloexec-open)
-    if (fd == -1) {
-        int saved_errno = errno;
-        android::base::InitLogging(argv, &android::base::KernelLogger, InitAborter);
-        errno = saved_errno;
-        PLOG(FATAL) << "Couldn't open /dev/null";
+    if (is_selinux_enabled()) {
+        // Make stdin/stdout/stderr all point to /dev/null.
+        int fd = open("/dev/null", O_RDWR);  // NOLINT(android-cloexec-open)
+        if (fd == -1) {
+            int saved_errno = errno;
+            android::base::InitLogging(argv, &android::base::KernelLogger, InitAborter);
+            errno = saved_errno;
+            PLOG(FATAL) << "Couldn't open /dev/null";
+        }
+        dup2(fd, STDIN_FILENO);
+        dup2(fd, STDOUT_FILENO);
+        dup2(fd, STDERR_FILENO);
+        if (fd > STDERR_FILENO) close(fd);
     }
-    dup2(fd, STDIN_FILENO);
-    dup2(fd, STDOUT_FILENO);
-    dup2(fd, STDERR_FILENO);
-    if (fd > STDERR_FILENO) close(fd);
 }
 
 void InitKernelLogging(char** argv) {

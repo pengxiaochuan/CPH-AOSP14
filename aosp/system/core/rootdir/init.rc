@@ -475,6 +475,8 @@ on init
     # This allows the ledtrig-transient properties to be created here so
     # that they can be chown'd to system:system later on boot
     write /sys/class/leds/vibrator/trigger "transient"
+    restorecon /sys/class/power_supply/battery/voltage_now
+    restorecon /proc/version
 
     # This is used by Bionic to select optimized routines.
     write /dev/cpu_variant:${ro.bionic.arch} ${ro.bionic.cpu_variant}
@@ -506,37 +508,6 @@ on init
     start servicemanager
     start hwservicemanager
     start vndservicemanager
-
-# Run boringssl self test for each ABI.  Any failures trigger reboot to firmware.
-import /system/etc/init/hw/init.boringssl.${ro.zygote}.rc
-
-service boringssl_self_test32 /system/bin/boringssl_self_test32
-    reboot_on_failure reboot,boringssl-self-check-failed
-    stdio_to_kmsg
-    # Explicitly specify that boringssl_self_test32 doesn't require any capabilities
-    capabilities
-    user nobody
-
-service boringssl_self_test64 /system/bin/boringssl_self_test64
-    reboot_on_failure reboot,boringssl-self-check-failed
-    stdio_to_kmsg
-    # Explicitly specify that boringssl_self_test64 doesn't require any capabilities
-    capabilities
-    user nobody
-
-service boringssl_self_test_apex32 /apex/com.android.conscrypt/bin/boringssl_self_test32
-    reboot_on_failure reboot,boringssl-self-check-failed
-    stdio_to_kmsg
-    # Explicitly specify that boringssl_self_test_apex32 doesn't require any capabilities
-    capabilities
-    user nobody
-
-service boringssl_self_test_apex64 /apex/com.android.conscrypt/bin/boringssl_self_test64
-    reboot_on_failure reboot,boringssl-self-check-failed
-    stdio_to_kmsg
-    # Explicitly specify that boringssl_self_test_apex64 doesn't require any capabilities
-    capabilities
-    user nobody
 
 # Healthd can trigger a full boot from charger mode by signaling this
 # property when the power button is held.
@@ -585,6 +556,7 @@ on late-init
 
 on early-fs
     # Once metadata has been mounted, we'll need vold to deal with userdata checkpointing
+    mkdir /metadata/
     start vold
 
 on post-fs

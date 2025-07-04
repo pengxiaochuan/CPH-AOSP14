@@ -101,23 +101,24 @@ std::string GetFuseMountPathForUser(userid_t user_id, const std::string& relativ
 status_t CreateDeviceNode(const std::string& path, dev_t dev) {
     std::lock_guard<std::mutex> lock(kSecurityLock);
     const char* cpath = path.c_str();
-    auto clearfscreatecon = android::base::make_scope_guard([] { setfscreatecon(nullptr); });
+    auto clearfscreatecon = android::base::make_scope_guard([] { if (is_selinux_enabled()) setfscreatecon(nullptr); });
     auto secontext = std::unique_ptr<char, void (*)(char*)>(nullptr, freecon);
     char* tmp_secontext;
 
-    if (selabel_lookup(sehandle, &tmp_secontext, cpath, S_IFBLK) == 0) {
-        secontext.reset(tmp_secontext);
-        if (setfscreatecon(secontext.get()) != 0) {
-            LOG(ERROR) << "Failed to setfscreatecon for device node " << path;
-            return -EINVAL;
+    if (is_selinux_enabled()) {
+        if (selabel_lookup(sehandle, &tmp_secontext, cpath, S_IFBLK) == 0) {
+            secontext.reset(tmp_secontext);
+            if (setfscreatecon(secontext.get()) != 0) {
+                LOG(ERROR) << "Failed to setfscreatecon for device node " << path;
+                return -EINVAL;
+            }
+        } else if (errno == ENOENT) {
+            LOG(DEBUG) << "No selabel defined for device node " << path;
+        } else {
+            PLOG(ERROR) << "Failed to look up selabel for device node " << path;
+            return -errno;
         }
-    } else if (errno == ENOENT) {
-        LOG(DEBUG) << "No selabel defined for device node " << path;
-    } else {
-        PLOG(ERROR) << "Failed to look up selabel for device node " << path;
-        return -errno;
     }
-
     mode_t mode = 0660 | S_IFBLK;
     if (mknod(cpath, mode, dev) < 0) {
         if (errno != EEXIST) {
@@ -477,23 +478,24 @@ status_t PrepareDir(const std::string& path, mode_t mode, uid_t uid, gid_t gid,
                     unsigned int attrs) {
     std::lock_guard<std::mutex> lock(kSecurityLock);
     const char* cpath = path.c_str();
-    auto clearfscreatecon = android::base::make_scope_guard([] { setfscreatecon(nullptr); });
+    auto clearfscreatecon = android::base::make_scope_guard([] { if (is_selinux_enabled()) setfscreatecon(nullptr); });
     auto secontext = std::unique_ptr<char, void (*)(char*)>(nullptr, freecon);
     char* tmp_secontext;
 
-    if (selabel_lookup(sehandle, &tmp_secontext, cpath, S_IFDIR) == 0) {
-        secontext.reset(tmp_secontext);
-        if (setfscreatecon(secontext.get()) != 0) {
-            LOG(ERROR) << "Failed to setfscreatecon for directory " << path;
-            return -EINVAL;
+    if (is_selinux_enabled()) {
+        if (selabel_lookup(sehandle, &tmp_secontext, cpath, S_IFDIR) == 0) {
+            secontext.reset(tmp_secontext);
+            if (setfscreatecon(secontext.get()) != 0) {
+                LOG(ERROR) << "Failed to setfscreatecon for directory " << path;
+                return -EINVAL;
+            }
+        } else if (errno == ENOENT) {
+            LOG(DEBUG) << "No selabel defined for directory " << path;
+        } else {
+            PLOG(ERROR) << "Failed to look up selabel for directory " << path;
+            return -errno;
         }
-    } else if (errno == ENOENT) {
-        LOG(DEBUG) << "No selabel defined for directory " << path;
-    } else {
-        PLOG(ERROR) << "Failed to look up selabel for directory " << path;
-        return -errno;
     }
-
     if (fs_prepare_dir(cpath, mode, uid, gid) != 0) return -errno;
     if (attrs && SetAttrs(path, attrs) != 0) return -errno;
     return OK;
@@ -738,7 +740,7 @@ status_t ForkExecvp(const std::vector<std::string>& args, std::vector<std::strin
 
     pid_t pid = fork();
     if (pid == 0) {
-        if (context) {
+        if (is_selinux_enabled() && context) {
             if (setexeccon(context)) {
                 LOG(ERROR) << "Failed to setexeccon in ForkExecvp";
                 abort();
@@ -1214,6 +1216,10 @@ bool IsSameFile(const std::string& path1, const std::string& path2) {
 }
 
 status_t RestoreconRecursive(const std::string& path) {
+    if (!is_selinux_enabled()) {
+        return OK;
+    }
+
     LOG(DEBUG) << "Starting restorecon of " << path;
 
     static constexpr const char* kRestoreconString = "selinux.restorecon_recursive";

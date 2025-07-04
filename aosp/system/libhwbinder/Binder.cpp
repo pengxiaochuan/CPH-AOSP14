@@ -30,6 +30,7 @@
 #include <stdio.h>
 
 #include <atomic>
+#include <selinux/selinux.h>
 
 namespace android {
 namespace hardware {
@@ -96,8 +97,11 @@ bool BHwBinder::isRequestingSid() {
 }
 
 void BHwBinder::setRequestingSid(bool requestingSid) {
-    requestingSid = false;
     Extras* e = mExtras.load(std::memory_order_acquire);
+
+    if (!is_selinux_enabled()) {
+        requestingSid = false;
+    }
 
     if (!e) {
         // default is false. Most things don't need sids, so avoiding allocations when possible.

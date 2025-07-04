@@ -5,10 +5,10 @@
 #include <stdarg.h>
 
 #ifndef aosp_hack
-#define aosp_hack() if (1) return
+#define aosp_hack() if (!is_selinux_enabled()) return
 #endif
 #ifndef aosp_hack_p
-#define aosp_hack_p(p) if (1) return p
+#define aosp_hack_p(p) if (!is_selinux_enabled()) return p
 #endif
 
 #ifdef __cplusplus
