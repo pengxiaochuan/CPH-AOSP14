@@ -105,7 +105,9 @@ EnforcingStatus StatusFromProperty() {
 }
 
 bool IsEnforcing() {
-    aosp_hack_p(false);
+    if (!is_selinux_enabled())
+	    return false;
+
     if (ALLOW_PERMISSIVE_SELINUX) {
         return StatusFromProperty() == SELINUX_ENFORCING;
     }
@@ -506,6 +508,52 @@ void SelinuxSetEnforcement() {
     }
 }
 
+// selinux namespace接口
+const char namespace_interface[] = "/sys/fs/selinux/ns";
+// aosp11使用的selinux namespace名字复用为aosp9，保持aosp9的命名空间不动。
+const char selinux_namespace[] = "aosp9";
+ 
+/**
+ * @brief 创建容器使用的selinux namespace，等同于命令：echo aosp11 > /sys/fs/selinux/unshare，
+ * 因为namespace跟进程init关联，所以安卓所有的进程(均为init的子孙进程)都处在同样的namespace下面；
+ */
+void InitSelinuxNamespace() {
+    int fd = open(namespace_interface, O_RDWR | O_NOFOLLOW);
+    if (fd < 0) {
+        LOG(ERROR) << "error open " << namespace_interface << ", errno " << errno;
+        return;
+    }
+    int ret = write(fd, selinux_namespace, strlen(selinux_namespace));
+    if (ret == -1) {
+        LOG(ERROR) << "error write " << namespace_interface << ", errno " << errno;
+    } else {
+        LOG(INFO) << "init selinux namespace " << selinux_namespace;
+    }
+    close(fd);
+}
+ 
+/**
+ * @brief 读取当前的selinux namespace，主要用来校验namespace生效，等同于命令：cat /sys/fs/selinux/unshare
+ *
+ */
+void ReadSelinuxNamespace() {
+    int fd = open(namespace_interface, O_RDWR | O_NOFOLLOW);
+    if (fd < 0) {
+        LOG(ERROR) << "error open " << namespace_interface << ", errno " << errno;
+        return;
+    }
+    const int namepaceLength = 51;
+    char ns[namepaceLength] = { 0 };
+    int ret = read(fd, ns, namepaceLength - 1);
+    if (ret == -1) {
+        LOG(ERROR) << "error read " << namespace_interface << ", errno " << errno;
+    } else {
+        LOG(INFO) << "read selinux namespace " << ns;
+    }
+    close(fd);
+}
+
+
 constexpr size_t kKlogMessageSize = 1024;
 
 void SelinuxAvcLog(char* buf) {
@@ -537,34 +585,23 @@ int RestoreconIfExists(const char* path, unsigned int flags) {
 
 }  // namespace
 
+/**
+ * @brief 精简版本SelinuxInitialize，不做加载SELinux策略的动作，只设置selinux_mnt变量
+ *
+ */
+void SelinuxInitializeWithoutLoadPolicy() {
+    Timer t;
+ 
+    LOG(INFO) << "Skip Loading SELinux policy";
+    set_selinuxmnt("/sys/fs/selinux");
+    // init's first stage can't set properties, so pass the time to the second stage.
+    setenv("INIT_SELINUX_TOOK", std::to_string(t.duration().count()).c_str(), 1);
+}
+
 void SelinuxRestoreContext() {
     LOG(INFO) << "Running restorecon...";
-    selinux_android_restorecon("/dev", 0);
-    selinux_android_restorecon("/dev/console", 0);
-    selinux_android_restorecon("/dev/kmsg", 0);
-    if constexpr (WORLD_WRITABLE_KMSG) {
-        selinux_android_restorecon("/dev/kmsg_debug", 0);
-    }
-    selinux_android_restorecon("/dev/null", 0);
-    selinux_android_restorecon("/dev/ptmx", 0);
-    selinux_android_restorecon("/dev/socket", 0);
-    selinux_android_restorecon("/dev/random", 0);
-    selinux_android_restorecon("/dev/urandom", 0);
-    selinux_android_restorecon("/dev/__properties__", 0);
-
-    selinux_android_restorecon("/dev/block", SELINUX_ANDROID_RESTORECON_RECURSE);
-    selinux_android_restorecon("/dev/dm-user", SELINUX_ANDROID_RESTORECON_RECURSE);
-    selinux_android_restorecon("/dev/device-mapper", 0);
-
-    selinux_android_restorecon("/apex", 0);
-    selinux_android_restorecon("/bootstrap-apex", 0);
-    selinux_android_restorecon("/linkerconfig", 0);
-
-    // adb remount, snapshot-based updates, and DSUs all create files during
-    // first-stage init.
-    RestoreconIfExists(SnapshotManager::GetGlobalRollbackIndicatorPath().c_str(), 0);
-    RestoreconIfExists("/metadata/gsi",
-                       SELINUX_ANDROID_RESTORECON_RECURSE | SELINUX_ANDROID_RESTORECON_SKIP_SEHASH);
+    selinux_android_restorecon("/", SELINUX_ANDROID_RESTORECON_RECURSE);
+    selinux_android_restorecon("/dev", SELINUX_ANDROID_RESTORECON_RECURSE);
 }
 
 int SelinuxKlogCallback(int type, const char* fmt, ...) {
@@ -776,7 +813,10 @@ void LoadSelinuxPolicyAndroid() {
 int SetupSelinux(char** argv) {
     SetStdioToDevNull(argv);
     InitKernelLogging(argv);
-
+    if (is_selinux_enabled()) {
+        InitSelinuxNamespace();
+        ReadSelinuxNamespace();
+    }
     if (REBOOT_BOOTLOADER_ON_PANIC) {
         InstallRebootSignalHandlers();
     }

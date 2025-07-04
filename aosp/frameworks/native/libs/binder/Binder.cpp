@@ -32,6 +32,7 @@
 
 #include <inttypes.h>
 #include <stdio.h>
+#include <selinux/selinux.h>
 
 #ifdef __linux__
 #include <linux/sched.h>
@@ -506,7 +507,9 @@ void BBinder::setRequestingSid(bool requestingSid)
                         "setRequestingSid() should not be called after a binder object "
                         "is parceled/sent to another process");
 
-    requestingSid = false;
+    if (!is_selinux_enabled()) {
+        requestingSid = false;
+    }
 
     Extras* e = mExtras.load(std::memory_order_acquire);
 

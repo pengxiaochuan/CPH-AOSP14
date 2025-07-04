@@ -896,11 +896,11 @@ static void RecordStageBoottimes(const boot_clock::time_point& second_stage_star
 
     SetProperty("ro.boottime.init.first_stage",
                 std::to_string(selinux_start_time_ns - first_stage_start_time_ns));
-#if 0
-    SetProperty("ro.boottime.init.selinux",
-                std::to_string(second_stage_start_time.time_since_epoch().count() -
-                               selinux_start_time_ns));
-#endif
+    if (is_selinux_enabled()) {
+        SetProperty("ro.boottime.init.selinux",
+                    std::to_string(second_stage_start_time.time_since_epoch().count() -
+                                   selinux_start_time_ns));
+    }
     if (auto init_module_time_str = getenv(kEnvInitModuleDurationMs); init_module_time_str) {
         SetProperty("ro.boottime.init.modules", init_module_time_str);
         unsetenv(kEnvInitModuleDurationMs);
@@ -966,8 +966,9 @@ int SecondStageMain(int argc, char** argv) {
     // InitKernelLogging(argv);
     LOG(INFO) << "init second stage started!";
 
-    SelinuxSetupKernelLogging();
-
+    if (is_selinux_enabled()) {
+        SelinuxSetupKernelLogging();
+    }
     // Update $PATH in the case the second stage init is newer than first stage init, where it is
     // first set.
     if (setenv("PATH", _PATH_DEFPATH, 1) != 0) {
@@ -1023,9 +1024,17 @@ int SecondStageMain(int argc, char** argv) {
     MountExtraFilesystems();
 
     // Now set up SELinux for second stage.
-    SelabelInitialize();
-    SelinuxRestoreContext();
-
+    if (is_selinux_enabled()) {  
+        SelabelInitialize();
+        SelinuxRestoreContext();
+    }
+    if (is_selinux_enabled()) {
+        if (setcon("u:r:init:s0") < 0) {
+            LOG(INFO) << "set context for init failed.";
+        } else {
+            LOG(INFO) << "set context for init success.";
+        }
+    }
     Epoll epoll;
     if (auto result = epoll.Open(); !result.ok()) {
         PLOG(FATAL) << result.error();
@@ -1062,7 +1071,9 @@ int SecondStageMain(int argc, char** argv) {
         PLOG(FATAL) << "SetupMountNamespaces failed";
     }
 
-    InitializeSubcontext();
+    if (is_selinux_enabled()) {
+        InitializeSubcontext();
+    }
 
     ActionManager& am = ActionManager::GetInstance();
     ServiceList& sm = ServiceList::GetInstance();

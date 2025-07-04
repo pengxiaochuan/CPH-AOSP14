@@ -37,6 +37,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <selinux/selinux.h>
 
 #include <mutex>
 
@@ -123,15 +124,13 @@ void ProcessState::becomeContextManager()
 {
     AutoMutex _l(mLock);
 
-#if 0
-    flat_binder_object obj {
-        .flags = FLAT_BINDER_FLAG_TXN_SECURITY_CTX,
-    };
-
+    flat_binder_object obj;
+    if (is_selinux_enabled()) {
+        obj.flags = FLAT_BINDER_FLAG_TXN_SECURITY_CTX;
+    } else {
+        memset(&obj, 0, sizeof(obj));
+	}
     status_t result = ioctl(mDriverFD, BINDER_SET_CONTEXT_MGR_EXT, &obj);
-#endif
-    status_t result = 1;
-
     // fallback to original method
     if (result != 0) {
         android_errorWriteLog(0x534e4554, "121035042");

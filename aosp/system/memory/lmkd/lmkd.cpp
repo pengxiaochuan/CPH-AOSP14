@@ -3483,7 +3483,7 @@ static int init(void) {
 
     ctrl_sock.sock = android_get_control_socket("lmkd");
     if (ctrl_sock.sock < 0) {
-        ALOGE("get lmkd control socket failed");
+        ALOGE("get lmkd control socket failed (fd=%d)", ctrl_sock.sock);
         return -1;
     }
 
