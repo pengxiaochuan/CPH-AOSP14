@@ -1,0 +1,22 @@
+cc_library_headers {
+    name: "libvamem_headers",
+    export_include_dirs: ["include"],
+}
+
+cc_library {
+    name: "libvamem",
+    srcs: ["vamem.cpp"],
+    shared_libs: [
+        "liblog"
+    ],
+    header_libs: [
+        "libvamem_headers",
+    ],
+    export_header_lib_headers: [
+        "libvamem_headers",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

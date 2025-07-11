@@ -831,7 +831,7 @@ int RouteController::configureDummyNetwork() {
     fwmark.netId = NETID_UNSET;
     mask.netId = FWMARK_NET_ID_MASK;
  
-    return modifyIpRule(RTM_NEWRULE, RULE_PRIORITY_IMPLICIT_NETWORK, RT_TABLE_MAIN,
+    return modifyIpRule(RTM_NEWRULE, RULE_PRIORITY_DIRECTLY_CONNECTED, RT_TABLE_MAIN,
                         fwmark.intValue, mask.intValue);
 }
 
@@ -1154,7 +1154,7 @@ void modifyInnerNetworkRules(uint16_t action, const char* interface) {
         return;
     }
     char from_ip[PROPERTY_VALUE_MAX];
-    property_get("ru.from.ip", from_ip, "10.237.0.0/16");
+    property_get("ru.from.ip", from_ip, "\0");
     if (strlen(from_ip) > 0) {
         const char* argv[] = {
             "/system/bin/ip", "-4", "rule", action == RTM_NEWRULE ? "add" : "del",
@@ -1168,7 +1168,7 @@ void modifyInnerNetworkRules(uint16_t action, const char* interface) {
     }
  
     char to_ip[PROPERTY_VALUE_MAX];
-    property_get("ru.to.ip", to_ip, "100.125.0.0/16,100.64.0.0/16");
+    property_get("ru.to.ip", to_ip, "\0");
     if (strlen(to_ip) > 0) {
         const char delim[2] = ",";
         char *p;
@@ -1190,15 +1190,23 @@ void modifyInnerNetworkRules(uint16_t action, const char* interface) {
 
 int RouteController::modifyDefaultNetwork(uint16_t action, const char* interface,
                                           Permission permission) {
-    (void)permission;
     uint32_t table = getRouteTableForInterface(interface, false /* local */);
     if (table == RT_TABLE_UNSPEC) {
         return -ESRCH;
     }
 
+    Fwmark fwmark;
+    Fwmark mask;
+
+    fwmark.netId = NETID_UNSET;
+    mask.netId = FWMARK_NET_ID_MASK;
+
+    fwmark.permission = permission;
+    mask.permission = permission;
+
     modifyInnerNetworkRules(action, interface);
-    return modifyIpRule(action, RULE_PRIORITY_DEFAULT_NETWORK, table, FWMARK_NONE,
-                        MASK_NONE);
+    return modifyIpRule(action, RULE_PRIORITY_DEFAULT_NETWORK, table, fwmark.intValue,
+                        mask.intValue);
 }
 
 int RouteController::modifyTetheredNetwork(uint16_t action, const char* inputInterface,
