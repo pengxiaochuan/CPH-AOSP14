@@ -15,10 +15,7 @@ int getpeercon_raw(int fd, char ** context)
 {
 	char *buf;
 	socklen_t size;
-	//ssize_t ret;
-	(void)fd;
-
-	char log[] = "unconfined";
+	ssize_t ret;
 
 	size = INITCONTEXTLEN + 1;
 	buf = malloc(size);
@@ -26,10 +23,13 @@ int getpeercon_raw(int fd, char ** context)
 		return -1;
 	memset(buf, 0, size);
 
-	memcpy(buf, log, sizeof(log));
-	*context = buf;
-	return 0;
-#if 0
+	if (!is_selinux_enabled()) {
+		char log[] = "unconfined";
+		memcpy(buf, log, sizeof(log));
+		*context = buf;
+		return 0;
+	}
+
 	ret = getsockopt(fd, SOL_SOCKET, SO_PEERSEC, buf, &size);
 	if (ret < 0 && errno == ERANGE) {
 		char *newbuf;
@@ -48,7 +48,6 @@ int getpeercon_raw(int fd, char ** context)
 	else
 		*context = buf;
 	return ret;
-#endif
 }
 
 

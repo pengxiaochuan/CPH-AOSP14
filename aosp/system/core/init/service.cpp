@@ -84,7 +84,6 @@ static std::string monitorSvcProps[MONITOR_SVCS_COUNT] = {
     "sys.zygote.has_reboot"
 };
 
-#if 0
 static Result<std::string> ComputeContextFromExecutable(const std::string& service_path) {
     std::string computed_context;
 
@@ -122,7 +121,6 @@ static Result<std::string> ComputeContextFromExecutable(const std::string& servi
     }
     return computed_context;
 }
-#endif
 
 static bool ExpandArgsAndExecv(const std::vector<std::string>& args, bool sigstop) {
     std::vector<std::string> expanded_args;
@@ -250,7 +248,7 @@ void Service::SetProcessAttributesAndCaps(InterprocessFifo setsid_finished) {
         LOG(FATAL) << "cannot set attribute for " << name_ << ": " << result.error();
     }
 
-    if (!seclabel_.empty()) {
+    if (is_selinux_enabled() && !seclabel_.empty()) {
         if (setexeccon(seclabel_.c_str()) < 0) {
             PLOG(FATAL) << "cannot setexeccon('" << seclabel_ << "') for " << name_;
         }
@@ -636,17 +634,19 @@ Result<void> Service::Start() {
     }
 
     std::string scon;
-#if 0
-    if (!seclabel_.empty()) {
-        scon = seclabel_;
-    } else {
-        auto result = ComputeContextFromExecutable(args_[0]);
-        if (!result.ok()) {
-            return result.error();
+    if (is_selinux_enabled()) {
+        if (!seclabel_.empty()) {
+            scon = seclabel_;
+        } else {
+            auto result = ComputeContextFromExecutable(args_[0]);
+            if (!result.ok()) {
+                LOG(ERROR) << "starting service " << name_ << " failed : " << result.error();
+                //return result.error();
+            } else {
+                scon = *result;
+            }
         }
-        scon = *result;
     }
-#endif
 
     if (!mount_namespace_.has_value()) {
         // remember from which mount namespace the service should start
@@ -655,7 +655,7 @@ Result<void> Service::Start() {
 
     post_data_ = ServiceList::GetInstance().IsPostData();
 
-    LOG(INFO) << "starting service '" << name_ << "'...";
+    LOG(INFO) << "starting service '" << name_ << "' with scontext: " << scon;
 
     for (int i = 0; i < MONITOR_SVCS_COUNT; i++) {
         if (name_ == monitorSvcs[i]) {

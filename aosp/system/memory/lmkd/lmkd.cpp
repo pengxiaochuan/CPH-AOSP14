@@ -49,6 +49,7 @@
 #include <private/android_filesystem_config.h>
 #include <processgroup/processgroup.h>
 #include <psi/psi.h>
+#include <vamem/vamem.h>
 
 #include "reaper.h"
 #include "statslog.h"
@@ -225,6 +226,8 @@ static struct psi_threshold psi_thresholds[VMPRESS_LEVEL_COUNT] = {
     { PSI_FULL, 70 },    /* 70ms out of 1sec for complete stall */
 };
 
+static int vamem_score;
+
 static android_log_context ctx;
 static Reaper reaper;
 static int reaper_comm_fd[2];
@@ -274,6 +277,9 @@ static struct sock_event_handler_info data_sock[MAX_DATA_CONN];
 
 /* vmpressure event handler data */
 static struct event_handler_info vmpressure_hinfo[VMPRESS_LEVEL_COUNT];
+
+/* vamem event handler data */
+static struct event_handler_info vamem_hinfo;
 
 /*
  * 1 ctrl listen socket, 3 ctrl data socket, 3 memory pressure levels,
@@ -2923,6 +2929,29 @@ static std::string GetCgroupAttributePath(const char* attr) {
     return path;
 }
 
+static void free_vamem_cb(int data __unused, uint32_t events __unused,
+                          struct polling_params *poll_params __unused) {
+    union meminfo mi;
+    struct timespec curr_tm;
+    static struct wakeup_info wi;
+
+    if (meminfo_parse(&mi) < 0) {
+        ALOGE("meminfo_parse failed!");
+        return;
+    }
+
+    if (clock_gettime(CLOCK_MONOTONIC_COARSE, &curr_tm) != 0) {
+        ALOGE("Failed to get current time");
+        return;
+    }
+
+    record_wakeup_time(&curr_tm, Polling, &wi);
+
+    if (find_and_kill_process(vamem_score, NULL, &mi, &wi, &curr_tm, NULL)) {
+        ALOGE("vamem oom event triggered");
+    }        
+}
+
 // The implementation of this function relies on memcg statistics that are only available in the
 // v1 cgroup hierarchy.
 static void mp_event_common(int data, uint32_t events, struct polling_params *poll_params) {
@@ -3164,6 +3193,22 @@ do_kill:
     }
 }
 
+static bool init_vamem() {
+    int fd;
+    fd = init_vamem_monitor();
+    if (fd < 0) {
+        return false;
+    }
+    vamem_hinfo.handler = free_vamem_cb;
+    vamem_hinfo.data = -1;
+    if (register_vamem_monitor(epollfd, fd, &vamem_hinfo) < 0) {
+        destroy_vamem_monitor(fd);
+        return false;
+    }
+    maxevents++;
+    return true;
+}
+
 static bool init_mp_psi(enum vmpressure_level level, bool use_new_strategy) {
     int fd;
 
@@ -3383,6 +3428,9 @@ static bool init_monitors() {
         ALOGI("Using vmpressure for memory pressure detection");
     }
     monitors_initialized = true;
+    if (!init_vamem()) {
+        ALOGE("init_vamem failed");
+    }
     return true;
 }
 
@@ -3483,7 +3531,7 @@ static int init(void) {
 
     ctrl_sock.sock = android_get_control_socket("lmkd");
     if (ctrl_sock.sock < 0) {
-        ALOGE("get lmkd control socket failed");
+        ALOGE("get lmkd control socket failed (fd=%d)", ctrl_sock.sock);
         return -1;
     }
 
@@ -3798,6 +3846,8 @@ static bool update_props() {
     delay_monitors_until_boot = GET_LMK_PROPERTY(bool, "delay_monitors_until_boot", false);
 
     reaper.enable_debug(debug_process_killing);
+
+    vamem_score = 700;
 
     /* Call the update props hook */
     if (!lmkd_update_props_hook()) {

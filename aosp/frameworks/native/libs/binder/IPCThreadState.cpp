@@ -37,6 +37,7 @@
 #include <sys/ioctl.h>
 #include <sys/resource.h>
 #include <unistd.h>
+#include <selinux/selinux.h>
 
 #include "binder_module.h"
 
@@ -1376,8 +1377,13 @@ status_t IPCThreadState::executeCommand(int32_t cmd)
             clearPropagateWorkSource();
 
             mCallingPid = tr.sender_pid;
-            // mCallingSid = reinterpret_cast<const char*>(tr_secctx.secctx);
-            mCallingSid = "KBOX_HACKED";
+#if defined(__ANDROID__)
+            if (is_selinux_enabled()) {
+                mCallingSid = reinterpret_cast<const char*>(tr_secctx.secctx);
+            } else {
+                mCallingSid = "";
+            }
+#endif
             mCallingUid = tr.sender_euid;
             mHasExplicitIdentity = false;
             mLastTransactionBinderFlags = tr.flags;

@@ -2173,6 +2173,10 @@ public class IpClient extends StateMachine {
     private void handleIPv4Success(DhcpResults dhcpResults) {
         mDhcpResults = new DhcpResults(dhcpResults);
         final LinkProperties newLp = assembleLinkProperties();
+        if (WifiHelpers.enable()) {
+            LinkAddress linkAddress = new LinkAddress(DhcpResultsHelpers.getIpAddress());
+            newLp.addLinkAddress(linkAddress);
+        }
         int delta = setLinkProperties(newLp);
 
         if (mDhcpResults.vendorInfo == null && detectUpstreamHotspotFromVendorIe()) {

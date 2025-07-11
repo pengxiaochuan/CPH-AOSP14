@@ -176,6 +176,12 @@ bool CanReadProperty(const std::string& source_context, const std::string& name)
 
 static bool CheckMacPerms(const std::string& name, const char* target_context,
                           const char* source_context, const ucred& cr) {
+    (void)name;
+    (void)target_context;
+    (void)source_context;
+    (void)cr;
+    return true;
+#if 0
     if (!target_context || !source_context) {
         return false;
     }
@@ -188,6 +194,7 @@ static bool CheckMacPerms(const std::string& name, const char* target_context,
     auto lock = std::lock_guard{selinux_check_access_lock};
     return selinux_check_access(source_context, target_context, "property_service", "set",
                                 &audit_data) == 0;
+#endif
 }
 
 void NotifyPropertyChange(const std::string& name, const std::string& value) {
@@ -285,6 +292,10 @@ class SocketConnection {
     }
 
     bool GetSourceContext(std::string* source_context) const {
+        if (!is_selinux_enabled()) {
+            *source_context = "";
+            return true;
+        }
         char* c_source_context = nullptr;
         if (getpeercon(socket_.get(), &c_source_context) != 0) {
             return false;
@@ -525,7 +536,7 @@ uint32_t CheckPermissions(const std::string& name, const std::string& value,
     const char* type = nullptr;
     property_info_area->GetPropertyInfo(name.c_str(), &target_context, &type);
 
-    if (!CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
+    if (is_selinux_enabled() && !CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
         *error = "SELinux permission check failed";
         return PROP_ERROR_PERMISSION_DENIED;
     }
@@ -992,8 +1003,10 @@ static std::string ConstructBuildFingerprint(bool legacy) {
     build_fingerprint += GetProperty("ro.build.version.release_or_codename", UNKNOWN);
     build_fingerprint += '/';
 
-    std::string build_id =
-            legacy ? GetProperty(LEGACY_ID_PROP, UNKNOWN) : GetProperty(ID_PROP, UNKNOWN);
+    std::string build_id = GetProperty("ro.build.original.id", "");
+    if (build_id.empty()) {
+        build_id = legacy ? GetProperty(LEGACY_ID_PROP, UNKNOWN) : GetProperty(ID_PROP, UNKNOWN);
+    }
     build_fingerprint += build_id;
     build_fingerprint += '/';
     build_fingerprint += GetProperty("ro.build.version.incremental", UNKNOWN);

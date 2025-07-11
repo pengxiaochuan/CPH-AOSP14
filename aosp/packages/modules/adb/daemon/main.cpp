@@ -155,7 +155,7 @@ static void drop_privileges(int server_port) {
         minijail_enter(jail.get());
 
         if (root_seclabel != nullptr) {
-            if (selinux_android_setcon(root_seclabel) < 0) {
+            if (is_selinux_enabled() && selinux_android_setcon(root_seclabel) < 0) {
                 // If we failed to become root, don't try again to avoid a
                 // restart loop.
                 android::base::SetProperty("service.adb.root", "0");

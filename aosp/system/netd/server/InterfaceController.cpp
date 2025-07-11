@@ -188,6 +188,7 @@ Status setProperty(const std::string& key, const std::string& val) {
         : statusFromErrno(EREMOTEIO, "SetProperty failed, see libc logs");
 };
 
+
 }  // namespace
 
 namespace android {
