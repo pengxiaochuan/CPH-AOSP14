@@ -203,6 +203,7 @@ public class WifiPickerTracker extends BaseWifiTracker {
         synchronized (mLock) {
 		
 	//ccynice for wifi WifiEntry	
+	/*
 	if(!mStandardWifiConfigCache.isEmpty()){
 		Set<Map.Entry<StandardWifiEntryKey, List<WifiConfiguration>>> entrySet = mStandardWifiConfigCache.entrySet();			 
 		Map.Entry<StandardWifiEntryKey, List<WifiConfiguration>> firstEntry = entrySet.iterator().next();	
@@ -210,11 +211,11 @@ public class WifiPickerTracker extends BaseWifiTracker {
             final StandardWifiEntry newEntry = new StandardWifiEntry(mInjector,
                     mMainHandler, firstEntry.getKey(), firstEntry.getValue(),
                     null, mWifiManager,
-                    false /* forSavedNetworksPage */);
+                    false /* forSavedNetworksPage);
             mStandardWifiEntryCache.add(newEntry);
 			
 			mActiveWifiEntries.addAll(mStandardWifiEntryCache);
-		}
+		}*/
 		
 		
 		
