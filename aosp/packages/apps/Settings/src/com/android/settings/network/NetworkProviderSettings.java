@@ -840,7 +840,7 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
     @Override
     public void onWifiStateChanged() {
         final int numSavedNetworks = mWifiPickerTracker.getNumSavedNetworks();
-        if(numSavedNetworks <= 0)
+        /*if(numSavedNetworks <= 0)
             {
             //ccynice for fake  WifiConfiguration
             String ssid =	SystemProperties.get("persist.net.wifi.ssid", "huwei_xxxpp");
@@ -870,7 +870,7 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
 
             mWifiManager.save(wifiConfig, mSaveListener);
             //mWifiManager.enableNetwork(1, false);
-            }
+            }*/
         if (mIsRestricted || !hasWifiManager()) {
             return;
         }
