@@ -35,8 +35,6 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.UserHandle;
 import android.os.UserManager;
-import android.os.SystemProperties;
-
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
@@ -96,10 +94,7 @@ import com.android.wifitrackerlib.WifiEntry;
 import com.android.wifitrackerlib.WifiEntry.ConnectCallback;
 import com.android.wifitrackerlib.WifiPickerTracker;
 
-import android.net.IpConfiguration;
-import android.net.IpConfiguration.IpAssignment;
-import android.net.IpConfiguration.ProxySettings;
-
+import com.android.helpers.WifiHelpers.WifiHelpers;
 
 import java.util.List;
 import java.util.Optional;
@@ -690,15 +685,12 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-	//ccynice for net wifi
-		return true;
-/***
         switch (item.getItemId()) {
             case MENU_ID_CONNECT:
-                connect(mSelectedWifiEntry, true /* editIfNoConfig /, false /* fullScreenEdit /);
+                connect(mSelectedWifiEntry, true /* editIfNoConfig */, false /* fullScreenEdit */);
                 return true;
             case MENU_ID_DISCONNECT:
-                mSelectedWifiEntry.disconnect(null /* callback /);
+                mSelectedWifiEntry.disconnect(null /* callback */);
                 return true;
             case MENU_ID_FORGET:
                 forget(mSelectedWifiEntry);
@@ -718,7 +710,7 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
                 return true;
             default:
                 return super.onContextItemSelected(item);
-        }*/
+        }
     }
 
     @Override
@@ -839,38 +831,6 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
     /** Called when the state of Wifi has changed. */
     @Override
     public void onWifiStateChanged() {
-        final int numSavedNetworks = mWifiPickerTracker.getNumSavedNetworks();
-        /*if(numSavedNetworks <= 0)
-            {
-            //ccynice for fake  WifiConfiguration
-            String ssid =	SystemProperties.get("persist.net.wifi.ssid", "huwei_xxxpp");
-            WifiConfiguration	wifiConfig = new WifiConfiguration();
-            //wifiConfig.networkId =1;
-            wifiConfig.SSID = "\"" + ssid + "\"";
-            wifiConfig.hiddenSSID = false;
-            wifiConfig.setSecurityParams(WifiConfiguration.SECURITY_TYPE_PSK);
-            String password = "82423rwer";
-            
-            if (password.matches("[0-9A-Fa-f]{64}")) {
-                wifiConfig.preSharedKey = password;
-            } else {
-                wifiConfig.preSharedKey = '"' + password + '"';
-            }
-
-            final IpConfiguration ipConfig2 = new IpConfiguration();
-            
-            ipConfig2.setIpAssignment(IpAssignment.DHCP);
-            ipConfig2.setProxySettings(ProxySettings.NONE);
-            ipConfig2.setStaticIpConfiguration(null);
-            ipConfig2.setHttpProxy(null);
-            wifiConfig.setIpConfiguration(ipConfig2);
-            wifiConfig.macRandomizationSetting =1;
-            wifiConfig.meteredOverride =0;
-            Log.w(TAG, "ccynice handleAddNetworkSubmitEvent wifiConfig="+wifiConfig.toString());
-
-            mWifiManager.save(wifiConfig, mSaveListener);
-            //mWifiManager.enableNetwork(1, false);
-            }*/
         if (mIsRestricted || !hasWifiManager()) {
             return;
         }
@@ -1160,6 +1120,10 @@ public class NetworkProviderSettings extends RestrictedSettingsFragment
                         ? R.string.wifi_configure_settings_preference_summary_wakeup_on
                         : R.string.wifi_configure_settings_preference_summary_wakeup_off));
 
+        if (WifiHelpers.enable()) {
+            // don't allow user change wifi preference settings
+            mConfigureWifiSettingsPreference.setEnabled(false);
+        }
         final int numSavedNetworks = mWifiPickerTracker == null ? 0 :
                 mWifiPickerTracker.getNumSavedNetworks();
         final int numSavedSubscriptions = mWifiPickerTracker == null ? 0 :

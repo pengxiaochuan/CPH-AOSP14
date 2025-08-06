@@ -5330,15 +5330,11 @@ public class WifiManager {
      * @see #isWifiEnabled()
      */
     public int getWifiState() {
-    //ccynice for wifi
-    return WIFI_STATE_ENABLED;
-    /*
         try {
             return mService.getWifiEnabledState();
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
-        */
     }
 
     /**

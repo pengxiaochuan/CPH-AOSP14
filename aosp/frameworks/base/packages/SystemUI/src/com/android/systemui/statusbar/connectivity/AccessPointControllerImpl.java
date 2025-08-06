@@ -100,7 +100,7 @@ public class AccessPointControllerImpl implements AccessPointController,
         }
 
         //ccynice
-        final int numSavedNetworks = mWifiPickerTracker.getNumSavedNetworks();
+        //final int numSavedNetworks = mWifiPickerTracker.getNumSavedNetworks();
         
     }
 
