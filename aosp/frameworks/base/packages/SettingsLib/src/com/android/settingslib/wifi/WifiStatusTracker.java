@@ -259,8 +259,8 @@ public class WifiStatusTracker {
         String action = intent.getAction();
         if (action.equals(WifiManager.WIFI_STATE_CHANGED_ACTION)) {
 		//ccynice
-            //updateWifiState();
-            fetchInitialState();
+            updateWifiState();
+            //fetchInitialState();
         }
     }
 
