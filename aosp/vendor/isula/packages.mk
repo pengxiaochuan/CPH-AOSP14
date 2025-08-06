@@ -19,11 +19,11 @@ PRODUCT_PACKAGES += \
     android.hardware.health.storage-service.default \
     android.hardware.health-service.example \
     android.hardware.soundtrigger@2.3-impl \
+    android.hardware.sensors@1.0-impl \
     com.android.hardware.authsecret \
     com.android.hardware.gnss \
     com.android.hardware.power \
     com.android.hardware.secure_element \
-    com.android.hardware.sensors \
     com.android.hardware.tetheroffload \
     com.android.hardware.thermal \
     com.android.hardware.usb \
