@@ -875,7 +875,7 @@ public class File
     private boolean isRootGlobalEnable() {
         try {
             String content = new String(Files.readAllBytes(Paths.get("/data/ac/limit_root_enable")));
-            java.lang.System.logE("File.java 1230>>>>> isRootGlobalEnable content=" + content);
+            //java.lang.System.logE("File.java 1230>>>>> isRootGlobalEnable content=" + content);
             if (!"".equals(content.trim()) && "false".equals(content.trim())) {
                 return false;
                 }

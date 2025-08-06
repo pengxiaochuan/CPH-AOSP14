@@ -4859,36 +4859,90 @@ public class SubscriptionManager {
         }
     }
 	
-	
-	//ccynice
-    private List<SubscriptionInfo> getFakeSubscriptionInfoList(){
+	//ccynice for sim
+ private List<SubscriptionInfo> getFakeSubscriptionInfoList(){
         List<SubscriptionInfo> result = new ArrayList<>();
-        String subscriptionInfoListStr = SystemProperties.get("persist.sm.activeSubscriptionInfoList","2,89861124147317783883,China Telecom,460,11,cn,2237");
-        if(!subscriptionInfoListStr.isEmpty()){
-            String[] parts = subscriptionInfoListStr.split(",");
-            if(parts!=null && parts.length==7){
-                try {
-                    int id = Integer.parseInt(parts[0]);
-                    String iccId = parts[1];
-                    String carrierName = parts[2];
-                    String mcc = parts[3];
-                    String mnc = parts[4];
-                    String countryIso = parts[5];
-                    int carrierId = Integer.parseInt(parts[6]);
 
-                    result.add(new SubscriptionInfo(id,iccId,0,carrierName,
-                                carrierName,0,0,"",
-                                0,null,mcc,mcc,
-                                countryIso,false,null,iccId,
-                                0,false,null,false,
-                                carrierId,-1,0,null,
-                                null,true));
-                }catch (NumberFormatException e) {
-                    Log.e("SubscriptionManager", "persist.sm.activeSubscriptionInfoList  字符串不是有效的整数！");
-                }
-            }
+        int simSlotIndex =SystemProperties.getInt("persist.sm.simSlotIndex",-1);
+        if(simSlotIndex==0){
+            int id =SystemProperties.getInt("persist.sm.id",0);
+            String iccId =SystemProperties.get("persist.sm.iccId","");        
+            String displayName =SystemProperties.get("persist.sm.displayName","");
+            String carrierName =SystemProperties.get("persist.sm.carrierName","");
+            
+            int nameSource =SystemProperties.getInt("persist.sm.nameSource",0);
+            int iconTint =SystemProperties.getInt("persist.sm.iconTint",0);
+            String number =SystemProperties.get("persist.sm.number","");
+            int roaming =SystemProperties.getInt("persist.sm.roaming",0);
+            //icon
+
+            String mcc =SystemProperties.get("persist.sm.mcc","");
+            String mnc =SystemProperties.get("persist.sm.mnc","");
+            String countryIso =SystemProperties.get("persist.sm.countryIso","");
+            boolean isEmbedded =SystemProperties.getBoolean("persist.sm.isEmbedded",false);
+            //nativeAccessRules
+
+            String cardString =SystemProperties.get("persist.sm.cardString","");
+            int cardId =SystemProperties.getInt("persist.sm.cardId",0);
+            boolean isOpportunistic =SystemProperties.getBoolean("persist.sm.isOpportunistic",false);
+            String groupUUID =SystemProperties.get("persist.sm.groupUUID","");
+            boolean isGroupDisabled =SystemProperties.getBoolean("persist.sm.isGroupDisabled",false);
+
+            int carrierId =SystemProperties.getInt("persist.sm.carrierId",0);
+            int profileClass =SystemProperties.getInt("persist.sm.profileClass",0);
+            int subType =SystemProperties.getInt("persist.sm.subType",0);
+            String groupOwner =SystemProperties.get("persist.sm.groupOwner","");
+            //carrierConfigAccessRules
+            boolean areUiccApplicationsEnabled =SystemProperties.getBoolean("persist.sm.areUiccApplicationsEnabled",true);
+
+            result.add(new SubscriptionInfo(id,iccId,simSlotIndex,carrierName,carrierName,
+                                    nameSource,iconTint,number,roaming,null,
+                                    mcc,mcc,countryIso,isEmbedded,null,
+                                    cardString,cardId,isOpportunistic,groupUUID.isEmpty()?null:groupUUID,isGroupDisabled,
+                                    carrierId,profileClass,subType,groupOwner.isEmpty()?null:groupOwner,
+                                    null,areUiccApplicationsEnabled));
+
+        }
+
+        int simSlotIndex2 =SystemProperties.getInt("persist.sm.simSlotIndex2",-1);
+        if(simSlotIndex2==1){
+            int id =SystemProperties.getInt("persist.sm.id2",0);
+            String iccId =SystemProperties.get("persist.sm.iccId2","");        
+            String displayName =SystemProperties.get("persist.sm.displayName2","");
+            String carrierName =SystemProperties.get("persist.sm.carrierName2","");
+            
+            int nameSource =SystemProperties.getInt("persist.sm.nameSource2",0);
+            int iconTint =SystemProperties.getInt("persist.sm.iconTint2",0);
+            String number =SystemProperties.get("persist.sm.number2","");
+            int roaming =SystemProperties.getInt("persist.sm.roaming2",0);
+            //icon
+
+            String mcc =SystemProperties.get("persist.sm.mcc2","");
+            String mnc =SystemProperties.get("persist.sm.mnc2","");
+            String countryIso =SystemProperties.get("persist.sm.countryIso2","");
+            boolean isEmbedded =SystemProperties.getBoolean("persist.sm.isEmbedded2",false);
+            //nativeAccessRules
+
+            String cardString =SystemProperties.get("persist.sm.cardString2","");
+            int cardId =SystemProperties.getInt("persist.sm.cardId2",0);
+            boolean isOpportunistic =SystemProperties.getBoolean("persist.sm.isOpportunistic2",false);
+            String groupUUID =SystemProperties.get("persist.sm.groupUUID2","");
+            boolean isGroupDisabled =SystemProperties.getBoolean("persist.sm.isGroupDisabled2",false);
+
+            int carrierId =SystemProperties.getInt("persist.sm.carrierId2",0);
+            int profileClass =SystemProperties.getInt("persist.sm.profileClass2",0);
+            int subType =SystemProperties.getInt("persist.sm.subType2",0);
+            String groupOwner =SystemProperties.get("persist.sm.groupOwner2","");
+            //carrierConfigAccessRules
+            boolean areUiccApplicationsEnabled =SystemProperties.getBoolean("persist.sm.areUiccApplicationsEnabled2",true);
+
+            result.add(new SubscriptionInfo(id,iccId,simSlotIndex2,carrierName,carrierName,
+                                    nameSource,iconTint,number,roaming,null,
+                                    mcc,mcc,countryIso,isEmbedded,null,
+                                    cardString,cardId,isOpportunistic,groupUUID.isEmpty()?null:groupUUID,isGroupDisabled,
+                                    carrierId,profileClass,subType,groupOwner.isEmpty()?null:groupOwner,
+                                    null,areUiccApplicationsEnabled));
         }
         return result;
     }
-
 }

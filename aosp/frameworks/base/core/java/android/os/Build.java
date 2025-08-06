@@ -267,7 +267,9 @@ public class Build {
         } catch (RemoteException e) {
             e.rethrowFromSystemServer();
         }
-        return UNKNOWN;
+
+        return   getString("ro.serialno");
+        //return UNKNOWN;
     }
 
     /**
