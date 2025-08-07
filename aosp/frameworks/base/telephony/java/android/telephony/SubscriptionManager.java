@@ -1991,6 +1991,12 @@ public class SubscriptionManager {
         if (result == null) {
             result = Collections.emptyList();
         }
+
+//ccynice
+		if(result==null||result.size()<1)
+			result = getFakeSubscriptionInfoList();
+
+		
         return result;
     }
 
@@ -2113,6 +2119,9 @@ public class SubscriptionManager {
             // ignore it
         }
 
+//ccynice
+			if(activeList==null||activeList.size()<1)
+				activeList = getFakeSubscriptionInfoList();
         if (activeList == null || activeList.isEmpty()) {
             return Collections.emptyList();
         } else if (userVisibleOnly) {
@@ -2168,6 +2177,9 @@ public class SubscriptionManager {
         } catch (RemoteException ex) {
             // ignore it
         }
+		//ccynice
+		if(result==null||result.size()<1)
+			result = getFakeSubscriptionInfoList();
         return (result == null) ? Collections.emptyList() : result;
     }
 
@@ -2209,6 +2221,10 @@ public class SubscriptionManager {
         } catch (RemoteException ex) {
             // ignore it
         }
+		
+		//ccynice
+		if(result==null||result.size()<1)
+			result = getFakeSubscriptionInfoList();
         return (result == null) ? Collections.emptyList() : result;
     }
 
@@ -3630,6 +3646,10 @@ public class SubscriptionManager {
             subInfoList = new ArrayList<>();
         }
 
+//ccynice
+		if(subInfoList==null||subInfoList.size()<1)
+			subInfoList = getFakeSubscriptionInfoList();
+
         return subInfoList;
     }
 
@@ -3897,6 +3917,10 @@ public class SubscriptionManager {
                 ex.rethrowAsRuntimeException();
             }
         }
+		
+		//ccynice
+		if(result==null||result.size()<1)
+			result = getFakeSubscriptionInfoList();
 
         // TODO(b/296125268) Really this method should throw, but it's common enough that for
         // system callers it's worth having a little magic for the system process until it's
