@@ -2032,7 +2032,10 @@ public class SubscriptionManager {
      */
     @RequiresPermission(android.Manifest.permission.READ_PHONE_STATE)
     public @Nullable List<SubscriptionInfo> getActiveSubscriptionInfoList() {
-        List<SubscriptionInfo> activeList = null;
+		//ccynice
+		return getActiveSubscriptionInfoList(/* userVisibleonly */true);
+	
+        /*List<SubscriptionInfo> activeList = null;
 
         try {
             ISub iSub = TelephonyManager.getSubscriptionService();
@@ -2050,7 +2053,7 @@ public class SubscriptionManager {
         } else {
             activeList = Collections.emptyList();
         }
-        return activeList;
+        return activeList;*/
     }
 
     /**
