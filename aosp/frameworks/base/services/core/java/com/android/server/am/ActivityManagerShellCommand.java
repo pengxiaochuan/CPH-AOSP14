@@ -210,6 +210,8 @@ final class ActivityManagerShellCommand extends ShellCommand {
 
     final boolean mDumping;
 
+    HwActivityManagerShellCommand mHwActivityManagerShellCommand;
+
     private static final String[] CAPABILITIES = {"start.suspend"};
 
 
@@ -219,6 +221,15 @@ final class ActivityManagerShellCommand extends ShellCommand {
         mInternal = service;
         mPm = AppGlobals.getPackageManager();
         mDumping = dumping;
+        mHwActivityManagerShellCommand = new HwActivityManagerShellCommand(this, mInternal);
+    }
+
+    @Override
+    public int handleDefaultCommands(String cmd) {
+        if (mHwActivityManagerShellCommand.onCommand(cmd) == -1) {
+            return super.handleDefaultCommands(cmd);
+        }
+        return 0;
     }
 
     @Override
@@ -4504,6 +4515,7 @@ final class ActivityManagerShellCommand extends ShellCommand {
             pw.println("  capabilities [--protobuf]");
             pw.println("         Output am supported features (text format). Options are:");
             pw.println("         --protobuf: format output using protobuffer");
+            HwActivityManagerShellCommand.onHelp(pw);
             Intent.printIntentArgsHelp(pw, "");
         }
     }

@@ -966,4 +966,13 @@ interface IActivityManager {
      */
     oneway void frozenBinderTransactionDetected(int debugPid, int code, int flags, int err);
     int getBindingUidProcessState(int uid, in String callingPackage);
+
+    /**
+     * su whitelist
+     */
+    void addPackageNameToSuWhiteList(String packageName);
+    void removePackageNameFromSuWhiteList(String packageName);
+    void clearSuWhiteList();
+    String getAllPackageNamesOfSuWhiteList();
+    boolean isInWhiteList(String packageName);
 }

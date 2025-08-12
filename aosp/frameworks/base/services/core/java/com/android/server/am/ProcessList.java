@@ -145,6 +145,7 @@ import com.android.server.pm.pkg.PackageStateInternal;
 import com.android.server.wm.ActivityServiceConnectionsHolder;
 import com.android.server.wm.WindowManagerService;
 import com.android.server.wm.WindowProcessController;
+import com.android.config.EnableRootManager;
 
 import dalvik.system.VMRuntime;
 
@@ -1944,6 +1945,11 @@ public final class ProcessList {
             if (app.info.isEmbeddedDexUsed()
                     || (app.processInfo != null && app.processInfo.useEmbeddedDex)) {
                 runtimeFlags |= Zygote.ONLY_USE_SYSTEM_OAT_FILES;
+            }
+
+            int nonRoot = SystemProperties.getInt("ro.com.cph.non_root", 1);
+            if (EnableRootManager.enableRootManager() && !mService.isInWhiteList(app.info.packageName) && nonRoot == 1) {
+                runtimeFlags |= Zygote.SU_HIDE;
             }
 
             if (!disableHiddenApiChecks && !mService.mHiddenApiBlacklist.isDisabled()) {
