@@ -53,4 +53,5 @@ PRODUCT_COPY_FILES += \
     $(CUR_PATH)/system/bin/buildOverlayfs.sh:system/bin/buildOverlayfs.sh
 
 PRODUCT_PACKAGES += \
-    appctrl
+    appctrl \
+    libappctrl
