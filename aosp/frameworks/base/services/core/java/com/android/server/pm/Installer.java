@@ -757,15 +757,6 @@ public class Installer extends SystemService {
         }
     }
 
-    public void cleanAppLink(String packageName, int deleteFlags) throws InstallerException {
-        if (!checkBeforeRemote()) return;
-        try {
-            mInstalld.cleanAppLink(packageName, deleteFlags);
-        } catch (Exception e) {
-            throw InstallerException.from(e);
-        }
-    }
-
     public void clearAppProfiles(String packageName, String profileName)
             throws InstallerException, LegacyDexoptDisabledException {
         checkLegacyDexoptDisabled();

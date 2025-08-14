@@ -206,7 +206,7 @@ class PackageManagerShellCommand extends ShellCommand {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private static final int DELETE_UPDATE_SHARE_APP = 0x00000010;
+    public static final int DELETE_UPDATE_SHARE_APP = 0x00000010;
 
     PackageManagerShellCommand(@NonNull IPackageManager packageManager,
             @NonNull Context context, @NonNull DomainVerificationShell domainVerificationShell) {
