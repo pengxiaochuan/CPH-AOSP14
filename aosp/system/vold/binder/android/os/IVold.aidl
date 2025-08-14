@@ -139,6 +139,8 @@ interface IVold {
 
     long getStorageSize();
 
+    void doAppctrlCmd(@utf8InCpp String cmd, @utf8InCpp String pkgName, @utf8InCpp String extendArg);
+
     // Returns the remaining storage lifetime as a percentage, rounded up as
     // needed when the underlying hardware reports low precision. Returns -1
     // on failure.

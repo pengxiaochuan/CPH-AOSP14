@@ -109,6 +109,7 @@ import android.os.SystemClock;
 import android.os.Trace;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.os.LocaleList;
 import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.ArraySet;
@@ -422,6 +423,8 @@ final class ActivityManagerShellCommand extends ShellCommand {
                     return runSetForegroundServiceDelegate(pw);
                 case "capabilities":
                     return runCapabilities(pw);
+                case "update-config":
+                    return runUpdateConfig(pw);
                 default:
                     return handleDefaultCommands(cmd);
             }
@@ -4098,6 +4101,30 @@ final class ActivityManagerShellCommand extends ShellCommand {
         return 0;
     }
 
+    int runUpdateConfig(PrintWriter pw) throws RemoteException {
+        Configuration config = mInterface.getConfiguration();
+        if (config == null) {
+            getErrPrintWriter().println("Activity manager has no configuration");
+            return -1;
+        }
+        boolean update = false;
+        String opt;
+        if ((opt = getNextOption()) != null && opt.equals("--locale")) {
+            String locales = getNextArgRequired();
+            pw.println("update locales: " + locales);
+            final LocaleList preferredLocales = TextUtils.isEmpty(locales) ?
+                    LocaleList.getDefault() : LocaleList.forLanguageTags(locales);
+            config.setLocales(preferredLocales);
+            config.userSetLocale = true;
+            update = true;
+        }
+        pw.println("update config: " + config);
+        if (update) {
+            mInterface.updatePersistentConfiguration(config);
+        }
+        return 0;
+    }
+
     private Resources getResources(PrintWriter pw) throws RemoteException {
         // system resources does not contain all the device configuration, construct it manually.
         Configuration config = mInterface.getConfiguration();
@@ -4516,6 +4543,10 @@ final class ActivityManagerShellCommand extends ShellCommand {
             pw.println("         Output am supported features (text format). Options are:");
             pw.println("         --protobuf: format output using protobuffer");
             HwActivityManagerShellCommand.onHelp(pw);
+            pw.println("  update-config [--locale <LANGUAGE_TAGS>]");
+            pw.println("      upate the configuration and any recent configurations of the device.");
+            pw.println("      --locale <LANGUAGE_TAGS>]: update system_locales settings provider and locale list by language-tags.");
+            pw.println("        for example:'--locale zh-CN,en-US'.");
             Intent.printIntentArgsHelp(pw, "");
         }
     }

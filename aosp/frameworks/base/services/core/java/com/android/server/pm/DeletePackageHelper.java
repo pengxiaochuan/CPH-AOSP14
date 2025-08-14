@@ -49,8 +49,11 @@ import android.content.pm.UserProperties;
 import android.content.pm.VersionedPackage;
 import android.net.Uri;
 import android.os.Binder;
+import android.os.IBinder;
+import android.os.IVold;
 import android.os.Process;
 import android.os.RemoteException;
+import android.os.ServiceManager;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.text.TextUtils;
@@ -88,6 +91,7 @@ final class DeletePackageHelper {
     private final UserManagerInternal mUserManagerInternal;
     private final RemovePackageHelper mRemovePackageHelper;
     private final BroadcastHelper mBroadcastHelper;
+    private IVold mVold;
 
     // TODO(b/198166813): remove PMS dependency
     DeletePackageHelper(PackageManagerService pm, RemovePackageHelper removePackageHelper,
@@ -96,6 +100,26 @@ final class DeletePackageHelper {
         mUserManagerInternal = mPm.mInjector.getUserManagerInternal();
         mRemovePackageHelper = removePackageHelper;
         mBroadcastHelper = broadcastHelper;
+    }
+
+    void cleanAppLink(String packageName, int deleteFlags) {
+        IBinder binder = ServiceManager.getService("vold");
+
+        if (binder != null) {
+            mVold = IVold.Stub.asInterface(binder);
+
+            try {
+                if ((deleteFlags & PackageManagerShellCommand.DELETE_UPDATE_SHARE_APP) == 0) {
+                    mVold.doAppctrlCmd("clean", packageName, "");
+                } else {
+                    mVold.doAppctrlCmd("clean", "-update", packageName);
+                }
+            } catch (RemoteException e) {
+                Slog.e(TAG, e.toString());
+            }
+        } else {
+            Slog.e(TAG, "cleanAppLink() vold not found.");
+        }
     }
 
     /**
@@ -123,11 +147,8 @@ final class DeletePackageHelper {
         final int removeUser = (deleteFlags & PackageManager.DELETE_ALL_USERS) != 0
                 ? UserHandle.USER_ALL : userId;
 
-        try {
-            mPm.mInstaller.cleanAppLink(packageName, deleteFlags);
-        } catch (InstallerException e) {
-            Slog.w(TAG, String.valueOf(e));
-        }
+        // clean share app data
+        cleanAppLink(packageName, deleteFlags);
 
         final PackageSetting uninstalledPs;
         final PackageSetting disabledSystemPs;

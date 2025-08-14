@@ -112,6 +112,10 @@ cc_library_static {
         "keystore2_use_latest_aidl_ndk_shared",
     ],
 
+    include_dirs: [
+        "vendor/common/prebuild/include",
+    ],
+
     srcs: [
         "AppFuseUtil.cpp",
         "Benchmark.cpp",
@@ -168,6 +172,7 @@ cc_library_static {
     ],
     shared_libs: [
         "packagemanager_aidl-cpp",
+        "libappctrl",
     ],
 }
 
@@ -185,6 +190,7 @@ cc_binary {
     ],
     shared_libs: [
         "packagemanager_aidl-cpp",
+        "libappctrl",
     ],
 
     init_rc: [

@@ -165,6 +165,8 @@ class VoldNativeService : public BinderService<VoldNativeService>, public os::Bn
     binder::Status destroyDsuMetadataKey(const std::string& dsuSlot) override;
 
     binder::Status getStorageSize(int64_t* storageSize) override;
+
+    binder::Status doAppctrlCmd(const std::string& cmd, const std::string& pkgName, const std::string& extendArg);
 };
 
 }  // namespace vold

@@ -200,8 +200,6 @@ public:
 
     binder::Status migrateLegacyObbData();
 
-    binder::Status cleanAppLink(const std::string& packageName, int32_t deleteFlags);
-
     binder::Status cleanupInvalidPackageDirs(const std::optional<std::string>& uuid, int32_t userId,
                                              int32_t flags);
 
@@ -233,8 +231,6 @@ private:
 
     std::string findDataMediaPath(const std::optional<std::string>& uuid, userid_t userid);
     
-    int exe_system_cmd(const char *cmd_path, std::vector<const char*> execve_str);
-
     binder::Status createAppDataLocked(const std::optional<std::string>& uuid,
                                        const std::string& packageName, int32_t userId,
                                        int32_t flags, int32_t appId, int32_t previousAppId,
