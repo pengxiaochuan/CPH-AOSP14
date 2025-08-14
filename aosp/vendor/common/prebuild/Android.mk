@@ -70,9 +70,14 @@ $(foreach lib, $(cme_libs), \
             $(VA_MULTILIB)))))
 endif
 
+hal_libs =
+ifeq ($(CONFIG_ENABLE_HW_SENSOR),y)
+hal_libs += sensors.default
+endif
+
 ifeq ($(CONFIG_ENABLE_HW_AUDIO),y)
-hal_libs = \
-audio.primary.default
+hal_libs += audio.primary.default
+endif
 
 $(foreach lib, $(hal_libs), \
     $(eval $(call install-vendor-shared-libs, \
@@ -81,7 +86,6 @@ $(foreach lib, $(hal_libs), \
         system/vendor/lib/hw/$(lib).so, \
         hw, \
         $(VA_MULTILIB))))
-endif
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := uInput
