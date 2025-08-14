@@ -132,8 +132,6 @@ interface IInstalld {
     int getOdexVisibility(@utf8InCpp String packageName, @utf8InCpp String apkPath,
             @utf8InCpp String instructionSet, @nullable @utf8InCpp String outputPath);
 
-    void cleanAppLink(@utf8InCpp String packageName, int deleteFlags);
-
     interface IFsveritySetupAuthToken {
         // Using an interface here is an easy way to create and maintain an IBinder object across
         // the processes. When installd creates this binder object, it stores the file stat

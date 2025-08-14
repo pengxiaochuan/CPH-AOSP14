@@ -4000,41 +4000,6 @@ binder::Status InstalldNativeService::migrateLegacyObbData() {
     return ok();
 }
 
-int InstalldNativeService::exe_system_cmd(const char *cmd_path, std::vector<const char*> execve_str) {
-    int status = 0, ret = 0;
-    pid_t pid = fork();
-    if (pid == 0) {
-        char *env[] = {nullptr};
-        if (execve(cmd_path, const_cast<char**>(execve_str.data()), env) < 0) {
-            exit(1);
-        }
-    } else {
-        wait(&status);
-        ret = WEXITSTATUS(status);
-    }
-    if (ret == 1) {
-        return -1;
-    }
-    return 0;
-}
-
-binder::Status InstalldNativeService::cleanAppLink(const std::string& packageName, int32_t deleteFlags) {
-    ENFORCE_UID(AID_SYSTEM);
-    std::vector<const char*> execve_str = {nullptr};
-    if (deleteFlags & DELETE_UPDATE_SHARE_APP) {
-        execve_str = {"appctrl", "clean", "-update", packageName.c_str(), nullptr};
-    } else {
-        execve_str = {"appctrl", "clean", packageName.c_str(), nullptr};
-    }
-    LOG(INFO) << "clean app link deleteFlags " << deleteFlags;
-
-    const char *appctrl_path = "/system/bin/appctrl";
-    if (exe_system_cmd(appctrl_path, execve_str) == -1) {
-        LOG(WARNING) << "appctrl clean fail package:" << packageName.c_str();
-    }
-    return ok();
-}
-
 binder::Status InstalldNativeService::cleanupInvalidPackageDirs(
         const std::optional<std::string>& uuid, int32_t userId, int32_t flags) {
     ENFORCE_VALID_USER(userId);
