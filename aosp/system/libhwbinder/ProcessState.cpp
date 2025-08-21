@@ -142,7 +142,7 @@ bool ProcessState::becomeContextManager()
     if (result == -1) {
         ALOGE("Binder ioctl to become context manager failed: %s\n", strerror(errno));
     }
-    return result == 0
+    return result == 0;
 }
 
 // Get references to userspace objects held by the kernel binder driver
