@@ -120,7 +120,7 @@ sp<IBinder> ProcessState::getContextObject(const sp<IBinder>& /*caller*/)
     return getStrongProxyForHandle(0);
 }
 
-void ProcessState::becomeContextManager()
+bool ProcessState::becomeContextManager()
 {
     AutoMutex _l(mLock);
 
@@ -142,6 +142,7 @@ void ProcessState::becomeContextManager()
     if (result == -1) {
         ALOGE("Binder ioctl to become context manager failed: %s\n", strerror(errno));
     }
+    return result == 0
 }
 
 // Get references to userspace objects held by the kernel binder driver
