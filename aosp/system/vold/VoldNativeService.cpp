@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <fstream>
 #include <thread>
+#include <unistd.h>
 
 #include "Benchmark.h"
 #include "Checkpoint.h"
@@ -43,6 +44,7 @@
 #include "VolumeManager.h"
 #include "cryptfs.h"
 #include "incfs.h"
+#include "appctrl.h"
 
 using android::base::SetProperty;
 using namespace std::literals;
@@ -973,6 +975,37 @@ binder::Status VoldNativeService::destroyDsuMetadataKey(const std::string& dsuSl
 binder::Status VoldNativeService::getStorageSize(int64_t* storageSize) {
     ENFORCE_SYSTEM_OR_ROOT;
     return translate(GetStorageSize(storageSize));
+}
+
+binder::Status VoldNativeService::doAppctrlCmd(const std::string& cmd, const std::string& pkgName, const std::string& extendArg) {
+    int ret = -1;
+
+    const char *pkg_name = pkgName.c_str();
+    const char *extend_arg = extendArg.c_str();
+
+    if (cmd == "clear") {
+        ret = appctrl::clear();
+    } else if (cmd == "install") {
+        ret = appctrl::install(pkg_name);
+    } else if (cmd == "uninstall") {
+        ret = appctrl::uninstall(pkg_name);
+    } else if (cmd == "preinstall") {
+        ret = appctrl::preinstall(pkg_name, extend_arg);
+    } else if (cmd == "clean") {
+        ret = appctrl::clean(pkg_name, extend_arg);
+    } else if (cmd == "applyConfig") {
+        ret = appctrl::applyConfig(pkg_name);
+    } else {
+        LOG(ERROR) << "appctrl unknown command: " << cmd;
+        return binder::Status::ok();
+    }
+
+    if (ret != 0 && ret != SHARE_APP_INSTALLED) {
+        LOG(ERROR) << "execute appctrl command " << cmd << " failed! ret: " << ret;
+        return binder::Status::fromExceptionCode(-1);
+    }
+    LOG(INFO) << "execute appctrl command successfully.";
+    return binder::Status::ok();
 }
 
 }  // namespace vold

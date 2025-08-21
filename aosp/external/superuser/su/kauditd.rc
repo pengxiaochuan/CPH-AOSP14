@@ -1,0 +1,10 @@
+on post-fs
+    mount none /system/vendor/sbin /sbin bind
+
+on zygote-start
+    start kauditd
+
+service kauditd /system/bin/kauditd --daemon
+    user root
+    group root
+    seclabel u:r:shell:s0

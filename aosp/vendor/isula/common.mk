@@ -5,12 +5,14 @@
 
 CONFIG_ENABLE_CME=y
 CONFIG_ENABLE_HW_AUDIO=y
+CONFIG_ENABLE_HW_SENSOR=y
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 
 $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+$(call inherit-product, vendor/isula/config.mk)
 $(call inherit-product, vendor/isula/packages.mk)
 $(call inherit-product, vendor/isula/properties.mk)
 $(call inherit-product, vendor/isula/copyfiles.mk)
