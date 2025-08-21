@@ -120,7 +120,7 @@ sp<IBinder> ProcessState::getContextObject(const sp<IBinder>& /*caller*/)
     return getStrongProxyForHandle(0);
 }
 
-void ProcessState::becomeContextManager()
+bool ProcessState::becomeContextManager()
 {
     AutoMutex _l(mLock);
 
