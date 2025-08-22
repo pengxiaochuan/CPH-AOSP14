@@ -1,0 +1,27 @@
+cc_prebuilt_library_shared {
+    name: "libvaccrt",
+    vendor_available: true,
+    compile_multilib: "both",
+    target: {
+        android_arm: {
+            srcs: ["system/vendor/lib/libvaccrt.so"],
+        },
+        android_arm64: {
+            srcs: ["system/vendor/lib64/libvaccrt.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libc++_shared",
+    vendor_available: true,
+    compile_multilib: "both",
+    target: {
+        android_arm: {
+            srcs: ["system/vendor/lib/libc++_shared.so"],
+        },
+        android_arm64: {
+            srcs: ["system/vendor/lib64/libc++_shared.so"],
+        },
+    },
+}
