@@ -47,7 +47,7 @@ void InputTarget::addPointers(std::bitset<MAX_POINTER_ID + 1> newPointerIds,
     // Ensure that the new set of pointers doesn't overlap with the current set of pointers.
     if ((getPointerIds() & newPointerIds).any()) {
         LOG(ERROR) << __func__ << " - overlap with incoming pointers "
-                    << bitsetToString(newPointerIds) << " in " << *this;
+                   << bitsetToString(newPointerIds) << " in " << *this;
         return;
     }
 

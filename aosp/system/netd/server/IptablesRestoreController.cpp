@@ -357,4 +357,3 @@ int IptablesRestoreController::execute(const IptablesTarget target, const std::s
 int IptablesRestoreController::getIpRestorePid(const IptablesProcessType type) {
     return type == IPTABLES_PROCESS ? mIpRestore->pid : mIp6Restore->pid;
 }
-

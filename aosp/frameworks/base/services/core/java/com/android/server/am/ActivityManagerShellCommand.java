@@ -4542,11 +4542,11 @@ final class ActivityManagerShellCommand extends ShellCommand {
             pw.println("  capabilities [--protobuf]");
             pw.println("         Output am supported features (text format). Options are:");
             pw.println("         --protobuf: format output using protobuffer");
-            HwActivityManagerShellCommand.onHelp(pw);
             pw.println("  update-config [--locale <LANGUAGE_TAGS>]");
             pw.println("      upate the configuration and any recent configurations of the device.");
             pw.println("      --locale <LANGUAGE_TAGS>]: update system_locales settings provider and locale list by language-tags.");
             pw.println("        for example:'--locale zh-CN,en-US'.");
+            HwActivityManagerShellCommand.onHelp(pw);
             Intent.printIntentArgsHelp(pw, "");
         }
     }

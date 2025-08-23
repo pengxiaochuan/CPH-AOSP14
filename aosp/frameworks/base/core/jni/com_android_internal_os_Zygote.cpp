@@ -2822,7 +2822,6 @@ static void com_android_internal_os_Zygote_nativeInitNativeState(JNIEnv* env, jc
   if (is_selinux_enabled()) {
       selinux_android_seapp_context_init();
   }
-
   /*
    * Storage Initialization
    */
