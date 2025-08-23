@@ -2,6 +2,9 @@
 # Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
 # Description: common config
 #
+CONFIG_ENABLE_CME=y
+CONFIG_ENABLE_HW_AUDIO=y
+CONFIG_ENABLE_HW_SENSOR=y
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
