@@ -1,0 +1,25 @@
+soong_config_module_type {
+    name: "config_java_defaults",
+    module_type: "java_defaults",
+    config_namespace: "config",
+    bool_variables: ["root_manager"],
+    properties: ["srcs"],
+}
+
+config_java_defaults {
+    name: "config_defaults",
+    soong_config_variables: {
+        root_manager: {
+            srcs: ["y/EnableRootManager.java"],
+            conditions_default: {
+                srcs: ["n/EnableRootManager.java"],
+            },
+        },
+    },
+}
+
+java_library {
+    name: "framework.config-vendor",
+    defaults: ["config_defaults"],
+    installable: false,
+}

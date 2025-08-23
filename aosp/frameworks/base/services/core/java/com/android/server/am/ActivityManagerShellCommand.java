@@ -211,6 +211,8 @@ final class ActivityManagerShellCommand extends ShellCommand {
 
     final boolean mDumping;
 
+    HwActivityManagerShellCommand mHwActivityManagerShellCommand;
+
     private static final String[] CAPABILITIES = {"start.suspend"};
 
 
@@ -220,6 +222,15 @@ final class ActivityManagerShellCommand extends ShellCommand {
         mInternal = service;
         mPm = AppGlobals.getPackageManager();
         mDumping = dumping;
+        mHwActivityManagerShellCommand = new HwActivityManagerShellCommand(this, mInternal);
+    }
+
+    @Override
+    public int handleDefaultCommands(String cmd) {
+        if (mHwActivityManagerShellCommand.onCommand(cmd) == -1) {
+            return super.handleDefaultCommands(cmd);
+        }
+        return 0;
     }
 
     @Override
@@ -4535,6 +4546,7 @@ final class ActivityManagerShellCommand extends ShellCommand {
             pw.println("      upate the configuration and any recent configurations of the device.");
             pw.println("      --locale <LANGUAGE_TAGS>]: update system_locales settings provider and locale list by language-tags.");
             pw.println("        for example:'--locale zh-CN,en-US'.");
+            HwActivityManagerShellCommand.onHelp(pw);
             Intent.printIntentArgsHelp(pw, "");
         }
     }
