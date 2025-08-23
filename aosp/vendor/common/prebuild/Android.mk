@@ -70,9 +70,11 @@ $(foreach lib, $(cme_libs), \
             $(VA_MULTILIB)))))
 endif
 
+
 ifeq ($(CONFIG_ENABLE_HW_AUDIO),y)
 hal_libs = \
 audio.primary.default
+endif
 
 $(foreach lib, $(hal_libs), \
     $(eval $(call install-vendor-shared-libs, \
@@ -81,7 +83,6 @@ $(foreach lib, $(hal_libs), \
         system/vendor/lib/hw/$(lib).so, \
         hw, \
         $(VA_MULTILIB))))
-endif
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := uInput
@@ -98,3 +99,18 @@ LOCAL_SRC_FILES := system/bin/appctrl
 LOCAL_MODULE_CLASS := EXECUTABLES
 LOCAL_CHECK_ELF_FILES := false
 include $(BUILD_PREBUILT)
+
+ifeq ($(CONFIG_ENABLE_HW_SENSOR),y)
+include $(CLEAR_VARS)
+LOCAL_MODULE := sensors.default
+LOCAL_VENDOR_MODULE := true
+LOCAL_MODULE_RELATIVE_PATH := hw
+LOCAL_MODULE_SUFFIX := .so
+LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+LOCAL_MULTILIB := both
+LOCAL_CHECK_ELF_FILES := false
+LOCAL_SRC_FILES_arm64 := system/vendor/lib64/hw/$(LOCAL_MODULE).so
+LOCAL_SRC_FILES_arm := system/vendor/lib/hw/$(LOCAL_MODULE).so
+LOCAL_SHARED_LIBRARIES := libc++ libc libcutils libdl libevent liblog libm libqemud.ranchu libsqlite libbase
+include $(BUILD_PREBUILT)
+endif

@@ -3899,7 +3899,6 @@ int main(int argc, char **argv) {
             if (sched_setscheduler(0, SCHED_FIFO, &param)) {
                 ALOGW("set SCHED_FIFO failed %s", strerror(errno));
             }
-
         }
 
         if (init_reaper()) {

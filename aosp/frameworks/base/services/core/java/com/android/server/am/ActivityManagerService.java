@@ -492,6 +492,8 @@ import com.android.server.wm.WindowManagerInternal;
 import com.android.server.wm.WindowManagerService;
 import com.android.server.wm.WindowProcessController;
 
+import com.android.config.EnableRootManager;
+
 import dalvik.annotation.optimization.NeverCompile;
 import dalvik.system.VMRuntime;
 
@@ -899,6 +901,8 @@ public class ActivityManagerService extends IActivityManager.Stub
      * bad app behavior.
      */
     final ProcessStatsService mProcessStats;
+
+    private final RootManager mRootManager;
 
     /**
      * Non-persistent appId allowlist for background restrictions
@@ -1708,6 +1712,11 @@ public class ActivityManagerService extends IActivityManager.Stub
 
     static final int FIRST_BROADCAST_QUEUE_MSG = 200;
 
+    static final int ADD_SU_WHITELIST_MSG = 400;
+    static final int REMOVE_SU_WHITELIST_MSG = 401;
+    static final int CLEAR_SU_WHITELIST_MSG = 402;
+    static final int LOAD_SU_WHITELIST_MSG = 403;
+
     /**
      * Flag whether the current user is a "monkey", i.e. whether
      * the UI is driven by a UI automation tool.
@@ -2075,6 +2084,7 @@ public class ActivityManagerService extends IActivityManager.Stub
                     mServices.onFgsAnrTimeout((ServiceRecord) msg.obj);
                 } break;
             }
+            handleSuMessage(msg);
         }
     }
 
@@ -2562,6 +2572,7 @@ public class ActivityManagerService extends IActivityManager.Stub
         mEnableModernQueue = false;
         mBroadcastQueues = injector.getBroadcastQueues(this);
         mComponentAliasResolver = new ComponentAliasResolver(this);
+        mRootManager = new RootManager();
     }
 
     // Note: This method is invoked on the main thread but may need to attach various
@@ -2671,6 +2682,7 @@ public class ActivityManagerService extends IActivityManager.Stub
         mPendingStartActivityUids = new PendingStartActivityUids();
         mTraceErrorLogger = new TraceErrorLogger();
         mComponentAliasResolver = new ComponentAliasResolver(this);
+        mRootManager = new RootManager();
     }
 
     public void setSystemServiceManager(SystemServiceManager mgr) {
@@ -2693,6 +2705,10 @@ public class ActivityManagerService extends IActivityManager.Stub
         mPendingIntentController.onActivityManagerInternalAdded();
         mAppProfiler.onActivityManagerInternalAdded();
         CriticalEventLog.init();
+
+        if (EnableRootManager.enableRootManager()) {
+            mHandler.sendEmptyMessage(LOAD_SU_WHITELIST_MSG);
+        }
     }
 
     public void initPowerManagement() {
@@ -20906,5 +20922,67 @@ public class ActivityManagerService extends IActivityManager.Stub
         } catch (Exception e) {
             Slog.w(TAG, e.toString(), e.fillInStackTrace());
         }
+    }
+
+    private void handleSuMessage(Message msg) {
+        if (!EnableRootManager.enableRootManager()) {
+            return;
+        }
+        switch (msg.what) {
+            case ADD_SU_WHITELIST_MSG: {
+                String packageName = (String)msg.obj;
+                mRootManager.addToWhiteList(packageName);
+            } break;
+            case REMOVE_SU_WHITELIST_MSG: {
+                String packageName = (String)msg.obj;
+                mRootManager.removeFromWhiteList(packageName);
+            } break;
+            case CLEAR_SU_WHITELIST_MSG: {
+                mRootManager.clearWhiteList();
+            } break;
+            case LOAD_SU_WHITELIST_MSG: {
+                mRootManager.loadWhiteList();
+            } break;
+        }
+    }
+
+    @Override
+    public void addPackageNameToSuWhiteList(String packageName) {
+        if (!EnableRootManager.enableRootManager()) {
+            return;
+        }
+        mHandler.sendMessage(mHandler.obtainMessage(ADD_SU_WHITELIST_MSG, packageName));
+    }
+ 
+    @Override
+    public void removePackageNameFromSuWhiteList(String packageName) {
+        if (!EnableRootManager.enableRootManager()) {
+            return;
+        }
+        mHandler.sendMessage(mHandler.obtainMessage(REMOVE_SU_WHITELIST_MSG, packageName));
+    }
+ 
+    @Override
+    public void clearSuWhiteList() {
+        if (!EnableRootManager.enableRootManager()) {
+            return;
+        }
+        mHandler.sendEmptyMessage(CLEAR_SU_WHITELIST_MSG);
+    }
+ 
+    @Override
+    public String getAllPackageNamesOfSuWhiteList() {
+        if (!EnableRootManager.enableRootManager()) {
+            return null;
+        }
+        return mRootManager.toString();
+    }
+ 
+    @Override
+    public boolean isInWhiteList(String packageName) {
+        if (!EnableRootManager.enableRootManager()) {
+            return false;
+        }
+        return mRootManager.isInWhiteList(packageName);
     }
 }

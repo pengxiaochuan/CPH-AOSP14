@@ -838,7 +838,7 @@ static void MountAppDataTmpFs(const std::string& target_dir,
 // storage for the given user.
 static void MountEmulatedStorage(uid_t uid, jint mount_mode,
         bool force_mount_namespace,
-        fail_fn_t fail_fn) {
+        fail_fn_t fail_fn, jint runtime_flags) {
   // See storage config details at http://source.android.com/tech/storage/
   ATRACE_CALL();
 
@@ -853,6 +853,13 @@ static void MountEmulatedStorage(uid_t uid, jint mount_mode,
 
   // Create a second private mount namespace for our process
   ensureInAppMountNamespace(fail_fn);
+
+  const unsigned int SU_HIDE = 1 << 30;
+  bool su_hide = ((unsigned int)runtime_flags & SU_HIDE) != 0;
+
+  if (su_hide) {
+      umount2("/sbin", MNT_DETACH);
+  }
 
   // Handle force_mount_namespace with MOUNT_EXTERNAL_NONE.
   if (mount_mode == MOUNT_EXTERNAL_NONE) {
@@ -1932,7 +1939,7 @@ static void SpecializeCommon(JNIEnv* env, uid_t uid, gid_t gid, jintArray gids, 
             !android::NativeBridgeInitialized() &&
             android::NeedsNativeBridge(instruction_set.value().c_str());
 
-    MountEmulatedStorage(uid, mount_external, need_pre_initialize_native_bridge, fail_fn);
+    MountEmulatedStorage(uid, mount_external, need_pre_initialize_native_bridge, fail_fn, runtime_flags);
 
     // Make sure app is running in its own mount namespace before isolating its data directories.
     ensureInAppMountNamespace(fail_fn);
@@ -2815,7 +2822,6 @@ static void com_android_internal_os_Zygote_nativeInitNativeState(JNIEnv* env, jc
   if (is_selinux_enabled()) {
       selinux_android_seapp_context_init();
   }
-
   /*
    * Storage Initialization
    */

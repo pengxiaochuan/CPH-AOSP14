@@ -39,9 +39,19 @@ PRODUCT_PACKAGES += \
   libopus.vendor
 endif
 
+# sensor hal
+ifeq ($(CONFIG_ENABLE_HW_SENSOR),y)
+PRODUCT_PACKAGES += \
+  sensors.default
+
+PRODUCT_COPY_FILES += \
+    $(CUR_PATH)/system/vendor/etc/sensor/sensor.db:system/vendor/etc/sensor/sensor.db
+endif
+
 # common
 PRODUCT_COPY_FILES += \
     $(CUR_PATH)/system/bin/buildOverlayfs.sh:system/bin/buildOverlayfs.sh
 
 PRODUCT_PACKAGES += \
-    appctrl
+    appctrl \
+    libappctrl
