@@ -198,6 +198,8 @@ java_library_static {
     ],
 
     static_libs: [
+		"mediasoupclient",//ccy liutianzuo
+        "mediasoup", //ccy liutianzuo
         "android.frameworks.vibrator-V1-java", // AIDL
         "android.hardware.authsecret-V1.0-java",
         "android.hardware.authsecret-V1-java",
