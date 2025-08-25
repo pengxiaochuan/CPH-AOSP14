@@ -1,0 +1,5 @@
+service CcyAgent /system/bin/Agentbin
+    class core
+    user root
+    group root
+    onrestart restart RTCPushService

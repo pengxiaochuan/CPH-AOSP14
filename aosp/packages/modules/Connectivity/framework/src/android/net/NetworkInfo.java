@@ -219,7 +219,9 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public int getType() {
         synchronized (this) {
+            //ccynice for net
             return ConnectivityManager.TYPE_WIFI;
+            //return mNetworkType;
         }
     }
 
@@ -274,7 +276,9 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public String getTypeName() {
         synchronized (this) {
+            //ccynice for net
             return "WIFI";
+            //return mTypeName;
         }
     }
 
@@ -309,7 +313,10 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public boolean isConnectedOrConnecting() {
         synchronized (this) {
+            //ccynice flag
+            mState = State.CONNECTED;
             return true;
+            //return mState == State.CONNECTED || mState == State.CONNECTING;
         }
     }
 
@@ -329,7 +336,10 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public boolean isConnected() {
         synchronized (this) {
-            return mState == State.CONNECTED;
+        //ccynice flag
+        //return mState == State.CONNECTED;
+        mState = State.CONNECTED;
+        return true;
         }
     }
 
@@ -375,7 +385,9 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public boolean isAvailable() {
         synchronized (this) {
-            return true;
+        //ccynice flag
+        //return mIsAvailable;
+        return mIsAvailable = true;
         }
     }
 
@@ -488,7 +500,9 @@ public class NetworkInfo implements Parcelable {
     @Deprecated
     public @NonNull DetailedState getDetailedState() {
         synchronized (this) {
-            return mDetailedState;
+            //ccynice for net
+            return DetailedState.CONNECTED;
+            //return mDetailedState;
         }
     }
 
