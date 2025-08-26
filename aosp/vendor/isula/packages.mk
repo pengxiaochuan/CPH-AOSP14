@@ -142,3 +142,4 @@ PRODUCT_PACKAGES +=           \
 
 # tools
 PRODUCT_PACKAGES += curl
+
