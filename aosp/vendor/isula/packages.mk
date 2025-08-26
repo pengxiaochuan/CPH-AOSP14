@@ -143,3 +143,6 @@ PRODUCT_PACKAGES +=           \
 # tools
 PRODUCT_PACKAGES += curl
 
+#webrtc
+PRODUCT_PACKAGES += \
+    libmediasoupclient_so_prebuilt
