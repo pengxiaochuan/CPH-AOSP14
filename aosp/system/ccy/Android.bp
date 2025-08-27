@@ -1,10 +1,7 @@
 //文件位置：vendor/ccy/Android.bp
 //预编译共享库模块定义
 cc_prebuilt_library_shared {
-    name: "libmediasoupclient_so_prebuilt",
-    
-    // 指定这是 vendor 分区专用的库
-    vendor: false,
+    name: "libmediasoupclient_so",
     
     // 指定源文件路径（相对于此 Android.bp 文件）
     srcs: ["arm64-v8a/libmediasoupclient_so.so"],
@@ -13,14 +10,12 @@ cc_prebuilt_library_shared {
     compile_multilib: "64",
     
     // 标记为专有软件（非开源）
-    proprietary: true,
-    
-    // 设置目标安装路径（根据您的需求选择）
-    // 通常 vendor 库安装在 /vendor/lib64/
-    relative_install_path: "/system/lib64/",
+    //proprietary: true,
     
     // 可选：如果需要导出头文件
     // export_include_dirs: ["include"],
+   
+    check_elf_files: false, 
     
     // 确保库文件可被其他进程加载
     strip: {
