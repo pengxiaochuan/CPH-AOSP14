@@ -22,9 +22,6 @@ cc_prebuilt_library_shared {
     // 可选：如果需要导出头文件
     // export_include_dirs: ["include"],
     
-    // 可选：设置版本信息
-    version: "1.0.0",
-    
     // 确保库文件可被其他进程加载
     strip: {
         none: true,
