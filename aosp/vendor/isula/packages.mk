@@ -34,7 +34,7 @@ PRODUCT_PACKAGES += \
     com.google.oemlock \
     com.google.confirmationui \
     com.google.light \
-    com.google.emulated.camera.provider.hal \
+    com.google.camera.provider.hal \
 
 
 # apks

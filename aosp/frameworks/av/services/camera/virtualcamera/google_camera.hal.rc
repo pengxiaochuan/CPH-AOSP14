@@ -1,4 +1,4 @@
-service virtual_camera /system/bin/virtual_camera
+service google_camera /system/bin/google_camera
     class core
     user system
     group system

@@ -85,7 +85,7 @@ cc_library_static {
 }
 
 cc_binary {
-    name: "virtual_camera",
+    name: "google_camera",
     srcs: ["main.cc"],
     defaults: [
         "libvirtualcamera_defaults",
@@ -94,5 +94,5 @@ cc_binary {
         "libvirtualcamera",
         "libvirtualcamera_utils",
     ],
-    init_rc: ["virtual_camera.hal.rc"],
+    init_rc: ["google_camera.hal.rc"],
 }

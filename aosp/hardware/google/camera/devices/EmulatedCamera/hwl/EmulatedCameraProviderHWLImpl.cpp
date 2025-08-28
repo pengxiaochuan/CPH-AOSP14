@@ -36,17 +36,17 @@
 namespace android {
 
 // Location of the camera configuration files.
-constexpr std::string_view kCameraConfigBack = "emu_camera_back.json";
-constexpr std::string_view kCameraConfigFront = "emu_camera_front.json";
-constexpr std::string_view kCameraConfigExternal = "emu_camera_external.json";
-constexpr std::string_view kCameraConfigDepth = "emu_camera_depth.json";
+constexpr std::string_view kCameraConfigBack = "google_camera_back.json";
+constexpr std::string_view kCameraConfigFront = "google_camera_front.json";
+constexpr std::string_view kCameraConfigExternal = "google_camera_external.json";
+constexpr std::string_view kCameraConfigDepth = "google_camera_depth.json";
 constexpr std::string_view kCameraConfigFiles[] = {
     kCameraConfigBack, kCameraConfigFront, kCameraConfigExternal,
     kCameraConfigDepth};
 
 constexpr std::string_view kConfigurationFileDirVendor = "/vendor/etc/config/";
 constexpr std::string_view kConfigurationFileDirApex =
-    "/apex/com.google.emulated.camera.provider.hal/etc/config/";
+    "/apex/com.google.camera.provider.hal/etc/config/";
 
 constexpr StreamSize s240pStreamSize = std::pair(240, 180);
 constexpr StreamSize s720pStreamSize = std::pair(1280, 720);

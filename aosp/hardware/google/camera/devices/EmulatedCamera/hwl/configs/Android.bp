@@ -27,25 +27,25 @@ prebuilt_defaults {
 }
 
 prebuilt_etc {
-    name: "emu_camera_back.json",
-    src: "emu_camera_back.json",
+    name: "google_camera_back.json",
+    src: "google_camera_back.json",
     defaults: ["emu_camera_config_defaults"],
 }
 
 prebuilt_etc {
-    name: "emu_camera_depth.json",
-    src: "emu_camera_depth.json",
+    name: "google_camera_depth.json",
+    src: "google_camera_depth.json",
     defaults: ["emu_camera_config_defaults"],
 }
 
 prebuilt_etc {
-    name: "emu_camera_front.json",
-    src: "emu_camera_front.json",
+    name: "google_camera_front.json",
+    src: "google_camera_front.json",
     defaults: ["emu_camera_config_defaults"],
 }
 
 prebuilt_etc {
-    name: "emu_camera_external.json",
-    src: "emu_camera_external.json",
+    name: "google_camera_external.json",
+    src: "google_camera_external.json",
     defaults: ["emu_camera_config_defaults"],
 }
