@@ -27,6 +27,8 @@ PRODUCT_FULL_TREBLE_OVERRIDE := true
 PRODUCT_ENABLE_UFFD_GC := true
 PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/common/certificates/releasekey
 PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
+PRODUCT_SOONG_NAMESPACES += hardware/google/camera
+PRODUCT_SOONG_NAMESPACES += hardware/google/camera/devices/EmulatedCamera
 PRODUCT_PACKAGE_OVERLAYS := vendor/common/overlay
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.zygote=zygote64_32
 

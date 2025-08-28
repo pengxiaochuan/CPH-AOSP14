@@ -664,6 +664,10 @@ status_t EmulatedSensor::StartUp(
       kElectronsPerLuxSecond, device_chars->second.orientation,
       device_chars->second.is_front_facing);
   jpeg_compressor_ = std::make_unique<JpegCompressor>();
+  int orientation = device_chars->second.orientation;
+
+  vmi_camera_ = VmiCameraFactory::CreateVmiCamera(logical_camera_id_, orientation);
+  vmi_camera_->Init();
 
   auto res = run(LOG_TAG, ANDROID_PRIORITY_URGENT_DISPLAY);
   if (res != OK) {
@@ -679,6 +683,8 @@ status_t EmulatedSensor::ShutDown() {
   if (res != OK) {
     ALOGE("Unable to shut down sensor capture thread: %d", res);
   }
+  vmi_camera_->StopPreview();
+  start_preview_done_ = false;
   return res;
 }
 
@@ -1129,10 +1135,11 @@ bool EmulatedSensor::threadLoop() {
                                  .planes = (*b)->plane.img_y_crcb};
           bool rotate = device_settings->second.rotate_and_crop ==
                         ANDROID_SCALER_ROTATE_AND_CROP_90;
+          int fps = 1000000000LL / frame_duration;
           auto ret =
               ProcessYUV420(yuv_input, yuv_output, device_settings->second.gain,
                             process_type, device_settings->second.zoom_ratio,
-                            rotate, (*b)->color_space, device_chars->second);
+                            rotate, (*b)->color_space, device_chars->second, fps);
           if (ret != 0) {
             (*b)->stream_buffer.status = BufferStatus::kError;
           }
@@ -1767,11 +1774,12 @@ status_t EmulatedSensor::ProcessYUV420(const YUV420Frame& input,
                                        ProcessType process_type,
                                        float zoom_ratio, bool rotate_and_crop,
                                        int32_t color_space,
-                                       const SensorCharacteristics& chars) {
+                                       const SensorCharacteristics& chars, int fps) {
   ATRACE_CALL();
   size_t input_width, input_height;
   YCbCrPlanes input_planes, output_planes;
-  std::vector<uint8_t> temp_yuv, temp_output_uv, temp_input_uv;
+  std::vector<uint8_t> temp_output_uv, temp_input_uv;
+  std::unique_ptr<uint8_t[]> buffer = nullptr;
 
   // Overwrite HIGH_QUALITY to REGULAR for Emulator if property
   // ro.boot.qemu.camera_hq_edge_processing is false;
@@ -1779,6 +1787,8 @@ status_t EmulatedSensor::ProcessYUV420(const YUV420Frame& input,
       !property_get_bool("ro.boot.qemu.camera_hq_edge_processing", true)) {
     process_type = REGULAR;
   }
+
+  process_type = REGULAR;
 
   size_t bytes_per_pixel = output.planes.bytesPerPixel;
   switch (process_type) {
@@ -1820,8 +1830,19 @@ status_t EmulatedSensor::ProcessYUV420(const YUV420Frame& input,
       zoom_ratio = std::max(1.f, zoom_ratio);
       input_width = EmulatedScene::kSceneWidth * aspect_ratio;
       input_height = EmulatedScene::kSceneHeight;
-      temp_yuv.reserve((input_width * input_height * 3 * bytes_per_pixel) / 2);
-      auto temp_yuv_buffer = temp_yuv.data();
+      if (!start_preview_done_) {
+        if (vmi_camera_->StartPreview(output.width, output.height, fps) < 0) {
+          ALOGI("StartPreview fail!");
+          return -1;
+        }
+        start_preview_done_ = true;
+      }
+      buffer = vmi_camera_->GetFrame(input_width, input_height, bytes_per_pixel);
+      if (buffer == nullptr) {
+        ALOGI("GetFrame fail!");
+        return -1;
+      }
+      auto temp_yuv_buffer = buffer.get();
       input_planes = {
           .img_y = temp_yuv_buffer,
           .img_cb =
@@ -1833,8 +1854,10 @@ status_t EmulatedSensor::ProcessYUV420(const YUV420Frame& input,
               static_cast<uint32_t>(input_width * bytes_per_pixel) / 2,
           .cbcr_step = 1,
           .bytesPerPixel = bytes_per_pixel};
-      CaptureYUV420(input_planes, input_width, input_height, gain, zoom_ratio,
-                    rotate_and_crop, color_space, chars);
+      if (vmi_camera_->Simulate()) {
+        CaptureYUV420(input_planes, input_width, input_height, gain, zoom_ratio,
+                     rotate_and_crop, color_space, chars);
+      }
   }
 
   output_planes = output.planes;

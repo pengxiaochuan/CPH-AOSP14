@@ -31,6 +31,7 @@
 #include "EmulatedTorchState.h"
 #include "utils/HWLUtils.h"
 #include "vendor_tag_defs.h"
+#include "VmiAgent.h"
 
 namespace android {
 
@@ -824,6 +825,7 @@ status_t EmulatedCameraProviderHwlImpl::Initialize() {
     logical_id++;
   }
 
+  android::VmiAgent::GetInstance()->Init("VIRTUAL_CAMERA");
   return OK;
 }
 

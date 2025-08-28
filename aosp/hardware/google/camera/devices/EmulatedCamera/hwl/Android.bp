@@ -50,6 +50,7 @@ cc_defaults {
         "libui",
         "libutils",
         "libyuv",
+        "libvmicamera",
     ],
     static_libs: [
         "android.hardware.camera.common@1.0-helper",
@@ -81,7 +82,6 @@ cc_library_static {
     name: "libgooglecamerahwl_sensor_impl",
     owner: "google",
     proprietary: true,
-    host_supported: true,
 
     srcs: [
         "EmulatedScene.cpp",
@@ -103,6 +103,7 @@ cc_library_static {
         "libjpeg",
         "liblog",
         "libyuv",
+        "libvmicamera",
     ],
 
     static_libs: [

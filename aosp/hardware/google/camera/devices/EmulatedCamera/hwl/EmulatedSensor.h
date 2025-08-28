@@ -88,6 +88,7 @@
 #include "utils/StreamConfigurationMap.h"
 #include "utils/Thread.h"
 #include "utils/Timers.h"
+#include "VmiCamera.h"
 
 namespace android {
 
@@ -443,7 +444,7 @@ class EmulatedSensor : private Thread, public virtual RefBase {
                          uint32_t gain, ProcessType process_type,
                          float zoom_ratio, bool rotate_and_crop,
                          int32_t color_space,
-                         const SensorCharacteristics& chars);
+                         const SensorCharacteristics& chars, int fps = 0);
 
   inline int32_t ApplysRGBGamma(int32_t value, int32_t saturation);
   inline int32_t ApplySMPTE170MGamma(int32_t value, int32_t saturation);
@@ -467,6 +468,8 @@ class EmulatedSensor : private Thread, public virtual RefBase {
   }
 
   nsecs_t getSystemTimeWithSource(uint32_t timestamp_source);
+  std::unique_ptr<VmiCamera> vmi_camera_ = nullptr;
+  std::atomic_bool start_preview_done_ = false;
 };
 
 }  // namespace android
