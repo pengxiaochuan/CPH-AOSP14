@@ -1094,7 +1094,8 @@ on boot && property:suspend.disable_sync_on_suspend=true
 on boot
     # Once everything is setup, no need to modify /.
     # The bind+remount combination allows this to work in containers.
-    mount rootfs rootfs / remount bind ro nodev
+    # mount rootfs rootfs / remount bind ro nodev #modify for test by wmzhao
+    mount rootfs rootfs / remount bind rw nodev
 
     # basic network init
     ifup lo

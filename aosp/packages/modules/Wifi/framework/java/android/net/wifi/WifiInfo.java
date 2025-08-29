@@ -809,7 +809,8 @@ public class WifiInfo implements TransportInfo, Parcelable {
         }
 
         String wifiGenCode = "";
-        wifiGenCode = SystemProperties.get("sys.prop.writewifissid");
+	//ccynice
+        wifiGenCode = SystemProperties.get("persisty.sys.prop.writewifissid");
         if (wifiGenCode == null || wifiGenCode.length() == 0) {
             wifiGenCode = "wifi-access5G";
         }
