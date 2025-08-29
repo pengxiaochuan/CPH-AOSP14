@@ -527,4 +527,20 @@ int __system_property_set(const char* key, const char* value) {
   g_properties[key] = value;
   return 0;
 }
+```   
+
+##### 13. system目录可以修改
+
+开发调试阶段需要修改system目录，单个二进制替换，生产不推荐system目录可修改。
+
+修改  aosp/system/core/rootdir/init.rc    
 ```
+mount rootfs rootfs / remount bind ro nodev     
+调整    
+mount rootfs rootfs / remount bind rw nodev   
+
+```  
+
+
+
+
