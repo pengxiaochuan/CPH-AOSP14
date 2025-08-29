@@ -18,3 +18,36 @@ cc_prebuilt_library_shared {
         "libutils",
     ],
 }
+
+cc_prebuilt_library_shared {
+    name: "libvmicamera",
+    vendor: true,
+    arch: {
+        arm: {
+            srcs: ["system/lib64/libvmicamera.so"],
+        },
+        arm64: {
+            srcs: ["system/lib64/libvmicamera.so"],
+        },
+    },
+    compile_multilib: "both",
+    check_elf_files: false,
+    export_include_dirs: ["include"],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libui",
+        "libutils",
+        "libbinder_ndk",
+        "libmediandk",
+        "libavcodec",
+        "libswresample",
+        "libswscale",
+        "libavutil",
+        "va_drv_video",
+        "libc++_shared",
+        "libvaccrt",
+        "libjpeg",
+        "libpng",
+    ],
+}
