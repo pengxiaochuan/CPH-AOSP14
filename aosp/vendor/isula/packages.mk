@@ -34,11 +34,13 @@ PRODUCT_PACKAGES += \
     com.google.oemlock \
     com.google.confirmationui \
     com.google.light \
+    com.google.camera.provider.hal \
 
 
 # apks
 PRODUCT_PACKAGES += \
     Launcher3 \
+    Camera2 \
 
 
 # migrate from goldfish
