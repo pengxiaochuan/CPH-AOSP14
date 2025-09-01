@@ -21,8 +21,6 @@
   "android.control.aeAvailableTargetFpsRanges": [
    "15",
    "15",
-   "7",
-   "30",
    "15",
    "30",
    "30",
@@ -1539,8 +1537,6 @@
   "android.control.aeAvailableTargetFpsRanges": [
    "15",
    "15",
-   "7",
-   "30",
    "15",
    "30",
    "30",
@@ -3023,8 +3019,6 @@
    "15",
    "15",
    "15",
-   "30",
-   "7",
    "30",
    "30",
    "30"
