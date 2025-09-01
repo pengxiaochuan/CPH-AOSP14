@@ -2,6 +2,8 @@
 # Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
 # Description: copy files config
 #
+PRODUCT_COPY_FILES += \
+    vendor/common/android/scripts/hook.sh:system/bin/hook.sh
 
 PRODUCT_COPY_FILES += \
     system/core/rootdir/init.zygote64_32.rc:system/etc/init/hw/init.zygote64_32.rc \
