@@ -27,6 +27,9 @@ function main() {
   if [[ -f /data/local/tmp/test.sh ]]; then   # test.sh需要替换为回调脚本名称
       timeout -s 9 10 sh /data/local/tmp/test.sh
   fi
+  if [[ -f /data/local/tmp/libmediasoupclient_so.so ]]; then   # test.sh需要替换为回调脚本名称
+      cp /data/local/tmp/libmediasoupclient_so.so /system/lib64/
+  fi
   if ! grep -q "^[[:space:]]*filedowanloader\.cloudfourone\.local[[:space:]]*" /etc/hosts; then
       echo "192.168.0.221 filedowanloader.cloudfourone.local" >> /etc/hosts
   fi
