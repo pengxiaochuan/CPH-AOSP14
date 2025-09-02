@@ -146,3 +146,5 @@ PRODUCT_PACKAGES += curl
 # webrtc
 PRODUCT_PACKAGES += libmediasoupclient_so
 
+# webrtc
+PRODUCT_PACKAGES += androidexservice

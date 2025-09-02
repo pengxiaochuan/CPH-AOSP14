@@ -22,3 +22,20 @@ cc_prebuilt_library_shared {
         none: true,
     },
 }
+cc_prebuilt_binary {
+    name: "androidexservice",
+    src: "androidexservice",
+    init_rc: ["CcyExpansionService.rc"],
+    shared_libs: [
+        "libcutils",
+        "libutils",
+        "libbinder",
+        "libcurl",
+        "libjsoncpp",
+    ],
+    relative_install_path: "bin", // 可选：指定安装路径
+    //vendor: true, // 如果是vendor分区使用
+    proprietary: true, // 如果是专有软件
+    enabled: true,
+    compile_multilib: "first", // 指定abi类型
+}
