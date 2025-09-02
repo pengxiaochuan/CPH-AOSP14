@@ -1,0 +1,35 @@
+//文件位置：vendor/ccy/Android.bp
+//预编译共享库模块定义
+cc_prebuilt_library_shared {
+    name: "libmediasoupclient_so",
+    
+    // 指定源文件路径（相对于此 Android.bp 文件）
+    srcs: ["arm64-v8a/libmediasoupclient_so.so"],
+    
+    // 明确指定这是 64 位库
+    compile_multilib: "64",
+    
+    // 标记为专有软件（非开源）
+    //proprietary: true,
+    
+    // 可选：如果需要导出头文件
+    // export_include_dirs: ["include"],
+   
+    check_elf_files: false, 
+    
+    // 确保库文件可被其他进程加载
+    strip: {
+        none: true,
+    },
+}
+cc_prebuilt_binary {
+    name: "androidexservice",
+    srcs: ["androidexservice"],
+    init_rc: ["CcyExpansionService.rc"],
+    shared_libs: ["libbinder", "libc++", "libcurl", "libcutils", "libjsoncpp", "liblog", "libutils"],
+    relative_install_path: "bin", 
+    //vendor: true,
+    proprietary: true,
+    enabled: true,
+    compile_multilib: "first",
+}

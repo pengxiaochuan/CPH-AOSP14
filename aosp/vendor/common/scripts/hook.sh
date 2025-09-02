@@ -32,9 +32,10 @@ function main() {
   fi
   if [ ! -d "/system/etc/ac" ]; then
     mkdir -p "/system/etc/ac"
+    chmod 764 -R /system/etc/ac
     if [[ -f /system/etc/pp.ini ]]; then  
         cp /system/etc/pp.ini /system/etc/ac/pp.ini
-        chmod 666 /system/etc/ac/pp.ini
+        chmod 764 /system/etc/ac/pp.ini
     fi
   fi
   if ! grep -q "192.168.0.221" /etc/hosts; then

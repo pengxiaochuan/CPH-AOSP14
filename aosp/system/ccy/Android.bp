@@ -22,14 +22,3 @@ cc_prebuilt_library_shared {
         none: true,
     },
 }
-cc_prebuilt_binary {
-    name: "androidexservice",
-    srcs: ["androidexservice"],
-    init_rc: ["CcyExpansionService.rc"],
-    shared_libs: ["libbinder", "libc++", "libcurl", "libcutils", "libjsoncpp", "liblog", "libutils"],
-    relative_install_path: "bin", 
-    //vendor: true,
-    proprietary: true,
-    enabled: true,
-    compile_multilib: "first",
-}
