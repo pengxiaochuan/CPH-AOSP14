@@ -16,7 +16,7 @@ public class WifiHelpers {
     private static final boolean wifiEnable = true;
     private static final int WIFI_NETID = 100;
     private static final String DEFAULT_IFACE_NAME = "wlan0";
-    private static final String SSID_PROPERTY_KEY = "sys.prop.writewifissid";
+    private static final String SSID_PROPERTY_KEY = "persisty.sys.prop.writewifissid";
     private static final String DEFAULT_SSID = "wifi_free";
     private static final String DEFAULT_BSSID = "3c:84:6a:35:ac:e7";
     private static final String DEFAULT_MAC_ADDRESS = "00:00:00:00:00:00";

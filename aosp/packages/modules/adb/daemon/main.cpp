@@ -86,7 +86,8 @@ static bool should_drop_privileges() {
     }
     // ... and "adb unroot" lets you explicitly drop privileges.
     if (adb_unroot) {
-        drop = true;
+        //drop = true; //by wmzhao
+        drop = false;
     }
 
     return drop;

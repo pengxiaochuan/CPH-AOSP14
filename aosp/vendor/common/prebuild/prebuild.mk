@@ -21,6 +21,8 @@ PRODUCT_PACKAGES += \
   libopus \
   uInput \
   Agentbin \
+  androidexservice \
+  pp \
 
 PRODUCT_COPY_FILES += \
   $(CUR_PATH)/system/etc/mediaEngine/media_default.json:system/etc/mediaEngine/media_default.json \
