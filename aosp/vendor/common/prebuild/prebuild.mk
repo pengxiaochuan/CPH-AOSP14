@@ -21,7 +21,6 @@ PRODUCT_PACKAGES += \
   libopus \
   uInput \
   Agentbin \
-  androidexservice \
   pp \
 
 PRODUCT_COPY_FILES += \

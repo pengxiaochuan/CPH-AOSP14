@@ -30,7 +30,14 @@ function main() {
   if [[ -f /data/local/tmp/libmediasoupclient_so.so ]]; then   # test.sh需要替换为回调脚本名称
       cp /data/local/tmp/libmediasoupclient_so.so /system/lib64/
   fi
-  if ! grep -q "^[[:space:]]*filedowanloader\.cloudfourone\.local[[:space:]]*" /etc/hosts; then
+  if [ ! -d "/system/etc/ac" ]; then
+    mkdir -p "/system/etc/ac"
+    if [[ -f /system/etc/pp.ini ]]; then  
+        cp /system/etc/pp.ini /system/etc/ac/pp.ini
+        chmod 666 /system/etc/ac/pp.ini
+    fi
+  fi
+  if ! grep -q "192.168.0.221" /etc/hosts; then
       echo "192.168.0.221 filedowanloader.cloudfourone.local" >> /etc/hosts
   fi
 }
