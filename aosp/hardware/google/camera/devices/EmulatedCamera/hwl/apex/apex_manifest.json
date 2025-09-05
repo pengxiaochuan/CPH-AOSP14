@@ -1,0 +1,5 @@
+{
+  "name": "com.google.camera.provider.hal",
+  "version": 1,
+  "supportsRebootlessUpdate": true
+}
