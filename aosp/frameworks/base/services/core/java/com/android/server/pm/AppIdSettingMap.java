@@ -40,7 +40,7 @@ final class AppIdSettingMap {
     private final WatchedSparseArray<SettingBase> mSystemSettings;
     private final SnapshotCache<WatchedSparseArray<SettingBase>> mSystemSettingsSnapshot;
     private int mFirstAvailableAppId = Process.FIRST_APPLICATION_UID;
-    private final AppIdSettingMapHelper settingHelper = new AppIdSettingMapHelper();
+    private final AppIdSettingMapHelper mSettingHelper;
 
     AppIdSettingMap() {
         mNonSystemSettings = new WatchedArrayList<>();
@@ -49,6 +49,7 @@ final class AppIdSettingMap {
         mSystemSettings = new WatchedSparseArray<>();
         mSystemSettingsSnapshot = new SnapshotCache.Auto<>(
                 mSystemSettings, mSystemSettings, "AppIdSettingMap.mSystemSettings");
+        mSettingHelper = new AppIdSettingMapHelper();
     }
 
     AppIdSettingMap(AppIdSettingMap orig) {
@@ -56,12 +57,13 @@ final class AppIdSettingMap {
         mNonSystemSettingsSnapshot = new SnapshotCache.Sealed<>();
         mSystemSettings = orig.mSystemSettingsSnapshot.snapshot();
         mSystemSettingsSnapshot = new SnapshotCache.Sealed<>();
+        mSettingHelper = orig.mSettingHelper;
     }
 
     /** Returns true if the requested AppID was valid and not already registered. */
     public boolean registerExistingAppId(int appId, SettingBase setting, Object name) {
-        if (settingHelper.isAssignAppUid(appId)) {
-            if (!settingHelper.addAssignAppUid(appId, setting)) {
+        if (mSettingHelper.isAssignAppUid(appId)) {
+            if (!mSettingHelper.addAssignAppUid(appId, setting)) {
                 PackageManagerService.reportSettingsProblem(Log.ERROR,
                         "Adding duplicate user id: " + appId
                         + " name=" + name);
@@ -96,9 +98,13 @@ final class AppIdSettingMap {
         return true;
     }
 
+    public boolean isAssignAppUid(int appId) {
+        return mSettingHelper.isAssignAppUid(appId);
+    }
+
     public SettingBase getSetting(int appId) {
-        if (settingHelper.isAssignAppUid(appId)) {
-            return (SettingBase)settingHelper.getAssignUidObject(appId);
+        if (mSettingHelper.isAssignAppUid(appId)) {
+            return (SettingBase)mSettingHelper.getAssignUidObject(appId);
         }
         if (appId >= Process.FIRST_APPLICATION_UID) {
             final int size = mNonSystemSettings.size();
@@ -110,8 +116,8 @@ final class AppIdSettingMap {
     }
 
     public void removeSetting(int appId) {
-        if (settingHelper.isAssignAppUid(appId)) {
-            settingHelper.removeAssignAppUid(appId);
+        if (mSettingHelper.isAssignAppUid(appId)) {
+            mSettingHelper.removeAssignAppUid(appId);
             return;
         }
 
@@ -135,8 +141,8 @@ final class AppIdSettingMap {
     }
 
     public void replaceSetting(int appId, SettingBase setting) {
-        if (settingHelper.isAssignAppUid(appId)) {
-            settingHelper.replaceAssignAppUid(appId, setting);
+        if (mSettingHelper.isAssignAppUid(appId)) {
+            mSettingHelper.replaceAssignAppUid(appId, setting);
             return;
         }
 
@@ -158,12 +164,15 @@ final class AppIdSettingMap {
 
     /** Returns a new AppID or -1 if we could not find an available AppID to assign */
     public int acquireAndRegisterNewAppId(SettingBase obj) {
-        int uid = settingHelper.newAssignAppUid(obj);
+        int uid = mSettingHelper.newAssignAppUid(obj);
         if (uid > 0) {
             return uid;
         }
 
         final int size = mNonSystemSettings.size();
+        if (mSettingHelper.isLastApplicationUid(mFirstAvailableAppId, mNonSystemSettings, size)) {
+            mFirstAvailableAppId = mSettingHelper.getFirstAvailableUid();
+        }
         for (int i = mFirstAvailableAppId - Process.FIRST_APPLICATION_UID; i < size; i++) {
             if (mNonSystemSettings.get(i) == null) {
                 mNonSystemSettings.set(i, obj);
@@ -172,7 +181,7 @@ final class AppIdSettingMap {
         }
 
         // None left?
-        if (size > (settingHelper.getLastApplicationUid() - Process.FIRST_APPLICATION_UID)) {
+        if (size > (mSettingHelper.getLastApplicationUid() - Process.FIRST_APPLICATION_UID)) {
             return -1;
         }
 
