@@ -265,6 +265,8 @@ public class StorageManager {
     public static final int FLAG_STORAGE_EXTERNAL = IInstalld.FLAG_STORAGE_EXTERNAL;
     /** @hide */
     public static final int FLAG_STORAGE_SDK = IInstalld.FLAG_STORAGE_SDK;
+    /** @hide */
+    public static final int FLAG_SKIP_SELINUX_CHECK = IInstalld.FLAG_SKIP_SELINUX_CHECK;
 
     /** {@hide} */
     @IntDef(prefix = "FLAG_STORAGE_",  value = {

@@ -5515,8 +5515,11 @@ public class PackageManagerService implements PackageSender, TestUtilityService 
                 }
 
                 // 发送系统广播
+                final Bundle extras = new Bundle();
+                extras.putInt(Intent.EXTRA_UID, pkgSetting.getAppId());
+                extras.putInt(Intent.EXTRA_USER_HANDLE, UserHandle.getUserId(pkgSetting.getAppId()));
                 mHandler.post(() -> {
-                    mBroadcastHelper.sendPackageBroadcast(Intent.ACTION_PACKAGE_ADDED, pkgLite.packageName, null, 0,
+                    mBroadcastHelper.sendPackageBroadcast(Intent.ACTION_PACKAGE_ADDED, pkgLite.packageName, extras, 0,
                                                             null, null, null, null, null, null, null);
                 });
                 mPackageMonitorCallbackHelper.notifyPackageMonitor(Intent.ACTION_PACKAGE_ADDED,
