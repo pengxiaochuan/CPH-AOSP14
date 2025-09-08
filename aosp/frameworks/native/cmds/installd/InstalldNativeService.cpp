@@ -828,10 +828,12 @@ void fix_app_profile_path(const std::string &packageName, uid_t userId, uid_t ui
 static binder::Status createAppDataDirs(const std::string& path, int32_t uid, int32_t gid,
                                         int32_t previousUid, int32_t cacheGid,
                                         const std::string& seInfo, mode_t targetMode,
-                                        long projectIdApp, long projectIdCache) {
+                                        long projectIdApp, long projectIdCache, int flags) {
     ScopedTrace tracer("create-dirs");
     struct stat st{};
     bool parent_dir_exists = (stat(path.c_str(), &st) == 0);
+
+    bool skip_selinux_cheack = parent_dir_exists ? (flags & FLAG_SKIP_SELINUX_CHECK) : false;
 
     auto cache_path = StringPrintf("%s/%s", path.c_str(), "cache");
     auto code_cache_path = StringPrintf("%s/%s", path.c_str(), "code_cache");
@@ -855,20 +857,20 @@ static binder::Status createAppDataDirs(const std::string& path, int32_t uid, in
     }
 
     // Consider restorecon over contents if label changed
-    if (is_selinux_enabled() && restorecon_app_data_lazy(path, seInfo, uid, parent_dir_exists)) {
+    if (!skip_selinux_cheack && is_selinux_enabled() && restorecon_app_data_lazy(path, seInfo, uid, parent_dir_exists)) {
         return error("Failed to restorecon " + path);
     }
 
     // If the parent dir exists, the restorecon would already have been done
     // as a part of the recursive restorecon above
-    if (parent_dir_exists && !cache_exists
+    if (parent_dir_exists && !cache_exists && !skip_selinux_cheack
             && is_selinux_enabled() && restorecon_app_data_lazy(cache_path, seInfo, uid, false)) {
         return error("Failed to restorecon " + cache_path);
     }
 
     // If the parent dir exists, the restorecon would already have been done
     // as a part of the recursive restorecon above
-    if (parent_dir_exists && !code_cache_exists
+    if (parent_dir_exists && !code_cache_exists && !skip_selinux_cheack
             && is_selinux_enabled() && restorecon_app_data_lazy(code_cache_path, seInfo, uid, false)) {
         return error("Failed to restorecon " + code_cache_path);
     }
@@ -913,7 +915,7 @@ binder::Status InstalldNativeService::createAppDataLocked(
         auto path = create_data_user_ce_package_path(uuid_, userId, pkgname);
 
         auto status = createAppDataDirs(path, uid, uid, previousUid, cacheGid, seInfo, targetMode,
-                                        projectIdApp, projectIdCache);
+                                        projectIdApp, projectIdCache, flags);
         if (!status.isOk()) {
             return status;
         }
@@ -940,7 +942,7 @@ binder::Status InstalldNativeService::createAppDataLocked(
         auto path = create_data_user_de_package_path(uuid_, userId, pkgname);
 
         auto status = createAppDataDirs(path, uid, uid, previousUid, cacheGid, seInfo, targetMode,
-                                        projectIdApp, projectIdCache);
+                                        projectIdApp, projectIdCache, flags);
         if (!status.isOk()) {
             return status;
         }
@@ -1168,7 +1170,7 @@ binder::Status InstalldNativeService::reconcileSdkData(const std::optional<std::
             long projectIdCache = get_project_id(appUid, PROJECT_ID_APP_CACHE_START);
             auto status =
                     createAppDataDirs(path, sandboxUid, AID_NOBODY, previousSandboxUid, cacheGid,
-                                      seInfo, 0700 | S_ISGID, projectIdApp, projectIdCache);
+                                      seInfo, 0700 | S_ISGID, projectIdApp, projectIdCache, 0);
             if (!status.isOk()) {
                 res = status;
                 continue;

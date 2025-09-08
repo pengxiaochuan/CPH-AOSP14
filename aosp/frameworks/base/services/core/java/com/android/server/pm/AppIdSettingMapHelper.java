@@ -18,7 +18,8 @@ import android.os.FileObserver;
 import android.os.Process;
 import android.util.Log;
 
-import java.util.ArrayList;
+import com.android.server.utils.WatchedArrayList;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.io.File;
@@ -78,7 +79,7 @@ public class AppIdSettingMapHelper {
         checkXmlFile();
     }
 
-    public boolean isLastApplicationUid(int mFirstAvailableUid, ArrayList<SettingBase> mUserIds, int sum) {
+    public boolean isLastApplicationUid(int mFirstAvailableUid, WatchedArrayList<SettingBase> mUserIds, int sum) {
         // If mFirstAvailableUid increase to Process.LAST_APPLICATION_UID,
         // just looking for available uid from index 0.
         return (mFirstAvailableUid > Process.LAST_APPLICATION_UID)
@@ -186,6 +187,7 @@ public class AppIdSettingMapHelper {
             return false;
         }
         mAssignUids.put(uid, obj);
+        Log.i(TAG, "Add uid " + uid + " settings success.");
         return true;
     }
 
