@@ -45,6 +45,7 @@
    public static void write(...);
 }
 #ccy keep begin
+-keep class org.webrtc.** { *; }
 -keep public class org.webrtc.** { *; }
 -keep public class org.mediasoup.droid.** { *; }
 #ccy keep end
