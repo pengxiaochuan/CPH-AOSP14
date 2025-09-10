@@ -25,8 +25,5 @@ LOCAL_SANITIZE := hwaddress alignment bounds null unreachable integer
 LOCAL_SANITIZE_DIAG := alignment bounds null unreachable integer
 endif
 
-LOCAL_POST_INSTALL_CMD := \
-        cp $(LOCAL_PATH)/Common/shell/startpp.sh $(TARGET_OUT)/bin && \
-        chmod 755 $(TARGET_OUT)/bin/startpp.sh
 
 include $(BUILD_PREBUILT)  # Changed from BUILD_EXECUTABLE to BUILD_PREBUILT

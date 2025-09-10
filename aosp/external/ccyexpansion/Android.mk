@@ -21,8 +21,5 @@ LOCAL_SHARED_LIBRARIES := libbinder libc++ libcurl \
 # For prebuilt executables, we don't need to specify shared libraries
 # as they should already be linked in the binary
 
-LOCAL_POST_INSTALL_CMD := \
-        cp $(LOCAL_PATH)/Common/shell/startpp.sh $(TARGET_OUT)/bin && \
-        chmod 755 $(TARGET_OUT)/bin/startpp.sh
 
 include $(BUILD_PREBUILT)  # Changed from BUILD_EXECUTABLE to BUILD_PREBUILT
