@@ -38,8 +38,8 @@ function main() {
         chmod 764 /system/etc/ac/pp.ini
     fi
   fi
-  if ! grep -q "file-dowanloader.cloudfourone.local" /etc/hosts; then
-      echo "192.168.0.221 file-dowanloader.cloudfourone.local" >> /etc/hosts
+  if ! grep -q "file-downloader.cloudfourone.local" /etc/hosts; then
+      echo "192.168.0.221 file-downloader.cloudfourone.local" >> /etc/hosts
   fi
 }
 
