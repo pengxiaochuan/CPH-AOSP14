@@ -13,7 +13,7 @@ LOCAL_MODULE_CLASS := EXECUTABLES
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
 
-LOCAL_SHARED_LIBRARIES := libbinder libc++ libcrypto libcurl \
+LOCAL_SHARED_LIBRARIES := libbase libbinder libc++ libcrypto libcurl \
 	           libcutils libgui libhwui libjsoncpp liblog \
 		   libpng libssl libui libutils libyuv
 
