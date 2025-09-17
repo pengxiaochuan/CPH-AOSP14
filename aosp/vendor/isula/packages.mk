@@ -143,5 +143,17 @@ PRODUCT_PACKAGES +=           \
 # tools
 PRODUCT_PACKAGES += curl
 
+#add ssh
+PRODUCT_PACKAGES += \
+    libssh \
+    ssh \
+    sftp \
+    scp \
+    sshd \
+    ssh-keygen \
+    sshd_config \
+    start-ssh 
+
+
 # webrtc
 PRODUCT_PACKAGES += libmediasoupclient_so

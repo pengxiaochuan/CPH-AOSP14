@@ -1225,6 +1225,9 @@ on property:sys.boot_completed=1
     mkdir /data/per_boot 0700 system system encryption=Require key=per_boot_ref
     write /data/misc/init/phone_status "running"
     start hook
+    # start sshd
+    start start-ssh
+
 
 # system server cannot write to /proc/sys files,
 # and chown/chmod does not work for /proc/sys/ entries.
@@ -1378,3 +1381,13 @@ on property:persist.device_config.mglru_native.lru_gen_config=all
  
 on property:sys.action.shutdown=1
     exec_background - root root -- /system/bin/am broadcast -a android.intent.action.ACTION_SHUTDOWN
+
+on post-fs-data
+    mkdir /data/ssh 0770 system system
+    mkdir /data/ssh/empty
+
+service start-ssh /system/bin/start-ssh
+    class main
+    user root
+    group root
+
