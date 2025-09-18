@@ -20,7 +20,10 @@ namespace android {
 
 GrallocSensorBuffer::~GrallocSensorBuffer() {
   if (stream_buffer.buffer != nullptr) {
-    importer_->unlock(stream_buffer.buffer);
+    int release_fence = importer_->unlock(stream_buffer.buffer);
+    if (release_fence >= 0) {
+      importer_->closeFence(release_fence);
+    }
   }
 
   if (acquire_fence_fd >= 0) {
