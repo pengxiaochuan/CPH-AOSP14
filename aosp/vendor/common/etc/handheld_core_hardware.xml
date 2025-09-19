@@ -23,8 +23,8 @@
     <feature name="android.hardware.telephony.gsm" />
 
     <!-- Bluetooth features -->
-    <feature name="android.hardware.bluetooth" />
-    <feature name="android.hardware.bluetooth_le" />
+    <!-- <feature name="android.hardware.bluetooth" /> -->
+    <!-- <feature name="android.hardware.bluetooth_le" /> -->
 
     <!-- Normal ram size-->
     <feature name="android.hardware.ram.normal" />
