@@ -41,6 +41,18 @@ function main() {
   if ! grep -q "file-downloader.cloudfourone.local" /etc/hosts; then
       echo "192.168.0.221 file-downloader.cloudfourone.local" >> /etc/hosts
   fi
+  if [ ! -d "/data/ac" ]; then
+    mkdir -p "/data/ac"
+    chmod 766 -R /data/ac
+  fi
+  if [[ ! -f /data/ac/white_root_uids_list ]]; then  
+    touch /data/ac/white_root_uids_list
+    chmod 766 /data/ac/white_root_uids_list
+  fi
+  if [[ ! -f /data/ac/limit_root_enable ]]; then  
+    touch /data/ac/limit_root_enable
+    chmod 766 /data/ac/limit_root_enable
+  fi
 }
 
 main
