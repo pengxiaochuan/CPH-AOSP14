@@ -1803,7 +1803,7 @@ public class File
 
         //ccynice for root
         int callingUid = Os.getuid();
-        if(callingUid > 10070){
+        if(callingUid > 10050){
             String regex = "(?<![a-zA-Z0-9])su(?![a-zA-Z0-9])";
             Matcher matcher = Pattern.compile(regex).matcher(path);
         
