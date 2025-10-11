@@ -140,7 +140,6 @@ c2_status_t C2SoftRawDec::onFlush_sm() {
 void C2SoftRawDec::process(
         const std::unique_ptr<C2Work> &work,
         const std::shared_ptr<C2BlockPool> &pool) {
-    (void)pool;
     work->result = C2_OK;
     work->workletsProcessed = 1u;
 
@@ -156,7 +155,39 @@ void C2SoftRawDec::process(
     work->worklets.front()->output.buffers.clear();
     work->worklets.front()->output.ordinal = work->input.ordinal;
     if (!work->input.buffers.empty()) {
-        work->worklets.front()->output.buffers.push_back(work->input.buffers[0]);
+        C2ReadView rView = work->input.buffers[0]->data().linearBlocks().front().map().get();
+        size_t inSize = rView.capacity();
+        if (inSize && rView.error()) {
+            ALOGE("read view map failed %d", rView.error());
+            work->result = C2_CORRUPTED;
+            return;
+        }
+
+        if (inSize == 0) {
+            ALOGI("inSize is 0");
+            work->result = C2_BAD_VALUE;
+            return;
+        }
+
+        std::shared_ptr<C2LinearBlock> block;
+        C2MemoryUsage usage = { C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE };
+        c2_status_t err = pool->fetchLinearBlock(
+                            inSize,
+                            usage, &block);
+        if (err != C2_OK) {
+            ALOGE("fetchLinearBlock for Output failed with status %d", err);
+            work->result = C2_NO_MEMORY;
+            return;
+        }
+        C2WriteView wView = block->map().get();
+        if (wView.error()) {
+            ALOGE("write view map failed %d", wView.error());
+            work->result = C2_CORRUPTED;
+            return;
+        }
+
+        memcpy(wView.data(), rView.data(), inSize);
+        work->worklets.front()->output.buffers.push_back(createLinearBuffer(block, 0, inSize));
     }
     if (work->input.flags & C2FrameData::FLAG_END_OF_STREAM) {
         mSignalledEos = true;
