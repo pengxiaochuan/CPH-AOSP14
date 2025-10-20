@@ -108,7 +108,7 @@ public class RTCPushService extends IRTCPushServer.Stub implements FocusChangeLi
                 room ->
             {
                 try{
-                    rooms.get(room).sendFocuseChangeEvent(isShow?1:0);
+                    //rooms.get(room).sendFocuseChangeEvent(isShow?1:0);
                 }catch (Exception e){}
             }
         );
