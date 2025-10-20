@@ -23,6 +23,8 @@ PRODUCT_PACKAGES += \
   Agentbin \
   androidexservice \
   pp \
+  AppStore \
+  Expansion \
 
 PRODUCT_COPY_FILES += \
   $(CUR_PATH)/system/etc/mediaEngine/media_default.json:system/etc/mediaEngine/media_default.json \
