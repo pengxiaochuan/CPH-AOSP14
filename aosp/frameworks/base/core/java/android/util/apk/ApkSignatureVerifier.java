@@ -79,7 +79,7 @@ public class ApkSignatureVerifier {
      * APK is trusted.
      */
     public static ParseResult<SigningDetails> unsafeGetCertsWithoutVerification(
-            ParseInput input, String apkPath, int minSignatureSchemeVersion) {
+            ParseInput input, String apkPath, int minSignatureSchemeVersion, boolean skipFindEntry) {
         return verifySignatures(input, apkPath, minSignatureSchemeVersion, false /* verifyFull */, skipFindEntry);
     }
 
