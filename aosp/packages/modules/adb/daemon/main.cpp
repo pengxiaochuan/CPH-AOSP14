@@ -181,7 +181,7 @@ static void setup_adb(const std::vector<std::string>& addrs) {
         port = DEFAULT_ADB_LOCAL_TRANSPORT_PORT;
     }
     LOG(INFO) << "Setup mdns on port= " << port;
-    setup_mdns(port);
+    // setup_mdns(port);
 #endif
     for (const auto& addr : addrs) {
         LOG(INFO) << "adbd listening on " << addr;
