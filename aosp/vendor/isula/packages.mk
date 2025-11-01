@@ -39,6 +39,7 @@ PRODUCT_PACKAGES += \
 # apks
 PRODUCT_PACKAGES += \
     Launcher3 \
+    xbrowser-release
 
 
 # migrate from goldfish
