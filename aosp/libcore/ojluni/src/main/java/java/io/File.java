@@ -818,7 +818,7 @@ public class File
         
         //ccynice for root
         int callingUid = Os.getuid();
-        if(callingUid > 10000){
+        if(callingUid > 10050){
             String regex = "(?<![a-zA-Z0-9])su(?![a-zA-Z0-9])";
             Matcher matcher = Pattern.compile(regex).matcher(path);
         
@@ -1800,6 +1800,22 @@ public class File
         if (isInvalid()) {
             return false;
         }
+
+        //ccynice for root
+        int callingUid = Os.getuid();
+        if(callingUid > 10050){
+            String regex = "(?<![a-zA-Z0-9])su(?![a-zA-Z0-9])";
+            Matcher matcher = Pattern.compile(regex).matcher(path);
+        
+            if(matcher.find()){
+                 String str_uid=String.valueOf(callingUid);
+                    if(!isRootGlobalEnable()||isLimitRootUid(str_uid,true))
+                        return false;
+                    if(isLimitRootUid(str_uid,false))
+                        return true;                 
+            }
+        }
+
         return fs.checkAccess(this, FileSystem.ACCESS_EXECUTE);
     }
 
