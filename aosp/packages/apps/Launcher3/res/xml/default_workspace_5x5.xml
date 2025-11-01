@@ -65,13 +65,8 @@
             launcher:x="1"
             launcher:y="0" />
 
-        <favorite
-            launcher:className="org.chromium.webview_shell.WebViewBrowserActivity"
-            launcher:packageName="org.chromium.webview_shell"
-            launcher:x="2"
-            launcher:y="0" />
-            
-            
+
+                     
        <favorite
             launcher:className="com.android.calculator2.Calculator"
             launcher:packageName="com.android.calculator2"
