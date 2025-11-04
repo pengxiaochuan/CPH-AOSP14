@@ -54,47 +54,23 @@
         launcher:y="0">
 
         <favorite
-            launcher:packageName="com.android.messaging"
-            launcher:className="com.android.messaging.ui.conversationlist.ConversationListActivity"
-            launcher:x="0"
-            launcher:y="0" />
-
-        <favorite
             launcher:packageName="com.android.deskclock"
             launcher:className="com.android.deskclock.DeskClock"
+            launcher:x="0"
+            launcher:y="0" />
+
+              
+       <favorite
+            launcher:className="com.android.calendar.AllInOneActivity"
+            launcher:packageName="com.android.calendar"
             launcher:x="1"
             launcher:y="0" />
 
-
-                     
-       <favorite
-            launcher:className="com.android.calculator2.Calculator"
-            launcher:packageName="com.android.calculator2"
+        <favorite
+            launcher:className="com.android.quicksearchbox.SearchActivity"
+            launcher:packageName="com.android.quicksearchbox"
             launcher:x="0"
             launcher:y="1" />
-
-        <favorite
-            launcher:className="io.fourone.appstore.MainActivity"
-            launcher:packageName="io.fourone.appstore"
-            launcher:x="1"
-            launcher:y="1" />
-
-        <favorite
-            launcher:className="com.haima.cloudphone.MainActivity"
-            launcher:packageName="com.ccy.expansion"
-            launcher:x="2"
-            launcher:y="1" />
-        <favorite
-            launcher:className="com.android.soundrecorder.SoundRecorder"
-            launcher:packageName="com.android.soundrecorder"
-            launcher:x="0"
-            launcher:y="2" />
-            
-        <favorite
-            launcher:className="com.android.dialer.main.impl.MainActivity"
-            launcher:packageName="com.android.dialer"
-            launcher:x="1"
-            launcher:y="2" />
 
     </folder>
 
