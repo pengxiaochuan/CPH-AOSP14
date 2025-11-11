@@ -15,7 +15,7 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
 
 LOCAL_SHARED_LIBRARIES := libbase libbinder libc++ libcrypto libcurl \
 	           libcutils libgui libhwui libjsoncpp liblog \
-		   libpng libssl libui libutils libyuv
+		   libjpeg libpng libssl libui libutils libyuv
 
 # For prebuilt executables, we don't need to specify shared libraries
 # as they should already be linked in the binary
