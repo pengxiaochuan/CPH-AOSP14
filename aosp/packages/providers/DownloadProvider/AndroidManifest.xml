@@ -120,7 +120,6 @@
 
         <receiver android:name=".DownloadReceiver" android:exported="false">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.UID_REMOVED" />
             </intent-filter>
             <intent-filter>
