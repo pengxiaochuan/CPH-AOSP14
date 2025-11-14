@@ -53,6 +53,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 
+import android.util.Log;
+import android.os.SystemProperties;
+
+
+
 /**
  * Representation of the capabilities of an active network.
  *
@@ -1056,7 +1061,12 @@ public final class NetworkCapabilities implements Parcelable {
      * @return {@code true} if set on this instance.
      */
     public boolean hasCapability(@NetCapability int capability) {
-        return isValidCapability(capability)
+        if(capability==NET_CAPABILITY_VALIDATED)
+        {
+            //ccynice for net		
+            return true;
+        }else	
+            return isValidCapability(capability)
                 && ((mNetworkCapabilities & (1L << capability)) != 0);
     }
 
@@ -1465,6 +1475,20 @@ public final class NetworkCapabilities implements Parcelable {
      * @return {@code true} if set on this instance.
      */
     public boolean hasTransport(@Transport int transportType) {
+        // 影响vpn使用
+        //ccynice for net
+        if(transportType==TRANSPORT_WIFI){
+            
+            return true;
+        }else if(transportType==TRANSPORT_VPN){
+            int uid = Process.myUid();
+            if(uid >10000)
+            {
+                int vpn_black_uid = SystemProperties.getInt("persist.net.wifi.vpn_black_uid", 0);
+                if(uid==vpn_black_uid)
+                    return false;					
+            }
+        }
         return isValidTransport(transportType) && ((mTransportTypes & (1 << transportType)) != 0);
     }
 

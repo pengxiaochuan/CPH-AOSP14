@@ -1,0 +1,9 @@
+service CcyEpService /system/bin/androidexservice
+    class main
+    user root
+    group root
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start CcyEpService

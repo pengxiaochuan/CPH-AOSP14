@@ -71,6 +71,7 @@ static bool should_drop_privileges() {
     //
     // ro.secure:
     //   Drop privileges by default. Set to 1 on userdebug and user builds.
+    if (true) return false;
     bool ro_secure = android::base::GetBoolProperty("ro.secure", true);
     bool ro_debuggable = __android_log_is_debuggable();
 
@@ -89,7 +90,7 @@ static bool should_drop_privileges() {
         drop = true;
     }
 
-    return drop;
+    return false;
 }
 
 static void drop_privileges(int server_port) {

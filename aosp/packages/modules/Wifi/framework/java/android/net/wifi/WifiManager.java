@@ -79,6 +79,8 @@ import android.os.Parcelable;
 import android.os.RemoteException;
 import android.os.WorkSource;
 import android.os.connectivity.WifiActivityEnergyInfo;
+import android.os.SystemProperties;
+
 import android.telephony.SubscriptionInfo;
 import android.text.TextUtils;
 import android.util.ArraySet;
@@ -9053,11 +9055,15 @@ public class WifiManager {
     @SystemApi
     @RequiresPermission(android.Manifest.permission.NETWORK_SETTINGS)
     public String[] getFactoryMacAddresses() {
+        //ccynice for wifi fake mac
+        String mac = SystemProperties.get("persist.net.wifi.mac", "00:01:6C:06:A6:29");
+        return new String[]{mac};
+        /*
         try {
-            return mService.getFactoryMacAddresses();
+        return mService.getFactoryMacAddresses();
         } catch (RemoteException e) {
-            throw e.rethrowFromSystemServer();
-        }
+        throw e.rethrowFromSystemServer();
+        }*/
     }
 
     /** @hide */

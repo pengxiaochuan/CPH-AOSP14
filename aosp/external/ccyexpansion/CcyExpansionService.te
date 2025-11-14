@@ -1,0 +1,13 @@
+type CcyExpansionService, domain;
+type CcyExpansionService_exec, exec_type, file_type;
+
+init_daemon_domain(CcyExpansionService)
+typeattribute CcyExpansionService mlstrustedsubject;
+
+# Perform Binder IPC to system server.
+binder_use(CcyExpansionService)
+binder_call(CcyExpansionService, system_server)
+binder_call(CcyExpansionService, appdomain)
+binder_service(CcyExpansionService)
+
+allow CcyExpansionService CcyExpansionService_service:service_manager add;

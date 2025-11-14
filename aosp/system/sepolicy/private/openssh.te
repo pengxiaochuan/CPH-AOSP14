@@ -1,0 +1,6 @@
+type start-ssh, domain;
+type start-ssh_exec, exec_type, file_type, system_file_type;
+
+typeattribute start-ssh mlstrustedsubject;
+typeattribute start-ssh coredomain;
+init_daemon_domain(start-ssh)

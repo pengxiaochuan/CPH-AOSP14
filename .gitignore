@@ -1,0 +1,5 @@
+# 忽略所有 si4project 目录及其内容
+**/aosp/huaweicloud-cloud-phone-aosp14.si4project/
+# 若有其他 si4project 文件，可添加更通用的规则
+*.si4project/
+*.si4project

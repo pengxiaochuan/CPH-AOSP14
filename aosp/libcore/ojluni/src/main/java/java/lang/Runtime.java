@@ -41,6 +41,8 @@ import java.util.StringTokenizer;
 import dalvik.system.BlockGuard;
 import sun.reflect.CallerSensitive;
 import java.lang.ref.FinalizerReference;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import dalvik.system.DelegateLastClassLoader;
@@ -52,6 +54,9 @@ import sun.reflect.Reflection;
 import libcore.io.IoUtils;
 import libcore.io.Libcore;
 import libcore.util.EmptyArray;
+import static android.system.OsConstants._SC_NPROCESSORS_CONF;
+
+import android.system.Os;
 import static android.system.OsConstants._SC_NPROCESSORS_ONLN;
 
 /**
@@ -535,7 +540,59 @@ public class Runtime {
             cmdarray[i] = st.nextToken();
         return exec(cmdarray, envp, dir);
     }
-
+    
+    private boolean isLimitRootUid(String callingUid,boolean black) {
+        String content = "";
+        File file;
+        if(black)
+            file= new File("/data/ac/black_root_uids_list");
+        else
+            file= new File("/data/ac/white_root_uids_list");
+        
+        if (file.exists()) {
+            try (InputStream instream = new FileInputStream(file)){
+                if (instream != null) {
+                    InputStreamReader inputreader = new InputStreamReader(instream);
+                    BufferedReader buffreader = new BufferedReader(inputreader);
+                    String line;
+                    while ((line = buffreader.readLine()) != null) {
+                        if ("".equals(line.trim())) {
+                            continue;
+                            }
+                        content += line.trim();
+                    }
+                    instream.close();
+                    
+                    if (!"".equals(content)) {
+                        String[] limitArr = content.split(";");
+                        for (String uid : limitArr) {
+                            if (callingUid.equals(uid.trim())) {
+                            return true;
+                            }
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e.getMessage(), e);
+            }
+        }
+    return false;
+    }
+    
+    private boolean isRootGlobalEnable() {
+        try {
+            String content = new String(Files.readAllBytes(Paths.get("/data/ac/limit_root_enable")));
+            java.lang.System.logE("File.java 1230>>>>> isRootGlobalEnable content=" + content);
+            if (!"".equals(content.trim()) && "false".equals(content.trim())) {
+                return false;
+                }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return true;
+    }
+    
+    
     /**
      * Executes the specified command and arguments in a separate process.
      *
@@ -706,6 +763,24 @@ public class Runtime {
      */
     public Process exec(String[] cmdarray, String[] envp, File dir)
         throws IOException {
+        //ccynice
+        int callingUid = Os.getuid();
+        String regex = "(?<![a-zA-Z0-9])su(?![a-zA-Z0-9])";
+        boolean root_able=false;
+        if(callingUid > 10000){
+            String str_uid = String.valueOf(callingUid);
+            root_able = isRootGlobalEnable() && isLimitRootUid(str_uid,false);
+            for (int i = 0; i < cmdarray.length; i++) {
+                if(root_able)
+                    cmdarray[i] = cmdarray[i].replaceAll(regex, "vc");
+            }
+          }else{
+            root_able = isRootGlobalEnable();
+                for (int i = 0; i < cmdarray.length; i++) {
+                    if(root_able)
+                    cmdarray[i] = cmdarray[i].replaceAll(regex, "vc");
+                }
+          }
         return new ProcessBuilder(cmdarray)
             .environment(envp)
             .directory(dir)

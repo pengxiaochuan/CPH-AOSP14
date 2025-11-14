@@ -39,6 +39,7 @@ import android.net.TransportInfo;
 import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.os.SystemProperties;
 import android.os.SystemClock;
 import android.telephony.SubscriptionManager;
 import android.text.TextUtils;
@@ -62,8 +63,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-
-import android.os.SystemProperties;
 
 /**
  * Describes the state of any Wi-Fi connection that is active or
@@ -810,7 +809,8 @@ public class WifiInfo implements TransportInfo, Parcelable {
         }
 
         String wifiGenCode = "";
-        wifiGenCode = SystemProperties.get("sys.prop.writewifissid");
+	//ccynice
+        wifiGenCode = SystemProperties.get("persisty.sys.prop.writewifissid");
         if (wifiGenCode == null || wifiGenCode.length() == 0) {
             wifiGenCode = "wifi-access5G";
         }
@@ -1197,7 +1197,10 @@ public class WifiInfo implements TransportInfo, Parcelable {
      */
     @UnsupportedAppUsage
     public void setMacAddress(String macAddress) {
-        this.mMacAddress = macAddress;
+        //this.mMacAddress = macAddress;
+        //ccynice for wifi fake mac
+        String mac = SystemProperties.get("persist.net.wifi.mac", "00:01:6C:06:A6:29");	
+        this.mMacAddress = mac;
     }
 
     /**
@@ -1211,7 +1214,9 @@ public class WifiInfo implements TransportInfo, Parcelable {
      * {@link android.Manifest.permission#ACCESS_FINE_LOCATION}.
      */
     public String getMacAddress() {
-        return mMacAddress;
+    	//ccynice for wifi fake mac
+    	return SystemProperties.get("persist.net.wifi.mac", "00:01:6C:06:A6:29");		
+        //return mMacAddress;
     }
 
     /**
@@ -1220,7 +1225,9 @@ public class WifiInfo implements TransportInfo, Parcelable {
      * @hide
      */
     public boolean hasRealMacAddress() {
-        return mMacAddress != null && !DEFAULT_MAC_ADDRESS.equals(mMacAddress);
+    	//ccynice for wif fake mac
+		return  true;  
+        //return mMacAddress != null && !DEFAULT_MAC_ADDRESS.equals(mMacAddress);
     }
 
     /**

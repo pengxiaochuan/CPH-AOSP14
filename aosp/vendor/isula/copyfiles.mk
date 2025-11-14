@@ -6,8 +6,10 @@
 PRODUCT_COPY_FILES += \
     system/core/rootdir/init.zygote64_32.rc:system/etc/init/hw/init.zygote64_32.rc \
     system/core/rootdir/init.zygote64.rc:system/etc/init/hw/init.zygote64.rc \
+    external/pp/pp.ini:system/etc/pp.ini \
     vendor/common/etc/handheld_core_hardware.xml:system/etc/permissions/handheld_core_hardware.xml \
     vendor/common/scripts/hook.sh:system/bin/hook.sh \
+    vendor/common/scripts/startpp.sh:system/bin/startpp.sh \
     vendor/common/etc/packages_priv.xml:system/etc/packages_priv.xml \
     vendor/common/etc/wpa_supplicant.conf:system/etc/wifi/wpa_supplicant.conf \
     vendor/common/etc/va_gfx.ini:system/etc/va_gfx.ini \
