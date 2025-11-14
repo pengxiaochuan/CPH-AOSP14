@@ -132,8 +132,6 @@ interface IInstalld {
     int getOdexVisibility(@utf8InCpp String packageName, @utf8InCpp String apkPath,
             @utf8InCpp String instructionSet, @nullable @utf8InCpp String outputPath);
 
-    void cleanAppLink(@utf8InCpp String packageName, int deleteFlags);
-
     interface IFsveritySetupAuthToken {
         // Using an interface here is an easy way to create and maintain an IBinder object across
         // the processes. When installd creates this binder object, it stores the file stat
@@ -153,6 +151,7 @@ interface IInstalld {
     const int FLAG_STORAGE_CE = 0x2;
     const int FLAG_STORAGE_EXTERNAL = 0x4;
     const int FLAG_STORAGE_SDK = 0x8;
+    const int FLAG_SKIP_SELINUX_CHECK = 0x80;
 
     const int FLAG_CLEAR_CACHE_ONLY = 0x10;
     const int FLAG_CLEAR_CODE_CACHE_ONLY = 0x20;

@@ -423,6 +423,10 @@ static __attribute__ ((noreturn)) void allow(struct su_context *ctx) {
 
 ```
 
+```
+// 注释以下代码避免运行时报错
+// setenv("LD_LIBRARY_PATH", "/vendor/lib:/system/lib", 0);
+```
 ###### 12.6 编辑pts.c，添加以下头文件
 
 ```
@@ -523,4 +527,20 @@ int __system_property_set(const char* key, const char* value) {
   g_properties[key] = value;
   return 0;
 }
+```   
+
+##### 14. system目录可以修改
+
+开发调试阶段需要修改system目录，单个二进制替换，生产不推荐system目录可修改。
+
+修改  aosp/system/core/rootdir/init.rc    
 ```
+mount rootfs rootfs / remount bind ro nodev     
+调整    
+mount rootfs rootfs / remount bind rw nodev   
+
+```  
+
+
+
+

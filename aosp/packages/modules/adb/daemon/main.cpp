@@ -155,8 +155,8 @@ static void drop_privileges(int server_port) {
         // minijail_enter() will abort if any priv-dropping step fails.
         minijail_enter(jail.get());
 
-        if (root_seclabel != nullptr) {
-            if (is_selinux_enabled() && selinux_android_setcon(root_seclabel) < 0) {
+        if (is_selinux_enabled() && root_seclabel != nullptr) {
+            if (selinux_android_setcon(root_seclabel) < 0) {
                 // If we failed to become root, don't try again to avoid a
                 // restart loop.
                 android::base::SetProperty("service.adb.root", "0");
@@ -182,7 +182,7 @@ static void setup_adb(const std::vector<std::string>& addrs) {
         port = DEFAULT_ADB_LOCAL_TRANSPORT_PORT;
     }
     LOG(INFO) << "Setup mdns on port= " << port;
-    setup_mdns(port);
+    // setup_mdns(port);
 #endif
     for (const auto& addr : addrs) {
         LOG(INFO) << "adbd listening on " << addr;

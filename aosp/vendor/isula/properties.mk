@@ -66,4 +66,4 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.product.manufacturer=Google \
     ro.product.brand=google \
     ro.product.model=sayram \
-
+    persist.sys.fuse.passthrough.enable=true \

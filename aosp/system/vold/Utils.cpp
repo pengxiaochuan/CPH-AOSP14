@@ -245,10 +245,10 @@ int SetQuotaProjectId(const std::string& path, long projectId) {
 
     fsx.fsx_projid = projectId;
     ret = ioctl(fd, FS_IOC_FSSETXATTR, &fsx);
-    if (ret == -1) {
-        PLOG(ERROR) << "Failed to set project id on " << path;
-    // return ret;
-    }
+    // if (ret == -1) {
+    //     PLOG(ERROR) << "Failed to set project id on " << path;
+    //     return ret;
+    // }
     return 0;
 }
 
@@ -496,6 +496,7 @@ status_t PrepareDir(const std::string& path, mode_t mode, uid_t uid, gid_t gid,
             return -errno;
         }
     }
+
     if (fs_prepare_dir(cpath, mode, uid, gid) != 0) return -errno;
     if (attrs && SetAttrs(path, attrs) != 0) return -errno;
     return OK;
