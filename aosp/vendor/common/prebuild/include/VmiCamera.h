@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <memory>
 
+#include "VmiCameraHeader.h"
+
 namespace android {
 
 class VmiCamera {

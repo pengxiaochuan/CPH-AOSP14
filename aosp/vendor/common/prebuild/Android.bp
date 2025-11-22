@@ -51,3 +51,50 @@ cc_prebuilt_library_shared {
         "libpng",
     ],
 }
+
+cc_prebuilt_library_shared {
+    name: "vmi-gnss-service-aidl-V2-ndk",
+    vendor: true,
+    arch: {
+        arm: {
+            srcs: ["system/lib64/vmi-gnss-service-aidl-V2-ndk.so"],
+        },
+        arm64: {
+            srcs: ["system/lib64/vmi-gnss-service-aidl-V2-ndk.so"],
+        },
+    },
+    compile_multilib: "both",
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libvmignss",
+    vendor: true,
+    arch: {
+        arm: {
+            srcs: ["system/lib64/libvmignss.so"],
+        },
+        arm64: {
+            srcs: ["system/lib64/libvmignss.so"],
+        },
+    },
+    compile_multilib: "both",
+    check_elf_files: false,
+    export_include_dirs: ["include"],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libutils",
+        "libhidlbase",
+        "libbinder_ndk",
+        "libxml2",
+        "libjsoncpp",
+        "android.hardware.gnss-V4-ndk",
+        "vmi-gnss-service-aidl-V2-ndk",
+    ],
+    export_shared_lib_headers: [
+        "libxml2",
+        "libjsoncpp",
+        "vmi-gnss-service-aidl-V2-ndk",
+    ],
+}
