@@ -43,7 +43,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
     wifi.interface=wlan0 \
     ro.lmk.use_new_strategy=false \
     ro.lmk.use_psi=false \
-
+    dalvik.vm.heapgrowthlimit = 512m \
+    dalvik.vm.heapmaxfree = 32m \
+    dalvik.vm.heapminfree = 16m \
+    dalvik.vm.heapsize = 768m \
+    dalvik.vm.heapstartsize = 32m
 
 # vagpu dependency
 PRODUCT_PROPERTY_OVERRIDES += \
