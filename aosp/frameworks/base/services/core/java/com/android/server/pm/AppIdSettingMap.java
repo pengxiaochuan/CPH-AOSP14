@@ -63,12 +63,14 @@ final class AppIdSettingMap {
     /** Returns true if the requested AppID was valid and not already registered. */
     public boolean registerExistingAppId(int appId, SettingBase setting, Object name) {
         if (mSettingHelper.isAssignAppUid(appId)) {
-            if (!mSettingHelper.addAssignAppUid(appId, setting)) {
+            if (mSettingHelper.addAssignAppUid(appId, setting)) {
+                return true;
+            } else {
                 PackageManagerService.reportSettingsProblem(Log.ERROR,
                         "Adding duplicate user id: " + appId
-                        + " name=" + name);
+                                + " name=" + name);
                 return false;
-            }
+            }        
         }
 
         if (appId >= Process.FIRST_APPLICATION_UID) {
