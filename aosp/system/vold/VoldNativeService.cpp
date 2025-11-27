@@ -977,24 +977,23 @@ binder::Status VoldNativeService::getStorageSize(int64_t* storageSize) {
     return translate(GetStorageSize(storageSize));
 }
 
-binder::Status VoldNativeService::doAppctrlCmd(const std::string& cmd, const std::string& pkgName, const std::string& extendArg) {
+binder::Status VoldNativeService::doAppctrlCmd(const std::string& cmd, const std::vector<std::string> &extendArgs, const android::os::ParcelFileDescriptor &outFd) {
     int ret = -1;
-
-    const char *pkg_name = pkgName.c_str();
-    const char *extend_arg = extendArg.c_str();
 
     if (cmd == "clear") {
         ret = appctrl::clear();
     } else if (cmd == "install") {
-        ret = appctrl::install(pkg_name);
+        ret = appctrl::install(extendArgs);
     } else if (cmd == "uninstall") {
-        ret = appctrl::uninstall(pkg_name);
+        ret = appctrl::uninstall(extendArgs.at(0).c_str());
     } else if (cmd == "preinstall") {
-        ret = appctrl::preinstall(pkg_name, extend_arg);
+        ret = appctrl::preinstall(extendArgs);
     } else if (cmd == "clean") {
-        ret = appctrl::clean(pkg_name, extend_arg);
+        ret = appctrl::clean(extendArgs);
     } else if (cmd == "applyConfig") {
-        ret = appctrl::applyConfig(pkg_name);
+        ret = appctrl::applyConfig(extendArgs.at(0).c_str());
+    } else if (cmd == "list") {
+        ret = appctrl::list(extendArgs, outFd.get());
     } else {
         LOG(ERROR) << "appctrl unknown command: " << cmd;
         return binder::Status::ok();
