@@ -51,6 +51,7 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.IVold;
+import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.os.RemoteException;
 import android.os.ServiceManager;
@@ -75,6 +76,9 @@ import com.android.server.pm.pkg.PackageUserState;
 import com.android.server.wm.ActivityTaskManagerInternal;
 
 import dalvik.system.VMRuntime;
+
+import java.io.File;
+import java.io.IOException;
 
 /**
  * Deletes a package. Uninstall if installed, or at least deletes the base directory if it's called
@@ -108,12 +112,19 @@ final class DeletePackageHelper {
         if (binder != null) {
             mVold = IVold.Stub.asInterface(binder);
 
+            ParcelFileDescriptor fd;
             try {
-                if ((deleteFlags & PackageManagerShellCommand.DELETE_UPDATE_SHARE_APP) == 0) {
-                    mVold.doAppctrlCmd("clean", packageName, "");
-                } else {
-                    mVold.doAppctrlCmd("clean", "-update", packageName);
-                }
+                File file = new File("/dev/null");
+                fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+            } catch (IOException e) {
+                fd = ParcelFileDescriptor.adoptFd(-1);
+            }
+
+            try {
+                final String[] cleanArgs =
+                    (deleteFlags & PackageManagerShellCommand.DELETE_UPDATE_SHARE_APP) == 0 ? new String[]{packageName}
+                    : new String[]{"-update", packageName};
+                mVold.doAppctrlCmd("clean", cleanArgs, fd);
             } catch (RemoteException e) {
                 Slog.e(TAG, e.toString());
             }
