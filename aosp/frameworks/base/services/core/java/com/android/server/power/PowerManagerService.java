@@ -140,6 +140,8 @@ import com.android.server.power.batterysaver.BatterySaverPolicy;
 import com.android.server.power.batterysaver.BatterySaverStateMachine;
 import com.android.server.power.batterysaver.BatterySavingStats;
 import com.android.server.power.feature.PowerManagerFlags;
+import com.android.server.LocalServices;
+import com.android.server.job.JobSchedulerInternal;
 
 import dalvik.annotation.optimization.NeverCompile;
 
@@ -228,6 +230,7 @@ public final class PowerManagerService extends SystemService
     // provider populates the actual default value (R.integer.def_screen_off_timeout).
     private static final int DEFAULT_SCREEN_OFF_TIMEOUT = 15 * 1000;
     private static final int DEFAULT_SLEEP_TIMEOUT = -1;
+    private static final int NO_INTERACTIVE_TIMEOUT = 10 * 1000;
 
     // Screen brightness boost timeout.
     // Hardcoded for now until we decide what the right policy should be.
@@ -522,6 +525,8 @@ public final class PowerManagerService extends SystemService
 
     // True if dreams can run while not plugged in.
     private boolean mDreamsEnabledOnBatteryConfig;
+
+    private boolean mKeepInteracive;
 
     // Minimum battery level to allow dreaming when powered.
     // Use -1 to disable this safety feature.
@@ -2911,6 +2916,10 @@ public final class PowerManagerService extends SystemService
         final boolean userInactiveOverride = mUserInactiveOverrideFromWindowManager;
         long nextTimeout = -1;
         boolean hasUserActivitySummary = false;
+
+        // 增加InterActive判断参数
+        boolean keepInUserInterActive = false;
+
         for (int idx = 0; idx < mPowerGroups.size(); idx++) {
             int groupUserActivitySummary = 0;
             long groupNextTimeout = 0;
@@ -2920,6 +2929,15 @@ public final class PowerManagerService extends SystemService
                 final long lastUserActivityTime = powerGroup.getLastUserActivityTimeLocked();
                 final long lastUserActivityTimeNoChangeLights =
                         powerGroup.getLastUserActivityTimeNoChangeLightsLocked();
+
+                long lastAnyUserActivity = Math.max(lastUserActivityTime,
+                    lastUserActivityTimeNoChangeLights);
+                if (now < lastAnyUserActivity + NO_INTERACTIVE_TIMEOUT) {
+                    keepInUserInterActive = true;
+                } else {
+                    keepInUserInterActive = false;
+                }
+
                 if (lastUserActivityTime >= powerGroup.getLastWakeTimeLocked()) {
                     groupNextTimeout = lastUserActivityTime + screenOffTimeout - screenDimDuration;
                     if (now < groupNextTimeout) {
@@ -3004,7 +3022,7 @@ public final class PowerManagerService extends SystemService
                         + ", nextTimeout=" + TimeUtils.formatUptime(groupNextTimeout));
             }
         }
-
+        checkStatusAndSendWakefulnessChange(now, keepInUserInterActive);
         final long nextProfileTimeout = getNextProfileTimeoutLocked(now);
         if (nextProfileTimeout > 0) {
             nextTimeout = Math.min(nextTimeout, nextProfileTimeout);
@@ -3012,6 +3030,28 @@ public final class PowerManagerService extends SystemService
 
         if (hasUserActivitySummary && nextTimeout >= 0) {
             scheduleUserInactivityTimeout(nextTimeout);
+        }
+    }
+
+    private void checkStatusAndSendWakefulnessChange(long eventTime, boolean keepInUserInterActive) {
+        if (eventTime < mLastGlobalWakeTime || !mBootCompleted || !mSystemReady) {
+            return;
+        }
+ 
+        boolean nowKeepInteractive = (mProximityPositive || (mWakeLockSummary & WAKE_LOCK_STAY_AWAKE) != 0
+                || keepInUserInterActive
+                || mScreenBrightnessBoostInProgress);
+ 
+        JobSchedulerInternal js = LocalServices.getService(JobSchedulerInternal.class);
+        // noInteractive to Interactive or interactive to noInteractive
+        if (mKeepInteracive && !nowKeepInteractive) {
+            mKeepInteracive = false;
+            Slog.i(TAG, "checkInteractiveStatusAndNotify, interactive: " + mKeepInteracive);
+            js.onInteraciveChange(false);
+        } else if (!mKeepInteracive && nowKeepInteractive) {
+            mKeepInteracive = true;
+            Slog.i(TAG, "checkInteractiveStatusAndNotify, interactive: " + mKeepInteracive);
+            js.onInteraciveChange(true);
         }
     }
 
