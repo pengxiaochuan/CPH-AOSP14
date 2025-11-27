@@ -132,6 +132,7 @@ import com.android.server.job.controllers.StateController;
 import com.android.server.job.controllers.StorageController;
 import com.android.server.job.controllers.TareController;
 import com.android.server.job.controllers.TimeController;
+import com.android.server.job.controllers.InteractiveController;
 import com.android.server.job.restrictions.JobRestriction;
 import com.android.server.job.restrictions.ThermalStatusRestriction;
 import com.android.server.pm.UserManagerInternal;
@@ -290,6 +291,7 @@ public class JobSchedulerService extends com.android.server.SystemService
     static final int MSG_CHECK_MEDIA_EXEMPTION = 9;
     static final int MSG_INFORM_OBSERVER_OF_ALL_USER_VISIBLE_JOBS = 10;
     static final int MSG_INFORM_OBSERVERS_OF_USER_VISIBLE_JOB_CHANGE = 11;
+    static final int MSG_INTERACTIVE_CHANGED = 12;
 
     /** List of controllers that will notify this service of updates to jobs. */
     final List<StateController> mControllers;
@@ -373,6 +375,7 @@ public class JobSchedulerService extends com.android.server.SystemService
     PackageManagerInternal mLocalPM;
     ActivityManagerInternal mActivityManagerInternal;
     DeviceIdleInternal mLocalDeviceIdleController;
+    InteractiveController mInteractiveController;
     @VisibleForTesting
     AppStateTrackerImpl mAppStateTracker;
     private final AppStandbyInternal mAppStandbyInternal;
@@ -2729,6 +2732,9 @@ public class JobSchedulerService extends com.android.server.SystemService
                 new TareController(this, backgroundJobsController, mConnectivityController);
         mControllers.add(mTareController);
 
+        mInteractiveController = new InteractiveController(this);
+        mControllers.add(mInteractiveController);
+
         startControllerTrackingAsync();
 
         mRestrictiveControllers = new ArrayList<>();
@@ -3540,6 +3546,13 @@ public class JobSchedulerService extends com.android.server.SystemService
                         args.recycle();
                         break;
                     }
+
+                    case MSG_INTERACTIVE_CHANGED: {
+                        int interactive = message.arg1;
+                        mInteractiveController.onInteraciveChange(interactive == 1);
+                        break;
+                    }
+
                 }
                 maybeRunPendingJobsLocked();
             }
@@ -4623,6 +4636,14 @@ public class JobSchedulerService extends com.android.server.SystemService
                 return new JobStorePersistStats(mJobs.getPersistStats());
             }
         }
+
+        @Override
+        public void onInteraciveChange(boolean isInteractive) {
+            Message msg = mHandler.obtainMessage(MSG_INTERACTIVE_CHANGED);
+            msg.arg1 = isInteractive ? 1 : 0;
+            mHandler.sendMessage(msg);
+        }
+
     }
 
     /**

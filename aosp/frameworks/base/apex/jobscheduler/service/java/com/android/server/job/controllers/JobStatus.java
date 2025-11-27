@@ -113,6 +113,7 @@ public final class JobStatus {
     @VisibleForTesting(visibility = VisibleForTesting.Visibility.PACKAGE)
     public static final int CONSTRAINT_STORAGE_NOT_LOW =
             JobInfo.CONSTRAINT_FLAG_STORAGE_NOT_LOW; // 1 << 3
+    public static final int CONSTRAINT_NO_INTERACTIVE = JobInfo.CONSTRAINT_FLAG_NO_INTERACTIVE; // 1 << 4
     public static final int CONSTRAINT_TIMING_DELAY = 1 << 31;
     public static final int CONSTRAINT_DEADLINE = 1 << 30;
     public static final int CONSTRAINT_CONNECTIVITY = 1 << 28;
@@ -146,7 +147,8 @@ public final class JobStatus {
             CONSTRAINT_BATTERY_NOT_LOW
                     | CONSTRAINT_CHARGING
                     | CONSTRAINT_CONNECTIVITY
-                    | CONSTRAINT_IDLE;
+                    | CONSTRAINT_IDLE
+                    | CONSTRAINT_NO_INTERACTIVE;
 
     /**
      * Keeps track of how many flexible constraints must be satisfied for the job to execute.
@@ -403,6 +405,11 @@ public final class JobStatus {
      * job.
      */
     public static final int TRACKING_FLEXIBILITY = 1 << 7;
+
+    /**
+     * Flag for {@link #trackingControllers}; the interactive controller is currently tracking this job
+     */
+    public static final int TRACKING_NO_INTERACTIVE = 1 << 8;
 
     /**
      * Bit mask of controllers that are currently tracking the job.
@@ -1569,6 +1576,10 @@ public final class JobStatus {
         return hasConstraint(CONSTRAINT_IDLE);
     }
 
+    public boolean hasNoInteractiveConstraint() {
+        return hasConstraint(CONSTRAINT_NO_INTERACTIVE);
+    }
+
     public boolean hasContentTriggerConstraint() {
         // No need to check mDynamicConstraints since content trigger will only be in that list if
         // it's already in the requiredConstraints list.
@@ -1820,6 +1831,11 @@ public final class JobStatus {
     /** @return true if the constraint was changed, false otherwise. */
     boolean setIdleConstraintSatisfied(final long nowElapsed, boolean state) {
         return setConstraintSatisfied(CONSTRAINT_IDLE, nowElapsed, state);
+    }
+
+    /** @return true if the constraint was changed, false otherwise. */
+    boolean setNoInteractiveConstraintSatisfied(final long nowElapsed, boolean state) {
+        return setConstraintSatisfied(CONSTRAINT_NO_INTERACTIVE, nowElapsed, state);
     }
 
     /** @return true if the constraint was changed, false otherwise. */
@@ -2358,13 +2374,13 @@ public final class JobStatus {
     static final int CONSTRAINTS_OF_INTEREST = CONSTRAINT_CHARGING | CONSTRAINT_BATTERY_NOT_LOW
             | CONSTRAINT_STORAGE_NOT_LOW | CONSTRAINT_TIMING_DELAY | CONSTRAINT_CONNECTIVITY
             | CONSTRAINT_IDLE | CONSTRAINT_CONTENT_TRIGGER | CONSTRAINT_PREFETCH
-            | CONSTRAINT_FLEXIBLE;
+            | CONSTRAINT_FLEXIBLE | CONSTRAINT_NO_INTERACTIVE;
 
     // Soft override covers all non-"functional" constraints
     static final int SOFT_OVERRIDE_CONSTRAINTS =
             CONSTRAINT_CHARGING | CONSTRAINT_BATTERY_NOT_LOW | CONSTRAINT_STORAGE_NOT_LOW
                     | CONSTRAINT_TIMING_DELAY | CONSTRAINT_IDLE | CONSTRAINT_PREFETCH
-                    | CONSTRAINT_FLEXIBLE;
+                    | CONSTRAINT_FLEXIBLE | CONSTRAINT_NO_INTERACTIVE;
 
     /** Returns true whenever all dynamically set constraints are satisfied. */
     public boolean areDynamicConstraintsSatisfied() {
@@ -2581,6 +2597,9 @@ public final class JobStatus {
         }
         if ((constraints & CONSTRAINT_WITHIN_QUOTA) != 0) {
             pw.print(" WITHIN_QUOTA");
+        }
+        if ((constraints & CONSTRAINT_NO_INTERACTIVE) != 0) {
+            pw.print(" NO_INTERACTIVE");
         }
         if (constraints != 0) {
             pw.print(" [0x");
@@ -2914,6 +2933,7 @@ public final class JobStatus {
             if ((trackingControllers&TRACKING_STORAGE) != 0) pw.print(" STORAGE");
             if ((trackingControllers&TRACKING_TIME) != 0) pw.print(" TIME");
             if ((trackingControllers & TRACKING_QUOTA) != 0) pw.print(" QUOTA");
+            if ((trackingControllers & TRACKING_NO_INTERACTIVE) !=0 ) pw.print(" NO_INTERACTIVE");
             pw.println();
         }
 

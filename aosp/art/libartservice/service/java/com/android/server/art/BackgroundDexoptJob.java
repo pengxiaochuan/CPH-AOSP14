@@ -142,9 +142,7 @@ public class BackgroundDexoptJob implements ArtServiceJobInterface {
                                 new ComponentName(
                                         JOB_PKG_NAME, BackgroundDexoptJobService.class.getName()))
                         .setPeriodic(JOB_INTERVAL_MS)
-                        .setRequiresDeviceIdle(true)
-                        .setRequiresCharging(true)
-                        .setRequiresBatteryNotLow(true);
+                        .setRequiresNoInteractive(true);
 
         Callback<ScheduleBackgroundDexoptJobCallback, Void> callback =
                 mInjector.getConfig().getScheduleBackgroundDexoptJobCallback();

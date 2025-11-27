@@ -82,6 +82,8 @@ public interface JobSchedulerInternal {
      */
     boolean hasRunBackupJobsPermission(@NonNull String packageName, int packageUid);
 
+    void onInteraciveChange(boolean isInteractive);
+
     /**
      * Report a snapshot of sync-related jobs back to the sync manager
      */

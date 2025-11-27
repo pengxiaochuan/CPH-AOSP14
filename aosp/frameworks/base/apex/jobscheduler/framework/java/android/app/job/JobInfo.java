@@ -454,6 +454,11 @@ public class JobInfo implements Parcelable {
      */
     public static final int CONSTRAINT_FLAG_STORAGE_NOT_LOW = 1 << 3;
 
+    /**
+     * @hide
+     */
+    public static final int CONSTRAINT_FLAG_NO_INTERACTIVE = 1 << 4;
+
     /** @hide */
     public static final int MAX_NUM_DEBUG_TAGS = 32;
 
@@ -590,6 +595,13 @@ public class JobInfo implements Parcelable {
      */
     public boolean isRequireStorageNotLow() {
         return (constraintFlags & CONSTRAINT_FLAG_STORAGE_NOT_LOW) != 0;
+    }
+
+    /**
+     * @hide
+     */
+    public boolean isRequireNoInteractive() {
+        return (constraintFlags & CONSTRAINT_FLAG_NO_INTERACTIVE) != 0;
     }
 
     /**
@@ -1743,6 +1755,20 @@ public class JobInfo implements Parcelable {
         public Builder setRequiresStorageNotLow(boolean storageNotLow) {
             mConstraintFlags = (mConstraintFlags&~CONSTRAINT_FLAG_STORAGE_NOT_LOW)
                     | (storageNotLow ? CONSTRAINT_FLAG_STORAGE_NOT_LOW : 0);
+            return this;
+        }
+
+        /**
+         * The device is no interactive, which means not been in use for some time, it is a good time
+         * to perform resource heavy jobs.
+         * @param requiresNoInteractive Whether or not the device's must not be in interactive.
+         * @see JobInfo#isRequireNoInteractive()
+         */
+        @FlaggedApi(Flags.FLAG_JOB_DEBUG_INFO_APIS)
+        @NonNull
+        public Builder setRequiresNoInteractive(boolean requiresNoInteractive) {
+            mConstraintFlags = (mConstraintFlags & ~CONSTRAINT_FLAG_NO_INTERACTIVE)
+                    | (requiresNoInteractive ? CONSTRAINT_FLAG_NO_INTERACTIVE : 0);
             return this;
         }
 
